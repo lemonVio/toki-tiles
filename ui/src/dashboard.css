@@ -315,18 +315,8 @@ html.desktop[data-color-scheme=light] .view-tab.active {
 html.desktop .deeper { border-radius: 7px; padding-inline: 9px; }
 html.desktop .deeper:hover { background: color-mix(in srgb, var(--trace-accent) 10%, transparent); }
 
-/* A raised, translucent layer carries the tiles above the continuous canvas. */
 html.desktop .chart-wrap {
   border-radius: clamp(14px, 1.4vw, 23px);
-  background: linear-gradient(155deg, #ffffff0e, #ffffff03 65%, #ffffff08),
-    color-mix(in srgb, var(--trace-card) 50%, transparent);
-  border-color: color-mix(in srgb, var(--hm-4) 11%, #ffffff0b);
-  box-shadow: inset 0 1px 0 #ffffff20, 0 2px 4px #0001, 0 12px 30px #0002;
-}
-html.desktop[data-color-scheme=light] .chart-wrap {
-  background: linear-gradient(155deg, #ffffffbb, #ffffff60);
-  border-color: #ffffffab;
-  box-shadow: inset 0 1px 0 white, 0 2px 4px #14273806, 0 12px 30px #1727350e;
 }
 @media (min-width: 680px) {
   html.desktop[data-size] #card .card-header { margin: 0; }

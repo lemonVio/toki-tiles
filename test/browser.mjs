@@ -178,6 +178,12 @@ try {
   const originalGlow = await brightDay.evaluate(el => getComputedStyle(el).filter);
   assert.match(originalGlow, /^drop-shadow/);
   const originalFill = await brightDay.evaluate(tileFill);
+  const reflection = page.locator('#chart-inner .day-reflection');
+  const reflectedDays = await reflection.getAttribute('d');
+  assert.ok(reflectedDays);
+  await brightDay.hover();
+  assert.equal(await page.locator('.day-light.lit').count(), 1);
+  assert.equal(await brightDay.evaluate(tileFill), originalFill);
   await brightDay.click();
   await page.mouse.move(1,1);
   await snap('single');
@@ -196,6 +202,8 @@ try {
     }));
   };
   await checkHighlight();
+  assert.equal(await page.locator('.day-light.lit').count(), 0);
+  assert.equal(await reflection.getAttribute('d'), reflectedDays);
   assert.equal(await page.locator('.hm-cell.selected').evaluate(tileFill), originalFill);
   assert.equal(await brightDay.evaluate(el => getComputedStyle(el).filter), originalGlow);
   assert.equal(await page.locator('.hm-cell.focus-muted').count(),0);

@@ -4,9 +4,24 @@
   transition: fill .26s ease, opacity .22s ease, filter .2s ease;
 }
 
+/* Empty dates follow the panel light. Usage bands stay opaque. */
+:root[data-color-scheme="dark"] .empty-day {
+  fill: color-mix(in srgb, var(--trace-fg) 6.5%, transparent);
+}
+:root[data-color-scheme="light"] .empty-day {
+  fill: color-mix(in srgb, var(--hm-0) 98%, var(--trace-fg));
+}
 .hm-cell.level-4-glow {
   filter: drop-shadow(0 0 3px var(--hm-4-glow));
 }
+
+/* A single diffuse reflection behind the brightest cells, bounded even in a dense run. */
+.day-reflection {
+  fill: var(--hm-3);
+  filter: blur(6px);
+  opacity: .14;
+}
+:root[data-color-scheme="light"] .day-reflection { opacity: .045; }
 
 .hm-cell.inactive {
   cursor: default;
@@ -25,18 +40,24 @@
 .day-light {
   fill: var(--hm-3);
   opacity: 0;
-  filter: blur(2.4px);
-  transition: opacity 160ms ease-out;
+  filter: blur(2.8px);
+  transition: opacity 175ms ease-out;
 }
-.day-light.lit { opacity: .52; transition-duration: 120ms; }
-:root[data-color-scheme="light"] .day-light.lit { opacity: .32; }
+.day-light.lit { opacity: .48; transition-duration: 110ms; }
+:root[data-color-scheme="light"] .day-light.lit { opacity: .26; }
 
 .day-mark {
-  fill: var(--trace-pick);
+  fill: color-mix(in srgb, var(--trace-pick) 86%, var(--trace-fg));
   stroke: var(--trace-card);
-  stroke-width: 1.15;
+  stroke-width: .95;
+  filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--trace-pick) 32%, transparent));
   transform-box: fill-box;
   transform-origin: center;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .day-reflection { display: none; }
+  .day-mark { filter: none; }
+  :root[data-color-scheme="dark"] .empty-day { fill: color-mix(in srgb, var(--hm-0) 94%, var(--trace-fg)); }
 }
 .day-mark[visibility="hidden"] {
   opacity: 0;

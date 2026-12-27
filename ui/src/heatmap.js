@@ -124,6 +124,7 @@ function updateDaily(container) {
   const todayMark = container.__todayMark;
   const todayKey = fmtLocalDate(new Date());
   let markedDate = null;
+  let reflection = '';
 
   if (todayMark) todayMark.setAttribute('visibility', 'hidden');
 
@@ -137,15 +138,18 @@ function updateDaily(container) {
     const muted = !hasSel && ctx.focusRange && !focused;
 
     rect.style.setProperty('--day-fill', 'var(--hm-' + v.level + ')');
+    rect.classList.toggle('empty-day', !v.level);
     rect.classList.toggle('focus-muted', Boolean(muted));
 
     rect.classList.toggle('focus-day', Boolean(focused));
     rect.classList.toggle('low-usage', v.level === 1);
     rect.classList.toggle('selected', selected);
-    rect.classList.toggle('level-4-glow', v.level === 4 && !v.dimmed && !cell.future);
+    const bright = v.level === 4 && !v.dimmed && !cell.future && !cell.inactive;
+    rect.classList.toggle('level-4-glow', bright);
 
     const x = Number(rect.getAttribute('x'));
     const y = Number(rect.getAttribute('y'));
+    if (bright && !muted) reflection += `M${x} ${y}h${CELL}v${CELL}h-${CELL}Z`;
 
     if (selected) {
       markedDate = cell.d;
@@ -156,6 +160,9 @@ function updateDaily(container) {
       todayMark.setAttribute('cy', y + CELL + 1.8);
       todayMark.setAttribute('visibility', 'visible');
     }
+  }
+  if (container.__reflection.getAttribute('d') !== reflection) {
+    container.__reflection.setAttribute('d', reflection);
   }
   if (container.__markedDate !== markedDate) {
     container.__markedDate = markedDate;
@@ -174,12 +181,14 @@ function updateDaily(container) {
 function buildDaily(container, svg, data) {
   container.__markEntrance = null;
   container.__markedDate = null;
-  // One shared light behind opaque faces keeps the usage color unchanged.
-  const light = svgEl('rect', {
-    class: 'day-light', width: CELL, height: CELL, rx: CORNER,
-    'pointer-events': 'none', 'aria-hidden': 'true',
-  });
-  svg.appendChild(light);
+  const decoration = { 'pointer-events': 'none', 'aria-hidden': 'true' };
+  container.__reflection = svgEl('path', { class: 'day-reflection', ...decoration });
+  // Crossfade locally, so a quick pointer move never drags light across the chart.
+  const lights = [0, 1].map(() => svgEl('rect', {
+    class: 'day-light', width: CELL, height: CELL, rx: CORNER, ...decoration,
+  }));
+  let current = 0;
+  svg.append(container.__reflection, ...lights);
   const tileGroup = svgEl('g', { class: 'hm-tiles' });
   svg.appendChild(tileGroup);
 
@@ -203,9 +212,13 @@ function buildDaily(container, svg, data) {
         const ctx = container.__ctx;
         const cell = ctx.data.days[idx];
         const v = cellView(cell, ctx);
-        light.setAttribute('x', rect.getAttribute('x'));
-        light.setAttribute('y', rect.getAttribute('y'));
-        light.classList.toggle('lit', v.tokens > 0);
+        if (v.tokens > 0) {
+          current = 1 - current;
+          const light = lights[current];
+          light.setAttribute('x', rect.getAttribute('x'));
+          light.setAttribute('y', rect.getAttribute('y'));
+          light.classList.add('lit');
+        }
         const estimated = ctx.activePool ? cell.estimatedPools?.[ctx.activePool] : cell.estimated;
         ctx.onHover(ev.currentTarget, {
           title: formatShortDate(cell.d, ctx.msg),
@@ -226,7 +239,7 @@ function buildDaily(container, svg, data) {
         }, cell.d);
       });
       rect.addEventListener('mouseleave', () => {
-        light.classList.remove('lit');
+        lights[current].classList.remove('lit');
         container.__ctx.onLeave();
       });
       rect.addEventListener('click', (ev) => {
@@ -244,7 +257,7 @@ function buildDaily(container, svg, data) {
   });
   svg.appendChild(container.__todayMark);
   container.__selectionMark = svgEl('circle', {
-    class: 'day-mark', r: 2.15,
+    class: 'day-mark', r: 2.35,
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__selectionMark);
