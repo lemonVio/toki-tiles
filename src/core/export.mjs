@@ -17,7 +17,8 @@ function defaultFilename() {
 }
 
 export function sanitizePngFilename(filename) {
-  const base = path.basename(String(filename || '').trim()).replace(/[^A-Za-z0-9._-]/g, '');
+  // The UI may send either slash style, regardless of the server platform.
+  const base = path.win32.basename(String(filename || '').trim()).replace(/[^A-Za-z0-9._-]/g, '');
   if (!base || base === '.' || base === '..') return defaultFilename();
   if (!base.toLowerCase().endsWith('.png')) return `${base}.png`;
   return base;
