@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toki-tiles &middot; Materials</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191c22;color:#eceef4;font:14px/1.4 "Segoe UI",system-ui,sans-serif;--muted:#adb3bf;--line:#ffffff18;--panel:#292d36;--active:#424856}
+body.light{background:#e4e7ec;color:#21242c;--muted:#545965;--line:#20242b1c;--panel:#d4d8df;--active:white}
+header,nav,.row,.group,.title{display:flex;align-items:center}
+header,nav{justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:18px 0}
+nav{padding:16px 0}
+.title{font-weight:650;letter-spacing:-.4px;font-size:18px;gap:10px}
+main{width:min(1164px,96%);margin:auto}
+.group{border-radius:11px;padding:3px;background:var(--panel);flex-wrap:wrap}
+button{cursor:pointer;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:7px 13px;border-radius:8px}
+button:hover{color:inherit}
+button[aria-pressed=true]{background:var(--active);color:inherit}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+h2,p{margin:0}h2{font-size:15px;font-weight:600;letter-spacing:-.2px}
+p{font-size:12px;color:var(--muted);margin-top:3px}
+.row{gap:22px;justify-content:center;padding:12px 0}
+.caption{width:155px}
+iframe{border:0;display:block;background:transparent}
+.row iframe{width:368px;height:140px;border-radius:16px}
+#screen{position:relative;overflow:hidden;border-radius:15px;margin-top:10px}
+#screen iframe{width:1164px;height:650px;transform-origin:0 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:17px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.row{flex-wrap:wrap;gap:10px}.caption{width:100%;text-align:center}.caption p{display:none}}
+@media(max-width:540px){button{padding:6px 7px;font-size:12px}.group{justify-content:center}.row iframe{max-width:100%}}
+</style>
+<main>
+<header><div class="title"><svg width="18" height="18" viewBox="0 0 18 18" fill="#63bcff"><path d="M0 0h5v5H0zM6.5 6.5h5v5h-5zM13 13h5v5h-5z"/><path opacity=".65" d="M6.5 0h5v5h-5zM0 6.5h5v5H0zM13 6.5h5v5h-5zM6.5 13h5v5h-5z"/><path opacity=".4" d="M13 0h5v5h-5zM0 13h5v5H0z"/></svg>toki-tiles</div>
+<div class="group" id="view"><button value="mini">Mini</button><button value="main">Dashboard</button></div></header>
+<nav><div class="group" id="themes"></div><div class="group" id="schemes"><button value="both">Both</button><button value="dark">Dark</button><button value="light">Light</button></div></nav>
+<section id="cards"></section>
+<section id="main" hidden>
+<nav><div><h2 id="scene"></h2><p>Hold Space to see the current background</p></div>
+<div class="group" id="compare"><button value="current">Current</button><button value="new">New</button></div></nav>
+<div id="screen"></div></section>
+<footer>Sample data &nbsp;&middot;&nbsp; Local preview</footer>
+</main>
+<script>
+const source=__DOCUMENT__;
+const $=id=>document.getElementById(id);
+const themes=['Glacier','GitHub','Amber','Violet','Sakura'];
+const scenes=['Ice light','Quiet green','Sunset','Starlight','Petals'];
+const finishes=[['silk','Silk','Soft folds'],['crystal','Crystal','Refracted light'],['tiles','Tiles','Oversized grid'],['mix','Crystal + Tiles','Glass and grid']];
+const state={view:'mini',themes:'glacier',schemes:'both',compare:'new'};
+let scheme='dark';
+themes.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.value=name.toLowerCase();
+  b.innerHTML='<i style="background:'+['#57b5ef','#44be78','#eca644','#ad7aed','#f35599'][i]+'"></i>'+name;
+  $('themes').append(b);
+});
+function make(finish,mode){
+  const frame=document.createElement('iframe');
+  frame.title=finish+' '+mode;frame.dataset.mode=mode;
+  frame.srcdoc=source.replace('STUDY_PREFS',()=>JSON.stringify({colorScheme:mode,themePreset:state.themes})).replace('STUDY_FINISH',finish);
+  return frame;
+}
+for(const [id,label,desc] of finishes){
+  const row=document.createElement('article');
+  row.className='row';row.id=id;
+  row.innerHTML='<div class="caption"><h2>'+label+'</h2><p>'+desc+'</p></div>';
+  row.append(make(id,'dark'),make(id,'light'));$('cards').append(row);
+}
+function resize(){
+  const scale=$('screen').clientWidth/1164;
+  $('screen').style.height=650*scale+'px';
+  for(const frame of $('screen').children)frame.style.transform='scale('+scale+')';
+}
+new ResizeObserver(resize).observe($('screen'));
+function sync(){
+  const main=state.view==='main';
+  $('main').hidden=!main;$('cards').hidden=main;
+  $('schemes').firstElementChild.hidden=main;
+  const tone=main?scheme:state.schemes;
+  document.body.classList.toggle('light',tone==='light');
+  for(const group of Object.keys(state)){
+    for(const b of $(group).children)b.setAttribute('aria-pressed',String(b.value===(group==='schemes'?tone:state[group])));
+  }
+  $('scene').textContent=scenes[themes.findIndex(t=>t.toLowerCase()===state.themes)];
+  if(main&&!$('screen').children.length){
+    const frame=make('main',scheme);frame.onload=()=>{sync();for(const k of ['keydown','keyup'])frame.contentWindow.addEventListener(k,hold);};$('screen').append(frame);resize();
+  }
+  for(const f of document.querySelectorAll('iframe')){
+    const full=f.parentNode===$('screen');
+    if(!full)f.hidden=tone!=='both' && f.dataset.mode!==tone;
+    const d=f.contentDocument;
+    if(!d?.querySelector('.hm-cell'))continue;
+    const root=d.documentElement;
+    if(full)root.toggleAttribute('data-preview-old',state.compare!=='new');
+    if(root.dataset.palette!==state.themes)[...d.querySelectorAll('.preset-btn')].find(b=>b.textContent.toLowerCase()===state.themes)?.click();
+    if(full&&root.dataset.colorScheme!==scheme)d.querySelectorAll('.theme-mode-btn')[scheme==='dark'?1:2].click();
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const key=b.parentElement.id;
+  if(key==='schemes'&&b.value!=='both')scheme=b.value;
+  if(key!=='schemes'||state.view==='mini')state[key]=b.value;
+  sync();
+});
+function hold(e){
+  if(e.target.matches?.("input,select,textarea")||e.code!=='Space'||state.view!=='main'||e.repeat)return;
+  e.preventDefault();
+  $('screen').firstElementChild.contentDocument.documentElement.toggleAttribute('data-preview-old',e.type!=='keyup'||state.compare!=='new');
+}
+window.addEventListener('keydown',hold);
+window.addEventListener('keyup',hold);
+window.addEventListener('blur',sync);
+window.addEventListener('study-ready',sync);
+sync();
+</script></html>

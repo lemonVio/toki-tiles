@@ -1,0 +1,187 @@
+{
+  "title": "Token 活动",
+  "views": {
+    "daily": "每天",
+    "weekly": "每周",
+    "total": "累计总量"
+  },
+  "ranges": {
+    "rolling52w": "近 52 周",
+    "all": "历史总和"
+  },
+  "sources": {
+    "all": "全部工具",
+    "antigravity": "Antigravity",
+    "codex": "Codex",
+    "grok": "Grok",
+    "dsh": "DSH",
+    "claude-code": "Claude Code",
+    "mimocode": "MiMoCode",
+    "kimi": "Kimi CLI",
+    "pi": "Pi",
+    "openclaw": "OpenClaw",
+    "zcode": "ZCode",
+    "qwen": "Qwen Code",
+    "csv": "Imported CSV",
+    "cursor": "Cursor CSV",
+    "vscode": "VS Code Chat",
+    "copilot": "Copilot CLI",
+    "gemini-cli": "Gemini CLI",
+    "opencode": "OpenCode"
+  },
+  "months": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+  ],
+  "units": {
+    "token": "个 Token",
+    "days": "天"
+  },
+  "tooltip": {
+    "dateFormat": "{month}{day}日",
+    "weekFormat": "{start} – {end}",
+    "cumulativePrefix": "截至 {date} 累计",
+    "tokensLabel": "{count} 个 Token",
+    "breakdown": "输入 {in} · 缓存 {cache} · 输出 {out}"
+  },
+  "totalSummary": "累计 {total} · 最长连续 {streak}",
+  "controls": {
+    "exportPng": "导出 PNG 分享卡",
+    "theme": "外观与配色"
+  },
+  "footer": {
+    "today": "今日",
+    "window5h": "5小时",
+    "windowWeek": "本周",
+    "windowMonth": "本月",
+    "clearPoolFilter": "再次点击恢复全部模型池",
+    "filterPoolHint": "点击仅高亮 {pool} 分布",
+    "pools": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "grok": "Grok",
+      "deepseek": "DeepSeek",
+      "other": "其他"
+    }
+  },
+  "drawer": {
+    "topModel": "主力模型",
+    "untitledSession": "未命名会话",
+    "noSessions": "当日无会话明细",
+    "modelsUsed": "当日模型明细",
+    "moreModels": "+{count}"
+  },
+  "milestones": {
+    "totalTokens": "累计 Token 数",
+    "peakDay": "单日用量峰值",
+    "dailyAvg": "活跃日均用量",
+    "longestStreak": "最长连续天数",
+    "currentStreak": "当前连续天数"
+  },
+  "insights": {
+    "title": "洞察",
+    "topTool": "最常用工具",
+    "cacheHitRate": "缓存占输入比例",
+    "reasoningEffort": "最常用推理强度",
+    "codingRhythm": "高频写码时段",
+    "peakWeekday": "最活跃星期",
+    "weekdayRankingTitle": "周日均排行",
+    "installedSkills": "已安装技能数",
+    "sessions": "累计会话 · 活跃天数",
+    "noData": "—",
+    "weekdays": [
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六",
+      "周日"
+    ],
+    "weekdaysShort": [
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六",
+      "周日"
+    ],
+    "rhythmLabels": {
+      "nightOwl": "夜猫子",
+      "earlyBird": "早起鸟",
+      "dayBuilder": "白日主力",
+      "eveningCoder": "深夜冲刺"
+    },
+    "effortLabels": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "超高",
+      "max": "极限"
+    },
+    "topVendor": "最常用模型厂商",
+    "topModel": "最常用模型",
+    "unknown": "未识别",
+    "vendorNote": "按模型名推断厂商，按 Token 数排名",
+    "toolNote": "按所选范围内的 Token 数排名",
+    "avgNote": "只计算有用量的日期",
+    "cacheNote": "含缓存读取和写入，排除无明细的历史估算",
+    "hourNote": "按本地时间，展示用量最高的 5 个时段",
+    "effortNote": "按有推理强度记录的会话统计",
+    "estimated": "按日期估算",
+    "imported": "导入的 Claude 会话",
+    "partial": "部分记录未能读取",
+    "failed": "读取失败，请刷新重试",
+    "details": "查看明细",
+    "input": "输入",
+    "output": "输出",
+    "cache": "缓存",
+    "activeDays": "活跃天数",
+    "perSession": "每会话平均用量",
+    "period": "统计范围",
+    "jump": "点击定位到当天",
+    "todayNote": "以本地时间为准",
+    "daysNote": "截至今天或昨天，限所选范围",
+    "weeklyHint": "点击查看本周用量最高的一天"
+  },
+  "theme": {
+    "mode": "外观",
+    "auto": "自动",
+    "dark": "深色",
+    "light": "浅色",
+    "presets": "预设主题",
+    "background": "背景底色",
+    "accent": "高亮主色",
+    "customPicker": "自定义",
+    "reset": "重置"
+  },
+  "share": {
+    "previewTitle": "分享卡预览",
+    "totalTokens": "总消耗 Token",
+    "longestStreak": "最长连续活跃",
+    "activeDays": "活跃天数",
+    "savePng": "保存 PNG",
+    "copyPng": "复制图片",
+    "copied": "已复制",
+    "savedTo": "已保存至 {path}",
+    "downloaded": "已下载",
+    "saveFailed": "导出失败",
+    "close": "关闭"
+  },
+  "empty": {
+    "noData": "暂无本地 Token 消耗记录",
+    "loading": "正在读取本地 AI 会话记录…"
+  }
+}

@@ -1,0 +1,81 @@
+<!-- Only the offline study emulates WebView2. All Mini controls use the app bundle. -->
+<style>
+#study, #titlebar button:not([data-window=mini]) {display:none}
+html.mini .stage {background:transparent;min-height:0}
+html.mini body {min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:color-mix(in srgb,var(--trace-canvas) 92%,var(--trace-fg))}
+html.mini #dashboard {width:min(368px,100%);border-radius:14px;overflow:hidden}
+html.mini #card {height:140px}
+html.mini #study {display:flex;order:1;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px}
+#study button {color:var(--trace-fg-muted);padding:6px 10px;border-radius:8px}
+#study button:hover,#study button[aria-pressed=true] {background:var(--trace-border);color:var(--trace-fg)}
+#study p {flex-basis:100%;text-align:center;color:var(--trace-fg-muted);margin:8px 0}
+
+#study {max-width:530px}
+#study-layout {flex-basis:100%;text-align:center;margin-bottom:8px}
+html.mini[data-study=wide] {--mini-weeks:29}
+html.mini[data-study=wide]:not(.mini-editing) #card {grid-template-columns:1fr 50px;grid-template-rows:38px 1fr;gap:0;padding:7px 14px 10px}
+html.mini[data-study=wide]:not(.mini-editing) .chart-wrap {grid-area:2/1/3/3}
+html.mini[data-study=wide]:not(.mini-editing) .mini-summary {flex-direction:row;justify-content:flex-start;align-items:baseline;gap:22px;padding:0}
+html.mini[data-study=wide]:not(.mini-editing) #mini-total {display:inline;margin-left:8px;font-size:22px}
+html.mini[data-study=wide]:not(.mini-editing) .mini-dates {grid-area:1/2;height:auto;align-items:center}
+html.mini-inspecting[data-study=wide] #mini-range {top:4px;left:auto;right:60px;bottom:auto}
+
+html.mini[data-study=tiles]:not(.mini-editing) #card::after {
+  display:block;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(135deg,var(--hm-4),var(--hm-2));
+  --tile-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 368 140'%3E%3Cg transform='translate(-30 -45) rotate(-18 80 90)'%3E%3Crect width='54' height='54' rx='14'/%3E%3Crect x='62' y='62' width='54' height='54' rx='14' opacity='.28'/%3E%3Crect x='62' width='54' height='54' rx='14' opacity='.64'/%3E%3Crect x='124' y='62' width='54' height='54' rx='14' opacity='.6'/%3E%3Crect y='124' width='54' height='54' rx='14' opacity='.7'/%3E%3Crect x='62' y='124' width='54' height='54' rx='14' opacity='.4'/%3E%3Crect x='124' y='124' width='54' height='54' rx='14'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image:var(--tile-mask),linear-gradient(90deg,black 14%,transparent 40%);
+  mask-composite:intersect;
+  opacity:.12;
+}
+html.mini[data-study=clear] #card::after {display:none}
+html.mini[data-study=light]:not(.mini-editing) #card::after {display:block}
+</style>
+<nav id="study" aria-label="Preview themes">
+<div id="study-layout"><button data-layout="clear">Clear</button><button data-layout="light">Light sweep</button><button data-layout="tiles">Tiles</button><button data-layout="wide">Panorama</button><button data-layout="balanced">Balanced</button></div>
+<button>Glacier</button><button>GitHub</button><button>Amber</button><button>Violet</button><button>Sakura</button>
+<button id="study-scheme"></button>
+<p>Sample data · Hover over the card to customize it or open the dashboard.</p>
+</nav>
+<script>
+(()=>{
+  window.tokiDesktop=true;
+  const host=new EventTarget();
+  window.chrome ||= {};
+  window.chrome.webview=host;
+  const root=document.documentElement;
+  host.postMessage=action=>{
+    if(action==='mini')host.dispatchEvent(new MessageEvent('message',{data:root.classList.contains('mini')?'full':'mini'}));
+  };
+  const scheme=document.getElementById('study-scheme');
+  const buttons=document.querySelectorAll('#study > button:not(#study-scheme)');
+  const layout=document.getElementById('study-layout');
+  root.dataset.study='light';
+  root.classList.add('mini-flat');
+  const sync=()=>{
+    for(const button of layout.children)button.setAttribute('aria-pressed',String(root.dataset.study===button.dataset.layout));
+    for(const button of buttons)button.setAttribute('aria-pressed',String(root.dataset.palette===button.textContent.toLowerCase()));
+    scheme.textContent=root.dataset.colorScheme==='dark'?'Light mode':'Dark mode';
+  };
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-color-scheme','data-palette']});
+  document.getElementById('study').onclick=e=>{
+    e.stopPropagation();
+    if(e.target.dataset.layout){
+      if(root.dataset.study===e.target.dataset.layout)return;
+      root.dataset.study=e.target.dataset.layout;
+      root.classList.toggle('mini-classic',['balanced','wide','original'].includes(root.dataset.study));
+      sync();
+      host.postMessage('mini');
+      host.postMessage('mini');
+    } else if(e.target===scheme)document.querySelectorAll('.theme-mode-btn')[root.dataset.colorScheme==='dark'?2:1].click();
+    else if(e.target.matches('button'))[...document.querySelectorAll('.preset-btn')].find(b=>b.textContent===e.target.textContent)?.click();
+  };
+  const ready=new MutationObserver(()=>{
+    if (!document.querySelector('.hm-cell'))return;
+    ready.disconnect();
+    sync();
+    host.postMessage('mini');
+  });
+  ready.observe(document.body,{childList:true,subtree:true});
+})();
+</script>

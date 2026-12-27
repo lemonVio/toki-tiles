@@ -1,0 +1,64 @@
+/* Mini study only. Keep the same 98 cells and the original reading order. */
+@media (forced-colors:none) and (prefers-reduced-transparency:no-preference) {
+  html.mini[data-edition=quiet][data-color-scheme]:not(.mini-editing) {
+    #mini-total {font-weight:500;letter-spacing:-.045em}
+    #mini-total span {font-size:.54em;font-weight:500}
+    #mini-label {color:color-mix(in srgb,var(--trace-fg) 86%,transparent)}
+    #card::after {background:linear-gradient(115deg,#ffffff5a,transparent 42%,#ffffff0a)}
+    &:is([data-palette=glacier],[data-palette=github],[data-palette=amber]) {
+      #dashboard::before {background:none}
+      #card {
+        background:radial-gradient(ellipse 43% 95% at 3% 6%,var(--north),transparent),
+          radial-gradient(ellipse 39% 85% at 21% 108%,var(--south),transparent),var(--base);
+      }
+      #card::before {mask:none;opacity:1}
+    }
+    &[data-palette=github] {
+      --base:#0c1918;--north:#214732;--south:#103634;
+      --leaf:#89f293;--jade:#40e3ad;
+      &[data-color-scheme=light] {
+        --base:#f5faf5;--north:#d7efdb;--south:#def4ef;
+        --leaf:#3aab50;--jade:#22b590;
+      }
+      #card::before {
+        background:linear-gradient(165deg,var(--leaf),var(--jade) 80%);
+        mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 368 140'%3E%3Crect x='-5' y='44' width='15' height='15' rx='4' opacity='.34'/%3E%3Crect x='79' y='6' width='10' height='10' rx='3' opacity='.48'/%3E%3Crect x='105' y='19' width='19' height='19' rx='5' opacity='.62'/%3E%3Crect x='128' y='42' width='8' height='8' rx='2'/%3E%3Crect x='126' y='94' width='12' height='12' rx='3' opacity='.42'/%3E%3Crect x='6' y='125' width='22' height='22' rx='5' opacity='.58'/%3E%3Crect x='33' y='122' width='7' height='7' rx='2' opacity='.85'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+        opacity:.32;
+      }
+      #card:is(:hover,:focus-within)::before {opacity:.12}
+    }
+    &[data-palette=glacier] {
+      --base:#0d1929;--north:#204972;--south:#123b47;
+      --sky:#77dfff38;--mist:#baf7ff44;--ice:#609cff29;
+      &[data-color-scheme=light] {
+        --base:#f4f8fd;--north:#bfdeff;--south:#cef3f7;
+        --sky:#fff9;--mist:#fffb;--ice:#5495dc2b;
+      }
+      #card::before {
+        background:linear-gradient(112deg,transparent 22%,var(--mist) 28%,transparent 28.3%),
+          linear-gradient(112deg,transparent 26%,var(--ice) 28.3%,transparent 34%),
+          linear-gradient(112deg,transparent 10%,var(--sky) 17%,transparent 17.4%);
+        mask:linear-gradient(175deg,black,transparent 41%,transparent 63%,#0009);
+      }
+    }
+    &[data-palette=amber] {
+      --base:#221b20;--north:#553426;--south:#55242b;
+      --gold:#ffce70;--copper:#f38046;
+      &[data-color-scheme=light] {
+        --base:#fff9f1;--north:#ffe4bb;--south:#ffdfd2;
+        --gold:#c57e14;--copper:#c84c22;
+      }
+      #card::before {
+        background:
+          radial-gradient(circle at 125px 18px,var(--gold) 3px,transparent 3.6px),
+          radial-gradient(circle at 109px 10px,var(--copper) 1.6px,transparent 2px),
+          radial-gradient(circle at 137px 34px,var(--gold) 1px,transparent 1.6px),
+          radial-gradient(circle at 135px 95px,var(--gold) 2px,transparent 2.5px),
+          radial-gradient(circle at 13px 120px,var(--gold) 1.5px,transparent 2px),
+          radial-gradient(circle at 21px 132px,var(--copper) 4px,transparent 4.6px);
+        opacity:.53;
+      }
+      #card:is(:hover,:focus-within)::before {opacity:.14}
+    }
+  }
+}

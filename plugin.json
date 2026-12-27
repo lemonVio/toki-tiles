@@ -1,0 +1,16 @@
+{
+  "name": "toki-tiles",
+  "displayName": "toki-tiles",
+  "version": "0.1.0",
+  "description": "Local-only multi-AI token activity heatmap, model pool breakdown, and share card viewer.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open my toki-tiles multi-AI token activity heatmap",
+    "Show my token usage across Antigravity, Codex, Grok, DSH, and Claude Code",
+    "Summarize my recent token activity in toki-tiles"
+  ],
+  "author": {
+    "name": "toki-tiles contributors"
+  },
+  "repository": "https://github.com/lemonVio/toki-tiles"
+}

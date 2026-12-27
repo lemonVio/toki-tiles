@@ -1,0 +1,49 @@
+html[data-size] .dashboard{max-width:960px;gap:0}
+html[data-size="2"] .dashboard{max-width:min(1200px,max(720px,calc(100dvh * 4.7 - 2120px)))}
+html[data-size] .card{padding:22px 30px 13px;box-shadow:none;border-radius:21px}
+html[data-size] .card-header{margin-bottom:16px}
+html[data-size] .milestone-strip{margin:0 0 20px;padding:4px 0;border:none;border-radius:0}
+html[data-size] .milestone-value{font-size:clamp(18px,2.05vw,24px)}
+html[data-size] .milestone-label{font-size:12px}
+html[data-size] .milestone-cell+.milestone-cell:before{top:24%;bottom:24%}
+html[data-size] .card-footer{margin-top:12px}
+html[data-size="0"] .milestone-strip{margin:20px 0 0}
+html[data-size="0"] .bottom-slot{border-top:1px solid var(--trace-border)}
+html[data-size]:not([data-size="2"]) .insights-section{display:none}
+html[data-size="2"] #insights-section{border:0;margin:0;padding:18px 20px 0}
+html[data-size="2"] .card,html[data-size="2"] .card:before{background:none;backdrop-filter:none;border:0;box-shadow:none}
+html[data-size="2"] .card{padding:10px 20px 0}
+html[data-size="2"] .bottom-slot{border-bottom:1px solid var(--trace-border)}
+.bottom-slot{display:grid;align-items:center;min-height:46px;margin-top:6px}
+.bottom-slot>*{grid-area:1/1;min-width:0}
+.bottom-slot .day-drawer-bar{margin:0}
+.summary-row{display:flex;gap:clamp(20px,4vw,62px);align-items:center;font-size:12px;color:var(--trace-fg-muted);transition:opacity .16s ease}
+.bottom-slot:has(.open) .summary-row{visibility:hidden;opacity:0}
+.summary-item{display:flex;gap:9px;align-items:baseline;white-space:nowrap;min-width:0}
+.summary-item strong{color:var(--trace-fg);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.deeper{margin-left:auto;padding:6px 4px;color:var(--trace-fg);font-weight:500}
+.deeper:hover{color:var(--trace-accent)}
+@media(max-height:740px){
+html[data-size="2"] .card-header{margin-bottom:6px}
+html[data-size="2"] .milestone-strip{margin-bottom:10px}
+html[data-size="2"] #insights-section{padding-top:8px}
+}
+@media(max-width:900px),(max-height:625px){
+html[data-size] .card{padding:12px 14px 6px}
+html[data-size] .dashboard{max-width:960px}
+.summary-row{gap:16px}
+html[data-size] .milestone-strip{margin-block:5px 10px}
+html[data-size] .card-header{margin-bottom:6px}
+}
+@media(max-width:630px){.summary-item:nth-child(2){display:none}.summary-row{font-size:11px}.study button{font-size:10px}}
+@media(min-width:680px) and (max-height:590px){
+  html[data-size="2"] .dashboard{max-width:min(960px,max(684px,calc(100dvh * 4 - 1220px)))}
+  html[data-size="2"] .card{padding-block:2px 0}
+  html[data-size="2"] .milestone-strip{padding-block:0;margin-block:0 6px}
+  html[data-size="2"] .card-footer{margin-top:0}
+  html[data-size="2"] .bottom-slot{min-height:38px;margin-top:0}
+  html[data-size="2"] #insights-section{min-height:0;padding-block:5px 0}
+  html[data-size="2"] .plot{height:31px}
+  html[data-size="2"] .group .metric-row{display:flex;flex-direction:row;align-items:center;padding-block:1px}
+  html[data-size="2"] .group .metric-val{font-size:11px;text-align:right}
+}

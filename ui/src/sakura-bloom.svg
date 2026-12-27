@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="none">
+  <defs>
+    <filter id="bleed" filterUnits="userSpaceOnUse" x="-50" y="180" width="1300" height="530" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="4" seed="23" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="88" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+    <radialGradient id="pigment">
+      <stop stop-color="white" stop-opacity=".14"/>
+      <stop offset=".73" stop-color="white" stop-opacity=".44"/>
+      <stop offset=".93" stop-color="white" stop-opacity=".54"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g filter="url(#bleed)" fill="url(#pigment)">
+    <ellipse cx="44" cy="602" rx="372" ry="162" transform="rotate(22 44 602)" opacity=".53"/>
+    <ellipse cx="-18" cy="617" rx="347" ry="131" transform="rotate(12 -18 617)" opacity=".56"/>
+    <ellipse cx="1124" cy="640" rx="466" ry="181" transform="rotate(-29 1124 640)" opacity=".75"/>
+    <ellipse cx="1225" cy="514" rx="282" ry="164" transform="rotate(-38 1225 514)" opacity=".66"/>
+    <ellipse cx="1115" cy="710" rx="312" ry="147" transform="rotate(-14 1115 710)" opacity=".78"/>
+  </g>
+</svg>

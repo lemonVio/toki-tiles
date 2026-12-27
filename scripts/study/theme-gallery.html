@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toki-tiles &middot; Themes</title>
+<style>
+__STYLE__
+header{margin-bottom:10px}#revision{margin-inline:auto}.row{padding-block:9px}#revision button{min-width:76px} .title{font-size:19px}
+#detail{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 0}
+.detail-frame{position:relative;overflow:hidden;border-radius:12px}
+.detail-frame iframe{width:1164px;height:650px;transform-origin:0 0}
+article[aria-current=true] h2{color:#90caff}
+#detail img{width:100%;border-radius:12px}
+@media(max-width:900px){#detail{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div class="title">toki-tiles</div><div class="group" id="revision" aria-label="Mini design"><button value="before">Original</button><button value="after">Current</button></div><div class="group" id="view"><button value="mini">Mini</button><button value="main">Dashboard</button><button value="share">Share card</button></div></header>
+<nav id="tools" hidden><div class="group" id="themes"></div><div id="formats" class="group"><button value="classic">Classic</button><button value="year">Year</button><button value="square">Square</button></div></nav>
+<section id="cards"></section><section id="detail" hidden></section>
+<footer>Sample data &nbsp;&middot;&nbsp; Dark and light</footer>
+</main>
+<script>
+const source=__DOCUMENT__;
+const $=id=>document.getElementById(id);
+const palettes=['Glacier','GitHub','Amber','Violet','Sakura'];
+__ART__
+let revision='satin',view='mini',palette='glacier',format='year';
+for(const name of ['Quiet','Satin','Silk','Orbit','Folio']){
+  const b=document.createElement('button');b.textContent=name;b.value=name.toLowerCase();
+  $('revision').append(b);
+}
+const resize=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    const scale=contentRect.width/1164;
+    target.style.height=650*scale+'px';
+    target.firstElementChild.style.transform='scale('+scale+')';
+  }
+});
+function create(name,mode,mini){
+  const f=document.createElement('iframe');
+  f.title=name+' '+mode;
+  f.srcdoc=source.replace('STUDY_PREFS',()=>JSON.stringify({colorScheme:mode,themePreset:name.toLowerCase()})).replace('STUDY_FINISH',mini?'printed':'main');
+  return f;
+}
+for(const [i,name] of palettes.entries()){
+  const key=name.toLowerCase();
+  const row=document.createElement('article');row.className='row';row.id=key;
+  const title=document.createElement('div');title.className='caption';
+  title.innerHTML='<h2>'+name+'</h2><p>'+['Ice light','Soft green','Sunset','Starlight','Petals'][i]+'</p>';
+  row.append(title,create(name,'dark',true),create(name,'light',true));$('cards').append(row);
+  const b=document.createElement('button');b.textContent=name;b.value=key;$('themes').append(b);
+}
+function render(){
+  $('revision').hidden=view!=='mini';
+  for(const [group,value] of [['revision',revision],['view',view],['themes',palette],['formats',format]])
+    for(const button of $(group).children)button.setAttribute('aria-pressed',String(button.value===value));
+  $('cards').hidden=view!=='mini';$('tools').hidden=$('detail').hidden=view==='mini';
+  $('formats').hidden=view!=='share';
+  resize.disconnect();$('detail').replaceChildren();
+  if(view==='mini'){compare(revision);return;}
+  for(const mode of ['dark','light']){
+    const box=document.createElement('div');box.className='detail-frame';
+    const f=create(palette,mode,false);box.append(f);
+    $('detail').append(box);resize.observe(box);
+  }
+}
+function compare(mode){
+  for(const f of $('cards').querySelectorAll('iframe')){
+    f.contentDocument?.documentElement?.classList.toggle('previous-mini',mode==='before');
+    applyArt(f,mode);
+  }
+}
+window.addEventListener('study-ready',()=>{
+  if(view==='mini')compare(revision);
+  if(view!=='share')return;
+  for(const f of document.querySelectorAll('#detail iframe')){
+    const d=f.contentDocument;
+    if(!d?.querySelector('.hm-cell')||f.dataset.started)continue;
+    f.dataset.started='1';
+    const preview=d.getElementById('share-preview-img');
+    preview.onload=()=>{
+      if(!f.isConnected)return;
+      if(d.getElementById('share-modal').dataset.format!==format){
+        d.querySelector('button[data-format='+format+']').click();return;
+      }
+      const img=document.createElement('img');img.src=preview.src;img.alt=f.title;
+      resize.unobserve(f.parentElement);f.parentElement.replaceWith(img);
+    };
+    d.getElementById('btn-export').click();
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.parentNode.id==='revision')revision=b.value;
+  if(b.parentNode.id==='view')view=b.value;
+  if(b.parentNode.id==='themes')palette=b.value;
+  if(b.parentNode.id==='formats')format=b.value;
+  render();
+});
+render();
+</script></html>

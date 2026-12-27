@@ -1,0 +1,61 @@
+{
+  "name": "toki-tiles",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local-only multi-AI token activity heatmap, insights, model pool breakdown, and share card viewer",
+  "license": "MIT",
+  "author": "toki-tiles contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lemonVio/toki-tiles.git"
+  },
+  "homepage": "https://github.com/lemonVio/toki-tiles#readme",
+  "bugs": {
+    "url": "https://github.com/lemonVio/toki-tiles/issues"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bin": {
+    "toki-tiles": "./bin/toki-tiles.mjs"
+  },
+  "files": [
+    "assets/",
+    "bin/",
+    "dist/app.html",
+    "docs/coverage.md",
+    "dist/windows/",
+    "locales/",
+    "skills/",
+    "src/",
+    "mcp_config.json",
+    "plugin.json",
+    "README.md",
+    "README_zh.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/toki-tiles.mjs",
+    "ui": "node bin/toki-tiles.mjs ui",
+    "build": "node ui/build.mjs",
+    "build:windows": "npm run build:icon && dotnet build windows/Toki.csproj -c Release --source https://api.nuget.org/v3/index.json",
+    "build:icon": "node scripts/build-icon.mjs",
+    "test": "node --test test/unit.test.mjs test/engine.test.mjs"
+  },
+  "keywords": [
+    "ai",
+    "tokens",
+    "heatmap",
+    "codex",
+    "claude-code",
+    "antigravity",
+    "grok",
+    "deepseek",
+    "opencode",
+    "mcp-app"
+  ],
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

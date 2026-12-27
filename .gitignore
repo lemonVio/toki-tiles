@@ -1,0 +1,12 @@
+node_modules/
+/dist/
+/docs/previews/*
+!/docs/previews/.gitkeep
+*.log
+*.lnk
+.DS_Store
+Thumbs.db
+
+windows/obj/
+windows/bin/
+.toki-webview/

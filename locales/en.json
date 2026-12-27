@@ -1,0 +1,187 @@
+{
+  "title": "Token Activity",
+  "views": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "total": "Total"
+  },
+  "ranges": {
+    "rolling52w": "Last 52 Weeks",
+    "all": "All Time"
+  },
+  "sources": {
+    "all": "All Tools",
+    "antigravity": "Antigravity",
+    "codex": "Codex",
+    "grok": "Grok",
+    "dsh": "DSH",
+    "claude-code": "Claude Code",
+    "mimocode": "MiMoCode",
+    "kimi": "Kimi CLI",
+    "pi": "Pi",
+    "openclaw": "OpenClaw",
+    "zcode": "ZCode",
+    "qwen": "Qwen Code",
+    "csv": "Imported CSV",
+    "cursor": "Cursor CSV",
+    "vscode": "VS Code Chat",
+    "copilot": "Copilot CLI",
+    "gemini-cli": "Gemini CLI",
+    "opencode": "OpenCode"
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "units": {
+    "token": "Tokens",
+    "days": "d"
+  },
+  "tooltip": {
+    "dateFormat": "{month} {day}",
+    "weekFormat": "{start} – {end}",
+    "cumulativePrefix": "Total as of {date}",
+    "tokensLabel": "{count} Tokens",
+    "breakdown": "In {in} · Cache {cache} · Out {out}"
+  },
+  "totalSummary": "Total {total} · Best streak {streak}",
+  "controls": {
+    "exportPng": "Export PNG Share Card",
+    "theme": "Appearance"
+  },
+  "footer": {
+    "today": "Today",
+    "window5h": "5h",
+    "windowWeek": "Week",
+    "windowMonth": "Month",
+    "clearPoolFilter": "Click again to show all pools",
+    "filterPoolHint": "Click to highlight {pool} activity",
+    "pools": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "grok": "Grok",
+      "deepseek": "DeepSeek",
+      "other": "Other"
+    }
+  },
+  "drawer": {
+    "topModel": "Top Model",
+    "untitledSession": "Untitled Session",
+    "noSessions": "No session details for this day",
+    "modelsUsed": "Models Used",
+    "moreModels": "+{count}"
+  },
+  "milestones": {
+    "totalTokens": "Total Tokens",
+    "peakDay": "Peak Day",
+    "dailyAvg": "Daily Average",
+    "longestStreak": "Longest Streak",
+    "currentStreak": "Current Streak"
+  },
+  "insights": {
+    "title": "Insights",
+    "topTool": "Primary Tool",
+    "cacheHitRate": "Cached Input Share",
+    "reasoningEffort": "Top Reasoning Effort",
+    "codingRhythm": "Coding Rhythm",
+    "peakWeekday": "Most Active Day",
+    "weekdayRankingTitle": "Weekday Average",
+    "installedSkills": "Installed Skills",
+    "sessions": "Sessions · Active Days",
+    "noData": "—",
+    "weekdays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "weekdaysShort": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "rhythmLabels": {
+      "nightOwl": "Night Owl",
+      "earlyBird": "Early Bird",
+      "dayBuilder": "Day Builder",
+      "eveningCoder": "Evening Coder"
+    },
+    "effortLabels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra High",
+      "max": "Max"
+    },
+    "topVendor": "Top Model Vendor",
+    "topModel": "Top Model",
+    "unknown": "Unrecognized",
+    "vendorNote": "Inferred from model names · ranked by tokens",
+    "toolNote": "Ranked by tokens in this range",
+    "avgNote": "Only days with activity count",
+    "cacheNote": "Cache reads and writes · excludes historical estimates",
+    "hourNote": "Five busiest hours · local time",
+    "effortNote": "Sessions with a recorded effort level",
+    "estimated": "Estimated by date",
+    "imported": "Imported Claude sessions",
+    "partial": "Some records could not be read",
+    "failed": "Could not load activity. Refresh to retry.",
+    "details": "View details",
+    "input": "Input",
+    "output": "Output",
+    "cache": "Cache",
+    "activeDays": "Active days",
+    "perSession": "Average per session",
+    "period": "Date range",
+    "jump": "Click to go to this day",
+    "todayNote": "Local time",
+    "daysNote": "Through today or yesterday, within this range",
+    "weeklyHint": "Click to open the busiest day this week"
+  },
+  "theme": {
+    "mode": "Mode",
+    "auto": "Auto",
+    "dark": "Dark",
+    "light": "Light",
+    "presets": "Presets",
+    "background": "Background",
+    "accent": "Accent",
+    "customPicker": "Custom",
+    "reset": "Reset"
+  },
+  "share": {
+    "previewTitle": "Share Card Preview",
+    "totalTokens": "Total Tokens",
+    "longestStreak": "Longest Streak",
+    "activeDays": "Active Days",
+    "savePng": "Save PNG",
+    "copyPng": "Copy Image",
+    "copied": "Copied!",
+    "savedTo": "Saved to {path}",
+    "downloaded": "Downloaded!",
+    "saveFailed": "Could not save PNG",
+    "close": "Close"
+  },
+  "empty": {
+    "noData": "No local token activity recorded yet",
+    "loading": "Reading local AI sessions…"
+  }
+}

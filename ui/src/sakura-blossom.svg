@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="silk" x1=".22" y1="0" x2=".6" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".66" stop-color="white" stop-opacity=".48"/>
+      <stop offset="1" stop-color="white" stop-opacity=".08"/>
+    </linearGradient>
+    <path id="petal" fill="url(#silk)" d="M0-2C-5-5-12-10-11-18Q-10-26-3-26L0-22L3-26C12-26 17-13 0-2Z"/>
+    <g id="flower">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+    </g>
+  </defs>
+  <use href="#flower" transform="translate(23 356) rotate(-14) scale(1.7)" opacity="0.8"/>
+  <use href="#flower" transform="translate(86 354) rotate(22) scale(0.56)" opacity="0.67"/>
+  <use href="#petal" transform="translate(172 351) rotate(67) scale(0.5)" opacity="0.6"/>
+  <use href="#petal" transform="translate(370 480) rotate(52) scale(0.55)" opacity="0.52"/>
+  <use href="#petal" transform="translate(663 650) rotate(-44) scale(0.7)" opacity="0.65"/>
+  <use href="#flower" transform="translate(787 626) rotate(17) scale(0.77)" opacity="0.62"/>
+  <use href="#petal" transform="translate(975 488) rotate(63) scale(0.51)" opacity="0.68"/>
+  <use href="#flower" transform="translate(1144 476) rotate(-22) scale(1.1)" opacity="0.98"/>
+  <use href="#flower" transform="translate(1192 417) rotate(26) scale(0.63)" opacity="0.7"/>
+  <use href="#petal" transform="translate(1067 355) rotate(104) scale(0.66)" opacity="0.85"/>
+</svg>

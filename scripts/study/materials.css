@@ -1,0 +1,70 @@
+
+/* Mini studies share the same content, palette and chart. */
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish] #card {
+  --ice:var(--hm-4);
+  --light:var(--hm-3);
+  --aura:var(--trace-horizon);
+  --surface:color-mix(in srgb,var(--trace-canvas) 58%,var(--trace-card));
+  --edge: #ffffffa1;
+  --veil: .19;
+  --refraction:.62;
+  background:
+    radial-gradient(ellipse 50% 140% at 0 0,color-mix(in srgb,var(--light) 20%,transparent),transparent),
+    radial-gradient(ellipse 44% 85% at 14% 110%,var(--aura),transparent),
+    var(--surface);
+  border-radius:16px;overflow:hidden;isolation:isolate;
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme=light][data-finish] #card {
+  --ice:var(--hm-3); --light:var(--hm-2); --edge:#fff;
+  --veil:.20; --refraction:.85;
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish] #card::before,html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish] #card::after {
+  content:"";position:absolute;inset:0;display:block;
+  z-index:-1;pointer-events:none;mask:none;background:none;opacity:1;
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish=silk] #card::before {
+  background:
+    radial-gradient(ellipse 71% 92% at -5% -46%, transparent 38%,color-mix(in srgb,var(--ice) 35%,transparent) 70%,transparent 86%),
+    radial-gradient(ellipse 59% 123% at 43% 136%,transparent 42%,color-mix(in srgb,var(--light) 30%,transparent) 81%,transparent 97%),
+    radial-gradient(ellipse 48% 64% at 6% 101%,color-mix(in srgb,var(--ice) 22%,transparent),transparent);
+  transform:skewY(-14deg);transform-origin:20% 50%;inset:-32px -40px;
+  mask:linear-gradient(110deg,black 16%,transparent 57%);
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish=silk] #card::after {
+  background:radial-gradient(ellipse 61% 87% at -9% 20%,transparent 53%,var(--trace-sky) 75%,transparent 94%);
+  opacity:.48;mask:linear-gradient(100deg,#000,transparent 52%);
+}
+/* Draw a refracted lip inside the card, keeping all effects out of the chart. */
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme]:is([data-finish=crystal],[data-finish=mix]) #card::before {
+  background:
+    radial-gradient(ellipse 52% 92% at 41% 171%,transparent 74%,color-mix(in srgb,var(--ice) 38%,transparent) 97%,var(--edge) 99%,transparent 100%),
+    radial-gradient(ellipse 40% 95% at -4% -78%,transparent 62%,color-mix(in srgb,var(--ice) 32%,transparent) 96%,var(--edge) 99%,transparent 100%),
+    linear-gradient(126deg,transparent 15%,color-mix(in srgb,var(--ice) 15%,transparent) 31%,transparent 33%);
+  opacity:var(--refraction);
+  mask:linear-gradient(90deg,#000,transparent 44%);
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme]:is([data-finish=crystal],[data-finish=mix]) #card::after {
+  inset:0;padding:1px;border-radius:inherit;
+  background:linear-gradient(128deg,var(--edge),transparent 23%,transparent 64%,color-mix(in srgb,var(--ice) 40%,transparent),transparent 95%);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme]:is([data-finish=tiles],[data-finish=mix]) .mini-summary::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(145deg,var(--hm-4),var(--hm-3) 43%);
+  mask:var(--tiles) -9px center / 368px 140px no-repeat,linear-gradient(95deg,black 11%,transparent 40%);
+  mask-composite:intersect;opacity:var(--veil);
+}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish=mix] .mini-summary::before {opacity:calc(var(--veil) * .78)}
+html.mini:where(:not([data-frost]))[data-palette][data-color-scheme][data-finish=mix] #card::before {opacity:calc(var(--refraction) * .75)}
+html.mini:where(:not([data-frost])).mini-editing[data-finish][data-palette][data-color-scheme] #card::before,html.mini:where(:not([data-frost])).mini-editing[data-finish][data-palette][data-color-scheme] .mini-summary::before {opacity:.08}
+
+html.mini[data-frost][data-palette][data-color-scheme][data-finish]:not([data-edition=satin]) #card {border-radius:16px}
+html.mini[data-frost=mist][data-palette][data-color-scheme] {--frost-blur:5px;--frost-tint:43%}
+html.mini[data-frost=dense][data-palette][data-color-scheme] {--frost-blur:22px;--frost-tint:68%}
+
+html.mini[data-frost][data-palette]:is([data-finish=bare],[data-finish=print]) #card {
+  background:var(--mini-wash),var(--trace-card);backdrop-filter:none;
+}
+html.mini[data-frost][data-palette]:is([data-finish=bare],[data-finish=print]) #card::before,
+html.mini[data-frost][data-palette]:is([data-finish=bare],[data-finish=print]) #card::after {display:none}
