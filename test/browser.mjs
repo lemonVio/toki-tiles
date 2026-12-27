@@ -187,8 +187,12 @@ try {
     const selected = page.locator('.hm-cell.selected');
     assert.ok(await selected.evaluate(el=>{
       const style = getComputedStyle(el);
-      return el.ownerSVGElement.querySelector('.day-mark').getAttribute('visibility') === 'visible' &&
-        el.ownerSVGElement.querySelector('circle.day-mark') && parseFloat(style.opacity) === 1 && style.transform === 'none';
+      const mark = el.ownerSVGElement.querySelector('circle.day-mark');
+      const tile = el.getBBox();
+      return mark.getAttribute('visibility') === 'visible' &&
+        Math.abs(mark.cx.baseVal.value - tile.x - tile.width) < 1 &&
+        Math.abs(mark.cy.baseVal.value - tile.y) < 1 &&
+        parseFloat(style.opacity) === 1 && style.transform === 'none';
     }));
   };
   await checkHighlight();

@@ -673,39 +673,6 @@ button {
   user-select: none;
 }
 
-.hm-cell {
-  cursor: pointer;
-  fill: var(--day-fill);
-  stroke: transparent;
-  transition: fill .26s ease, opacity .22s ease, filter .2s ease, stroke .16s ease;
-}
-
-.hm-cell:where(:not(.future, .inactive, .selected, .focus-day)):hover {
-  filter: none;
-  stroke: color-mix(in srgb, var(--trace-fg) 38%, transparent);
-  stroke-width: 1;
-}
-
-:root[data-color-scheme="light"] .hm-cell:where(:not(.future, .inactive, .selected, .focus-day)):hover {
-  filter: none;
-  stroke: color-mix(in srgb, var(--trace-fg) 42%, transparent);
-  stroke-width: 1;
-}
-
-.hm-cell.level-4-glow {
-  filter: drop-shadow(0 0 3px var(--hm-4-glow));
-}
-
-.hm-cell.inactive {
-  cursor: default;
-  opacity: 0.14;
-}
-
-.hm-cell.future {
-  cursor: default;
-  opacity: 0.72;
-}
-
 .week-bar {
   cursor: pointer;
   transition: y 0.24s ease, height 0.24s ease, fill 0.22s ease, opacity 0.22s ease, filter 0.12s ease;
@@ -1595,9 +1562,6 @@ button {
               linear-gradient(currentColor 0 0) center/1px 100% no-repeat;
 }
 .swatch-custom-btn { border-style: solid; }
-.hm-cell.focus-muted { opacity: .38; filter: saturate(.82); }
-.hm-cell.focus-muted:is(.future, .inactive) { opacity: .14; }
-.hm-cell.focus-muted:hover { opacity: .75; }
 .tooltip { text-shadow: none; }
 .pool-more, .pattern-choice {
   color: var(--trace-fg-muted);

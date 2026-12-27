@@ -23,7 +23,7 @@ async function build() {
   });
 
   const cssResult = await esbuild.build({
-    stdin: { contents: '@import "./styles.css"; @import "./dashboard.css";', loader:'css', resolveDir:srcDir },
+    stdin: { contents: '@import "./styles.css"; @import "./daily.css"; @import "./dashboard.css";', loader:'css', resolveDir:srcDir },
     loader: { '.svg': 'dataurl' },
     bundle: true,
     minify: true,

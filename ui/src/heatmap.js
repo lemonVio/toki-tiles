@@ -123,7 +123,7 @@ function updateDaily(container) {
 
   const todayMark = container.__todayMark;
   const todayKey = fmtLocalDate(new Date());
-  mark.setAttribute('visibility', 'hidden');
+  let markedDate = null;
 
   if (todayMark) todayMark.setAttribute('visibility', 'hidden');
 
@@ -148,20 +148,38 @@ function updateDaily(container) {
     const y = Number(rect.getAttribute('y'));
 
     if (selected) {
-      mark.setAttribute('cx', x + CELL / 2);
-      mark.setAttribute('cy', y + CELL / 2);
-      mark.setAttribute('fill', v.level >= 3 ? 'var(--hm-0)' : 'var(--trace-fg)');
-      mark.setAttribute('visibility', 'visible');
+      markedDate = cell.d;
+      mark.setAttribute('cx', x + CELL - .65);
+      mark.setAttribute('cy', y + .65);
     } else if (todayMark && !cell.inactive && !cell.future && cell.d === todayKey) {
       todayMark.setAttribute('cx', x + CELL / 2);
       todayMark.setAttribute('cy', y + CELL + 1.8);
       todayMark.setAttribute('visibility', 'visible');
     }
   }
-
+  if (container.__markedDate !== markedDate) {
+    container.__markedDate = markedDate;
+    mark.setAttribute('visibility', markedDate ? 'visible' : 'hidden');
+    // Reappear at the destination without flying across unrelated dates.
+    container.__markEntrance?.cancel();
+    if (markedDate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      container.__markEntrance = mark.animate([
+        { transform: 'scale(.62)', opacity: .25 },
+        { transform: 'scale(1)', opacity: 1 },
+      ], { duration: 185, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    }
+  }
 }
 
 function buildDaily(container, svg, data) {
+  container.__markEntrance = null;
+  container.__markedDate = null;
+  // One shared light behind opaque faces keeps the usage color unchanged.
+  const light = svgEl('rect', {
+    class: 'day-light', width: CELL, height: CELL, rx: CORNER,
+    'pointer-events': 'none', 'aria-hidden': 'true',
+  });
+  svg.appendChild(light);
   const tileGroup = svgEl('g', { class: 'hm-tiles' });
   svg.appendChild(tileGroup);
 
@@ -185,6 +203,9 @@ function buildDaily(container, svg, data) {
         const ctx = container.__ctx;
         const cell = ctx.data.days[idx];
         const v = cellView(cell, ctx);
+        light.setAttribute('x', rect.getAttribute('x'));
+        light.setAttribute('y', rect.getAttribute('y'));
+        light.classList.toggle('lit', v.tokens > 0);
         const estimated = ctx.activePool ? cell.estimatedPools?.[ctx.activePool] : cell.estimated;
         ctx.onHover(ev.currentTarget, {
           title: formatShortDate(cell.d, ctx.msg),
@@ -204,7 +225,10 @@ function buildDaily(container, svg, data) {
               : '',
         }, cell.d);
       });
-      rect.addEventListener('mouseleave', () => container.__ctx.onLeave());
+      rect.addEventListener('mouseleave', () => {
+        light.classList.remove('lit');
+        container.__ctx.onLeave();
+      });
       rect.addEventListener('click', (ev) => {
         ev.stopPropagation();
         container.__ctx.onSelectDate(cell.d);
@@ -220,7 +244,7 @@ function buildDaily(container, svg, data) {
   });
   svg.appendChild(container.__todayMark);
   container.__selectionMark = svgEl('circle', {
-    class: 'day-mark', r: 1.85,
+    class: 'day-mark', r: 2.15,
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__selectionMark);

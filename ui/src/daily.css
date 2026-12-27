@@ -1,0 +1,44 @@
+.hm-cell {
+  cursor: pointer;
+  fill: var(--day-fill);
+  transition: fill .26s ease, opacity .22s ease, filter .2s ease;
+}
+
+.hm-cell.level-4-glow {
+  filter: drop-shadow(0 0 3px var(--hm-4-glow));
+}
+
+.hm-cell.inactive {
+  cursor: default;
+  opacity: 0.14;
+}
+
+.hm-cell.future {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.hm-cell.focus-muted { opacity: .38; filter: saturate(.82); }
+.hm-cell.focus-muted:is(.future, .inactive) { opacity: .14; }
+.hm-cell.focus-muted:hover { opacity: .75; }
+
+.day-light {
+  fill: var(--hm-3);
+  opacity: 0;
+  filter: blur(2.4px);
+  transition: opacity 160ms ease-out;
+}
+.day-light.lit { opacity: .52; transition-duration: 120ms; }
+:root[data-color-scheme="light"] .day-light.lit { opacity: .32; }
+
+.day-mark {
+  fill: var(--trace-pick);
+  stroke: var(--trace-card);
+  stroke-width: 1.15;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.day-mark[visibility="hidden"] {
+  opacity: 0;
+  transition: opacity 100ms ease-out, visibility 100ms;
+}

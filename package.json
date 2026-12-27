@@ -38,6 +38,7 @@
     "start": "node bin/toki-tiles.mjs",
     "ui": "node bin/toki-tiles.mjs ui",
     "build": "node ui/build.mjs",
+    "preview:selection": "node scripts/study/selection.mjs",
     "build:windows": "npm run build:icon && dotnet build windows/Toki.csproj -c Release --source https://api.nuget.org/v3/index.json",
     "build:icon": "node scripts/build-icon.mjs",
     "test": "node --test test/unit.test.mjs test/engine.test.mjs"
