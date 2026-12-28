@@ -197,8 +197,8 @@ try {
       const badge = mark.getBBox();
       const tile = el.getBBox();
       return mark.getAttribute('visibility') === 'visible' &&
-        badge.x > tile.x + tile.width / 2 && badge.x + badge.width < tile.x + tile.width &&
-        badge.y > tile.y && badge.y + badge.height < tile.y + tile.height / 2 &&
+        badge.x < tile.x + tile.width && badge.x + badge.width > tile.x + tile.width &&
+        badge.y < tile.y && badge.y + badge.height > tile.y &&
         !el.ownerSVGElement.querySelector('.today-mark') &&
         parseFloat(style.opacity) === 1 && style.transform === 'none';
     }));

@@ -38,11 +38,12 @@ function previewCorner(container, tile) {
   if (!tile) return;
   const svg = tile.ownerSVGElement;
   const dot = svg.querySelector('circle.day-mark');
-  if (container.className === 'edge') {
+  if (container.className !== 'edge') {
     const box = tile.getBBox();
-    dot.setAttribute('cx', box.x + box.width - .75);
-    dot.setAttribute('cy', box.y + .75);
-    dot.setAttribute('r', 2.35);
+    dot.setAttribute('cx', box.x + box.width - 3);
+    dot.setAttribute('cy', box.y + 3);
+    dot.setAttribute('r', 1.8);
+    dot.style.setProperty('--mark-ink', 'var(--hm-ink-' + days.find(day => day.d === selected).l + ')');
   }
   const shape = shapes[container.className];
   let mark = dot;

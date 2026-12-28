@@ -47,7 +47,9 @@
 :root[data-color-scheme="light"] .day-light.lit { opacity: .26; }
 
 .day-mark {
-  fill: var(--mark-ink);
+  fill: color-mix(in srgb, var(--hm-4) 38%, var(--trace-fg));
+  stroke: var(--trace-card);
+  stroke-width: 1;
   transform-box: fill-box;
   transform-origin: center;
 }

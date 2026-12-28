@@ -8,11 +8,13 @@ import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { THEME_PRESETS, dayMarkInk, hexLuminance, resolveSharePalette } from '../ui/src/themes.js';
 
-test('selected day ink stays distinct in all four usage bands in both modes', () => {
+test('theme ramps progress consistently and inset preview dots stay legible', () => {
   for (const { id } of THEME_PRESETS) {
     for (const mode of ['dark', 'light']) {
       const { levels } = resolveSharePalette({themePreset:id}, mode);
-      for (const tile of levels.slice(1)) {
+      for (const [index, tile] of levels.slice(1).entries()) {
+        const delta = hexLuminance(tile) - hexLuminance(levels[index]);
+        assert.ok(mode === 'dark' ? delta > 0 : delta < 0, [id, mode, tile].join(' '));
         const ratio = (hexLuminance(dayMarkInk(tile)) + .05) / (hexLuminance(tile) + .05);
         assert.ok(Math.max(ratio, 1 / ratio) >= 4, [id, mode, tile].join(' '));
       }

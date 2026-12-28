@@ -1,6 +1,6 @@
 // A quiet tint on the canvas, a more neutral card, and saturated active tiles.
 export const THEME_PRESETS = [
-  ['celadon', 'Celadon', '#10252b', '#8bd2ce', '#d9e9e7', '#286d73'],
+  ['celadon', 'Celadon', '#0c151b', '#91bec9', '#dfebed', '#346e7e'],
   ['glacier', 'Glacier', '#090f18', '#5cb8f6', '#eff5fa', '#207ec4'],
   ['moss', 'Moss', '#091310', '#48ca6e', '#eef5ef', '#1d823b'],
   ['violet', 'Violet', '#0f0d1d', '#b46aff', '#f3effa', '#8338cf'],
@@ -14,31 +14,31 @@ export const BG_SWATCHES = {
   light: ['#d8efec', '#dceaf6', '#d9efe4', '#f8ebd8', '#eae5fa', '#f7e4ed'],
 };
 export const ACCENT_SWATCHES = {
-  dark: ['#8bd2ce', '#5cb8f6', '#48ca6e', '#f0b849', '#b46aff', '#ff5cad'],
-  light: ['#286d73', '#207ec4', '#1d823b', '#af6b12', '#8338cf', '#de297c'],
+  dark: ['#91bec9', '#5cb8f6', '#48ca6e', '#f0b849', '#b46aff', '#ff5cad'],
+  light: ['#346e7e', '#207ec4', '#1d823b', '#af6b12', '#8338cf', '#de297c'],
 };
 
 // The first two colors light the canvas. The remaining five run from empty to peak.
 const RAMPS = {
   celadon: {
-    dark: '#37626a #234d51 #243d42 #35666e #508990 #82c7c5 #c3efdf',
-    light: '#a6cbd0 #bad8cf #d6e6e5 #a5cfc9 #6da9a9 #397f86 #1b535f',
+    dark: '#254756 #1e3943 #1c2b33 #28434e #426c79 #729faa #b1d8dd',
+    light: '#abcbd4 #bdd5d4 #dee9eb #b5d2d9 #81b0bc #508797 #305e6c',
   },
   glacier: {
-    dark: '#154878 #0d4354 #141d29 #143554 #1f629e #3ca0f0 #99dbff',
-    light: '#add8ff #b0ecee #e8eff5 #cce7fa #86c7f3 #3b99de #186cb8',
+    dark: '#154878 #0d4354 #141d29 #173d60 #2566a0 #409ee6 #99d7fc',
+    light: '#add8ff #b0ecee #e8eff5 #b9dbf5 #7bb7e8 #368acb #185f9e',
   },
   moss: {
-    dark: '#144d44 #284420 #162b24 #184c35 #207a45 #38ba60 #86f498',
-    light: '#a2e6cd #d4f2a8 #dcebe0 #b0e6c2 #6cd190 #2ca459 #116d37',
+    dark: '#144d44 #284420 #162b24 #1b4835 #287249 #47aa6a #92e3a5',
+    light: '#a2e6cd #d4f2a8 #dcebe0 #b2dfc2 #75c395 #37945f #19683e',
   },
   violet: {
-    dark: '#482476 #1b3d76 #201c35 #3f2964 #723cb4 #a55efc #dfb3ff',
-    light: '#e5baf8 #bad0ff #e7e1f4 #d4b8fc #ac80f2 #8544d4 #5b22a1',
+    dark: '#482476 #1b3d76 #201c35 #443064 #764bb0 #ac79ed #dcbcff',
+    light: '#e5baf8 #bad0ff #e7e1f4 #dcc7f7 #b490ef #8c5bd0 #612e9e',
   },
   sakura: {
-    dark: '#261c3d #3d182d #231c2c #50233e #90285d #d63382 #ff7fba',
-    light: '#d8e3fc #fbd0e2 #efe2ea #f5b6d6 #f474b0 #cf2a7a #941251',
+    dark: '#261c3d #3d182d #231c2c #582b44 #98416a #df669c #ffa8ca',
+    light: '#d8e3fc #fbd0e2 #efe2ea #f5c1d7 #ed89b5 #cb4c82 #95295b',
   },
 };
 
@@ -184,9 +184,9 @@ export function resolveSharePalette(prefs, scheme) {
   return {
     bg, card, levels, sky, horizon,
     fg: light ? '#202022' : '#eeeeef',
-    muted: light ? (match?.id === 'sakura' ? '#4e4a55' : '#58585e') : (match?.id === 'celadon' ? '#bed0cf' : '#adadb2'),
-    faint: match?.id === 'celadon' ? (light ? '#566e70' : '#a2bbbd') : (light ? '#707076' : '#929298'),
+    muted: light ? '#50565e' : '#b5bec5',
+    faint: light ? '#616871' : '#9ca9b3',
     border: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.075)',
-    glow: levels[4] + (match?.id === 'sakura' ? (light ? '16' : '2a') : light ? '32' : '61'),
+    glow: levels[4] + (light ? '26' : '53'),
   };
 }

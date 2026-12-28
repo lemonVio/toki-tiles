@@ -1843,7 +1843,7 @@ html:not(.desktop,[data-preview-old]):is([data-palette=glacier],[data-palette=ce
 html:not([data-preview-old])[data-palette=glacier] {
   --scene:
     radial-gradient(ellipse 56% 54% at 16% -8%,#46aaf52e,transparent),
-    radial-gradient(ellipse 40% 46% at 2% -10%,#95eeff22,transparent),
+    radial-gradient(ellipse 40% 46% at 2% -10%,#95eeff18,transparent),
     radial-gradient(ellipse 48% 58% at 86% 108%,#36deda1f,transparent);
 }
 html:not([data-preview-old])[data-palette=glacier][data-color-scheme=light] {
@@ -1855,13 +1855,13 @@ html:not([data-preview-old])[data-palette=glacier][data-color-scheme=light] {
 }
 html:not([data-preview-old])[data-palette=celadon] {
   --scene:
-    radial-gradient(ellipse 69% 75% at 12% -12%,#a4daca36,transparent),
-    radial-gradient(ellipse 54% 70% at 96% 108%,#74b6c632,transparent);
+    radial-gradient(ellipse 69% 75% at 12% -12%,#9ecbd321,transparent),
+    radial-gradient(ellipse 54% 70% at 96% 108%,#74aec622,transparent);
 }
 html:not([data-preview-old])[data-palette=celadon][data-color-scheme=light] {
   --scene:
-    radial-gradient(ellipse 63% 82% at 1% -10%,#8bbcc48c,transparent),
-    radial-gradient(ellipse 56% 74% at 91% 111%,#92c3b685,transparent),
+    radial-gradient(ellipse 63% 82% at 1% -10%,#8fb9c88c,transparent),
+    radial-gradient(ellipse 56% 74% at 91% 111%,#93bcc478,transparent),
     linear-gradient(120deg,transparent 14%,#fffdf34a 39%,transparent 62%);
 }
 html:not([data-preview-old])[data-palette=moss] {
@@ -1871,13 +1871,13 @@ html:not([data-preview-old])[data-palette=moss] {
 }
 html:not([data-preview-old])[data-palette=moss][data-color-scheme=light] {
   --scene:
-    radial-gradient(ellipse 64% 70% at 0 14%,#88dec44d,transparent),
-    radial-gradient(ellipse 58% 73% at 14% 106%,#98cfc62e,transparent),
+    radial-gradient(ellipse 64% 70% at 0 14%,#9cd6b958,transparent),
+    radial-gradient(ellipse 58% 73% at 14% 106%,#abd39b3d,transparent),
     radial-gradient(ellipse 62% 76% at 97% 100%,#cce99648,transparent);
 }
 html:not([data-preview-old])[data-palette=violet] {
   --scene:
-    radial-gradient(ellipse 50% 56% at 72% -6%,#a264ff2b,transparent),
+    radial-gradient(ellipse 50% 56% at 72% -6%,#a887e824,transparent),
     radial-gradient(ellipse 48% 58% at 20% 108%,#586dff24,transparent);
   --motif-opacity:.42;
 }
@@ -1890,7 +1890,7 @@ html:not([data-preview-old])[data-palette=violet][data-color-scheme=light] {
 html:not([data-preview-old])[data-palette=sakura] {
   --scene:
     radial-gradient(ellipse 52% 58% at 88% 106%,#ff629d24,transparent),
-    radial-gradient(ellipse 48% 56% at 10% -8%,#9171fe22,transparent);
+    radial-gradient(ellipse 48% 56% at 10% -8%,#ab8edf1e,transparent);
   --motif-ink:linear-gradient(112deg,#baa4ff,#ffa6c3 48%,#ff78ae);--motif-opacity:.38;
 }
 html:not([data-preview-old])[data-palette=sakura][data-color-scheme=light] {

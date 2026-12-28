@@ -150,9 +150,8 @@ function updateDaily(container) {
 
     if (selected) {
       markedDate = cell.d;
-      mark.setAttribute('cx', x + CELL - 3);
-      mark.setAttribute('cy', y + 3);
-      mark.style.setProperty('--mark-ink', 'var(--hm-ink-' + v.level + ')');
+      mark.setAttribute('cx', x + CELL - .75);
+      mark.setAttribute('cy', y + .75);
     }
   }
   if (container.__reflection.getAttribute('d') !== reflection) {
@@ -246,7 +245,7 @@ function buildDaily(container, svg, data) {
     container.__cells.push({ rect, idx });
   }
   container.__selectionMark = svgEl('circle', {
-    class: 'day-mark', r: 1.8,
+    class: 'day-mark', r: 2.35,
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__selectionMark);
