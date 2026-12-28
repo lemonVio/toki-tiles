@@ -153,8 +153,8 @@ function updateDaily(container) {
 
     if (selected) {
       markedDate = cell.d;
-      mark.setAttribute('cx', x + CELL - .65);
-      mark.setAttribute('cy', y + .65);
+      mark.setAttribute('x', x + CELL - 3);
+      mark.setAttribute('y', y - 1.8);
     } else if (todayMark && !cell.inactive && !cell.future && cell.d === todayKey) {
       todayMark.setAttribute('cx', x + CELL / 2);
       todayMark.setAttribute('cy', y + CELL + 1.8);
@@ -256,8 +256,8 @@ function buildDaily(container, svg, data) {
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__todayMark);
-  container.__selectionMark = svgEl('circle', {
-    class: 'day-mark', r: 2.35,
+  container.__selectionMark = svgEl('rect', {
+    class: 'day-mark', width: 4.8, height: 4.8, rx: 1.5,
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__selectionMark);

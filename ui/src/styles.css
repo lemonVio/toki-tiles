@@ -1855,14 +1855,14 @@ html:not([data-preview-old])[data-palette=glacier][data-color-scheme=light] {
 }
 html:not([data-preview-old])[data-palette=celadon] {
   --scene:
-    radial-gradient(ellipse 56% 54% at 14% -8%,#52c8ba2b,transparent),
-    radial-gradient(ellipse 40% 46% at 2% -10%,#aaf5e81e,transparent),
-    radial-gradient(ellipse 50% 58% at 88% 108%,#26868c22,transparent);
+    radial-gradient(ellipse 69% 75% at 12% -12%,#a4daca36,transparent),
+    radial-gradient(ellipse 54% 70% at 96% 108%,#74b6c632,transparent);
 }
 html:not([data-preview-old])[data-palette=celadon][data-color-scheme=light] {
   --scene:
-    radial-gradient(ellipse 62% 76% at 4% -10%,#99dcd368,transparent),
-    radial-gradient(ellipse 56% 70% at 94% 112%,#b5d8e462,transparent);
+    radial-gradient(ellipse 63% 82% at 1% -10%,#8bbcc48c,transparent),
+    radial-gradient(ellipse 56% 74% at 91% 111%,#92c3b685,transparent),
+    linear-gradient(120deg,transparent 14%,#fffdf34a 39%,transparent 62%);
 }
 html:not([data-preview-old])[data-palette=moss] {
   --scene:

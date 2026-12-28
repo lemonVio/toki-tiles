@@ -193,11 +193,12 @@ try {
     const selected = page.locator('.hm-cell.selected');
     assert.ok(await selected.evaluate(el=>{
       const style = getComputedStyle(el);
-      const mark = el.ownerSVGElement.querySelector('circle.day-mark');
+      const mark = el.ownerSVGElement.querySelector('rect.day-mark');
+      const badge = mark.getBBox();
       const tile = el.getBBox();
       return mark.getAttribute('visibility') === 'visible' &&
-        Math.abs(mark.cx.baseVal.value - tile.x - tile.width) < 1 &&
-        Math.abs(mark.cy.baseVal.value - tile.y) < 1 &&
+        Math.abs(badge.x + badge.width / 2 - tile.x - tile.width) < 1 &&
+        Math.abs(badge.y + badge.height / 2 - tile.y) < 1 &&
         parseFloat(style.opacity) === 1 && style.transform === 'none';
     }));
   };

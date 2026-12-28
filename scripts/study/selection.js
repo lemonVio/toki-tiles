@@ -13,7 +13,7 @@ const charts = [...document.querySelectorAll('article div')];
 let selected = active.find(day => day.l === 4 && day.d > (corners ? '2026-02-15' : '2026-03-09')).d;
 const palette = document.querySelector('#palette');
 for (const preset of THEME_PRESETS) palette.add(new Option(preset.label, preset.id));
-palette.value = 'glacier';
+palette.value = 'celadon';
 let scheme = 'dark';
 function theme() { applyThemeTokens({themePreset:palette.value}, scheme); }
 palette.onchange = theme;
@@ -27,7 +27,6 @@ function choose(date) {
   paint();
 }
 const shapes = {
-  square: 'M-1-2.2H1Q2.2-2.2 2.2-1V1Q2.2 2.2 1 2.2H-1Q-2.2 2.2-2.2 1V-1Q-2.2-2.2-1-2.2Z',
   diamond: 'M0-2.9 2.9 0 0 2.9-2.9 0Z',
   spark: 'M0-3.7Q.5-.5 3.7 0Q.5.5 0 3.7Q-.5.5-3.7 0Q-.5-.5 0-3.7Z',
   flag: 'M-2-2H2V3.5L0 2.15-2 3.5Z',
@@ -38,7 +37,8 @@ function previewCorner(container, tile) {
   container.querySelector('.sample')?.remove();
   if (!tile) return;
   const svg = tile.ownerSVGElement;
-  const dot = svg.querySelector('circle.day-mark');
+  const dot = svg.querySelector('rect.day-mark');
+  if (container.className === 'corner' || container.className === 'ring') dot.setAttribute('rx', 2.4);
   const shape = shapes[container.className];
   let mark = dot;
   if (shape) {
@@ -46,7 +46,8 @@ function previewCorner(container, tile) {
     mark = document.createElementNS(svg.namespaceURI, 'g');
     mark.setAttribute('class', 'sample');
     mark.setAttribute('pointer-events', 'none');
-    mark.setAttribute('transform', `translate(${dot.cx.baseVal.value} ${dot.cy.baseVal.value})`);
+    const bounds = tile.getBBox();
+    mark.setAttribute('transform', `translate(${bounds.x + bounds.width - .6} ${bounds.y + .6})`);
     const path = document.createElementNS(svg.namespaceURI, 'path');
     path.setAttribute('d', shape);
     path.setAttribute('class', 'day-mark');
@@ -80,9 +81,9 @@ function paint() {
     const { x, y, width } = tile.getBBox();
     if (container.className === 'center') {
       const dot = container.querySelector('.day-mark');
-      dot.setAttribute('cx', x + width / 2);
-      dot.setAttribute('cy', y + width / 2);
-      dot.setAttribute('r', 1.85);
+      dot.setAttribute('x', x + width / 2 - 2.4);
+      dot.setAttribute('y', y + width / 2 - 2.4);
+      dot.setAttribute('rx', 2.4);
       dot.style.fill = days.find(day => day.d === selected).l >= 3 ? 'var(--hm-0)' : 'var(--trace-fg)';
     }
     if (container.className === 'pointer') {

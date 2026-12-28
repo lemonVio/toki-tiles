@@ -47,16 +47,14 @@
 :root[data-color-scheme="light"] .day-light.lit { opacity: .26; }
 
 .day-mark {
-  fill: color-mix(in srgb, var(--trace-pick) 86%, var(--trace-fg));
+  fill: color-mix(in srgb, var(--hm-4) 42%, var(--trace-fg));
   stroke: var(--trace-card);
-  stroke-width: .95;
-  filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--trace-pick) 32%, transparent));
+  stroke-width: 1.05;
   transform-box: fill-box;
   transform-origin: center;
 }
 @media (prefers-reduced-transparency: reduce) {
   .day-reflection { display: none; }
-  .day-mark { filter: none; }
   :root[data-color-scheme="dark"] .empty-day { fill: color-mix(in srgb, var(--hm-0) 94%, var(--trace-fg)); }
 }
 .day-mark[visibility="hidden"] {

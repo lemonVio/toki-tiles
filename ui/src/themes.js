@@ -1,6 +1,6 @@
 // A quiet tint on the canvas, a more neutral card, and saturated active tiles.
 export const THEME_PRESETS = [
-  ['celadon', 'Celadon', '#0a1214', '#56ccbe', '#eef5f4', '#1b807a'],
+  ['celadon', 'Celadon', '#10252b', '#8bd2ce', '#d9e9e7', '#286d73'],
   ['glacier', 'Glacier', '#090f18', '#5cb8f6', '#eff5fa', '#207ec4'],
   ['moss', 'Moss', '#091310', '#48ca6e', '#eef5ef', '#1d823b'],
   ['violet', 'Violet', '#0f0d1d', '#b46aff', '#f3effa', '#8338cf'],
@@ -14,15 +14,15 @@ export const BG_SWATCHES = {
   light: ['#d8efec', '#dceaf6', '#d9efe4', '#f8ebd8', '#eae5fa', '#f7e4ed'],
 };
 export const ACCENT_SWATCHES = {
-  dark: ['#56ccbe', '#5cb8f6', '#48ca6e', '#f0b849', '#b46aff', '#ff5cad'],
-  light: ['#1b807a', '#207ec4', '#1d823b', '#af6b12', '#8338cf', '#de297c'],
+  dark: ['#8bd2ce', '#5cb8f6', '#48ca6e', '#f0b849', '#b46aff', '#ff5cad'],
+  light: ['#286d73', '#207ec4', '#1d823b', '#af6b12', '#8338cf', '#de297c'],
 };
 
 // The first two colors light the canvas. The remaining five run from empty to peak.
 const RAMPS = {
   celadon: {
-    dark: '#174e56 #103b46 #162a2f #1b4c52 #278085 #4cc6ba #aef7ea',
-    light: '#b2ebe3 #c3e6ef #dcebe9 #b0e0da #68c2b9 #26948c #12605c',
+    dark: '#37626a #234d51 #243d42 #35666e #508990 #82c7c5 #c3efdf',
+    light: '#a6cbd0 #bad8cf #d6e6e5 #a5cfc9 #6da9a9 #397f86 #1b535f',
   },
   glacier: {
     dark: '#154878 #0d4354 #141d29 #143554 #1f629e #3ca0f0 #99dbff',
@@ -168,8 +168,8 @@ export function resolveSharePalette(prefs, scheme) {
   return {
     bg, card, levels, sky, horizon,
     fg: light ? '#202022' : '#eeeeef',
-    muted: light ? (match?.id === 'sakura' ? '#4e4a55' : '#58585e') : '#adadb2',
-    faint: light ? '#707076' : '#929298',
+    muted: light ? (match?.id === 'sakura' ? '#4e4a55' : '#58585e') : (match?.id === 'celadon' ? '#bed0cf' : '#adadb2'),
+    faint: match?.id === 'celadon' ? (light ? '#566e70' : '#a2bbbd') : (light ? '#707076' : '#929298'),
     border: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.075)',
     glow: levels[4] + (match?.id === 'sakura' ? (light ? '16' : '2a') : light ? '32' : '61'),
   };

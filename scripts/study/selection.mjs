@@ -46,7 +46,8 @@ footer {margin-top:20px;font-variant-numeric:tabular-nums}
 .corners h2 svg {width:42px;height:42px;margin:0 0 0 auto;pointer-events:none}
 .corners article div svg {margin:0}
 .corners .day-mark {stroke-linejoin:round}
-.corners .ring .day-mark {fill:var(--trace-card);stroke:var(--trace-pick);stroke-width:1.3}
+.corners .corner .day-mark {fill:var(--trace-pick)}
+.corners .ring .day-mark {fill:var(--trace-card);stroke:var(--hm-4);stroke-width:1.3}
 @media(max-width:960px){.corners section{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.corners section{grid-template-columns:1fr}}
 @media(max-width:740px){section{grid-template-columns:1fr}article{padding:15px}}
