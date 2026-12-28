@@ -130,6 +130,19 @@ export function getEffectiveColors(prefs, scheme) {
 }
 
 let lastCaption;
+// Keep a hint of the tile hue while maintaining contrast against its actual fill.
+export function dayMarkInk(tile) {
+  const luminance = hexLuminance(tile);
+  const dark = luminance >= .18;
+  const target = dark ? '#10161d' : '#f5faf9';
+  for (const weight of [.38, .26, .14, 0]) {
+    const ink = mixHex(tile, target, weight);
+    const ratio = (hexLuminance(ink) + .05) / (luminance + .05);
+    if ((dark ? 1 / ratio : ratio) >= 4) return ink;
+  }
+  return target;
+}
+
 export function applyThemeTokens(prefs, scheme) {
   const root = document.documentElement;
   root.dataset.colorScheme = scheme;
@@ -149,7 +162,10 @@ export function applyThemeTokens(prefs, scheme) {
   const pick = (picks[name] || (accent.slice(1,3) > accent.slice(5,7) ? ['#72cfff', '#175fa1'] : picks.glacier))[scheme === 'light' ? 1 : 0];
   const properties = { pick, 'button-ink': hexLuminance(accent) > .18 ? '#090a10' : '#ffffff', sky, horizon, canvas: bg, card, accent, 'select-bg': card, fg, 'fg-muted': muted, 'fg-faint': faint };
   for (const [key, value] of Object.entries(properties)) root.style.setProperty('--trace-' + key, value);
-  levels.forEach((color, i) => root.style.setProperty('--hm-' + i, color));
+  levels.forEach((color, i) => {
+    root.style.setProperty('--hm-' + i, color);
+    root.style.setProperty('--hm-ink-' + i, dayMarkInk(color));
+  });
   root.style.setProperty('--hm-4-glow', glow || 'transparent');
 }
 

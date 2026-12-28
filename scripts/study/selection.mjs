@@ -7,8 +7,8 @@ const { outputFiles } = await build({
 const css = readFileSync('ui/src/daily.css', 'utf8');
 mkdirSync('docs/previews', { recursive: true });
 const variants = [
-  ['corner', '圆珠'], ['square', '圆角方块'], ['diamond', '菱形'],
-  ['spark', '四角星'], ['ring', '空心环'], ['flag', '书签'],
+  ['corner', '格内圆点'], ['edge', '贴边圆点'], ['ring', '格内圆环'],
+  ['spark', '四角星'], ['petal', '樱花'], ['square', '圆角方块'],
 ];
 const original = [['corner','右上角标'],['center','中心圆点'],['pointer','上方指针'],['focus','周围变暗']];
 for (const [name, title, entries] of [['selection','日期选中效果',original], ['corners','日期角标',variants]]) {
@@ -46,8 +46,8 @@ footer {margin-top:20px;font-variant-numeric:tabular-nums}
 .corners h2 svg {width:42px;height:42px;margin:0 0 0 auto;pointer-events:none}
 .corners article div svg {margin:0}
 .corners .day-mark {stroke-linejoin:round}
-.corners .corner .day-mark {fill:var(--trace-pick)}
-.corners .ring .day-mark {fill:var(--trace-card);stroke:var(--hm-4);stroke-width:1.3}
+.corners .edge .day-mark {fill:color-mix(in srgb,var(--hm-4) 38%,var(--trace-fg));stroke:var(--trace-card);stroke-width:1}
+.corners .ring .day-mark {fill:none;stroke:var(--mark-ink);stroke-width:1}
 @media(max-width:960px){.corners section{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.corners section{grid-template-columns:1fr}}
 @media(max-width:740px){section{grid-template-columns:1fr}article{padding:15px}}

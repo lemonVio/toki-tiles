@@ -121,12 +121,9 @@ function updateDaily(container) {
   const ctx = container.__ctx;
   const mark = container.__selectionMark;
 
-  const todayMark = container.__todayMark;
-  const todayKey = fmtLocalDate(new Date());
   let markedDate = null;
   let reflection = '';
 
-  if (todayMark) todayMark.setAttribute('visibility', 'hidden');
 
   for (const { rect, idx } of container.__cells) {
     const cell = ctx.data.days[idx];
@@ -153,12 +150,9 @@ function updateDaily(container) {
 
     if (selected) {
       markedDate = cell.d;
-      mark.setAttribute('x', x + CELL - 3);
-      mark.setAttribute('y', y - 1.8);
-    } else if (todayMark && !cell.inactive && !cell.future && cell.d === todayKey) {
-      todayMark.setAttribute('cx', x + CELL / 2);
-      todayMark.setAttribute('cy', y + CELL + 1.8);
-      todayMark.setAttribute('visibility', 'visible');
+      mark.setAttribute('cx', x + CELL - 3);
+      mark.setAttribute('cy', y + 3);
+      mark.style.setProperty('--mark-ink', 'var(--hm-ink-' + v.level + ')');
     }
   }
   if (container.__reflection.getAttribute('d') !== reflection) {
@@ -251,13 +245,8 @@ function buildDaily(container, svg, data) {
     tileGroup.appendChild(rect);
     container.__cells.push({ rect, idx });
   }
-  container.__todayMark = svgEl('circle', {
-    class: 'today-mark', r: 1, fill: 'var(--trace-accent)',
-    'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
-  });
-  svg.appendChild(container.__todayMark);
-  container.__selectionMark = svgEl('rect', {
-    class: 'day-mark', width: 4.8, height: 4.8, rx: 1.5,
+  container.__selectionMark = svgEl('circle', {
+    class: 'day-mark', r: 1.8,
     'pointer-events': 'none', 'aria-hidden': 'true', visibility: 'hidden',
   });
   svg.appendChild(container.__selectionMark);
@@ -372,13 +361,6 @@ function buildWeekly(container, svg, data, gridHeight) {
 function parseLocalDate(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return new Date(y, m - 1, d);
-}
-
-function fmtLocalDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 export function renderChart({

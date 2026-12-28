@@ -27,9 +27,9 @@ function choose(date) {
   paint();
 }
 const shapes = {
-  diamond: 'M0-2.9 2.9 0 0 2.9-2.9 0Z',
-  spark: 'M0-3.7Q.5-.5 3.7 0Q.5.5 0 3.7Q-.5.5-3.7 0Q-.5-.5 0-3.7Z',
-  flag: 'M-2-2H2V3.5L0 2.15-2 3.5Z',
+  square: 'M-1-1.8H1Q1.8-1.8 1.8-1V1Q1.8 1.8 1 1.8H-1Q-1.8 1.8-1.8 1V-1Q-1.8-1.8-1-1.8Z',
+  spark: 'M0-2.8Q.55-.55 2.8 0Q.55.55 0 2.8Q-.55.55-2.8 0Q-.55-.55 0-2.8Z',
+  petal: 'M-1-1.3C-1-3 1-3 1-1.3C2.7-1.8 3 .2 1.5 .5C2.4 2-.1 3 0 1.5C.1 3-2.4 2-1.5 .5C-3 .2-2.7-1.8-1-1.3Z',
 };
 function previewCorner(container, tile) {
   const title = container.previousElementSibling;
@@ -37,8 +37,13 @@ function previewCorner(container, tile) {
   container.querySelector('.sample')?.remove();
   if (!tile) return;
   const svg = tile.ownerSVGElement;
-  const dot = svg.querySelector('rect.day-mark');
-  if (container.className === 'corner' || container.className === 'ring') dot.setAttribute('rx', 2.4);
+  const dot = svg.querySelector('circle.day-mark');
+  if (container.className === 'edge') {
+    const box = tile.getBBox();
+    dot.setAttribute('cx', box.x + box.width - .75);
+    dot.setAttribute('cy', box.y + .75);
+    dot.setAttribute('r', 2.35);
+  }
   const shape = shapes[container.className];
   let mark = dot;
   if (shape) {
@@ -46,8 +51,8 @@ function previewCorner(container, tile) {
     mark = document.createElementNS(svg.namespaceURI, 'g');
     mark.setAttribute('class', 'sample');
     mark.setAttribute('pointer-events', 'none');
-    const bounds = tile.getBBox();
-    mark.setAttribute('transform', `translate(${bounds.x + bounds.width - .6} ${bounds.y + .6})`);
+    mark.setAttribute('transform', `translate(${dot.cx.baseVal.value} ${dot.cy.baseVal.value})`);
+    mark.style.setProperty('--mark-ink', dot.style.getPropertyValue('--mark-ink'));
     const path = document.createElementNS(svg.namespaceURI, 'path');
     path.setAttribute('d', shape);
     path.setAttribute('class', 'day-mark');
@@ -81,10 +86,8 @@ function paint() {
     const { x, y, width } = tile.getBBox();
     if (container.className === 'center') {
       const dot = container.querySelector('.day-mark');
-      dot.setAttribute('x', x + width / 2 - 2.4);
-      dot.setAttribute('y', y + width / 2 - 2.4);
-      dot.setAttribute('rx', 2.4);
-      dot.style.fill = days.find(day => day.d === selected).l >= 3 ? 'var(--hm-0)' : 'var(--trace-fg)';
+      dot.setAttribute('cx', x + width / 2);
+      dot.setAttribute('cy', y + width / 2);
     }
     if (container.className === 'pointer') {
       const pointer = document.createElementNS(tile.namespaceURI, 'path');
