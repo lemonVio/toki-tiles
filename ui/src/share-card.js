@@ -1,3 +1,4 @@
+import { surfaceLayer } from './surfaces.js';
 import { normalizeInk } from '../../src/core/signature-ink.mjs';
 import { vendorLabel } from '../../src/core/families.mjs';
 import { formatCompactTokens, formatShortDate } from './i18n.js';
@@ -73,96 +74,21 @@ function drawBrandMark(ctx, x, y, size, palette, light) {
   ctx.restore();
 }
 
-// Keep petals in the spaces between columns and outside the heatmap.
-function paintPetals(ctx, light, w, h) {
-  const path=new Path2D('M0 15 C-4 10 -15 -3 -5 -15 Q-2 -14 0 -10 Q3 -14 6 -14 C14 -2 7 11 0 15Z');
-  const petals=[
-    [.27,32,-.9,.86],[.31,54,.85,.49],[.48,81,1.18,.86],
-    [.73,30,.44,.56],[.96,120,-.7,.75],[.025,h*.43,1.08,.72],
-    [.977,h*.61,-.74,1.07],[.035,h-36,.63,.69],
-    [.39,h-26,1.12,.64],[.78,h-27,-.82,.49],[.925,h-30,.87,.96]
-  ];
-  for(const [x,y,angle,size] of petals){
-    ctx.save();
-    ctx.translate(x*w,y);
-    ctx.rotate(angle);
-    ctx.scale(size,size);
-    const tint=ctx.createLinearGradient(-7,-12,5,15);
-    tint.addColorStop(0,light?'#e84e8d':'#ff9fca');
-    tint.addColorStop(1,light?'#a481ee':'#bf9bff');
-    ctx.globalAlpha=light ? .21 : .24;
-    ctx.fillStyle=tint;
-    ctx.fill(path);
-    ctx.restore();
+async function paintPattern(ctx, palette, id, light, width, height) {
+  if (id === 'glow') {
+    const glow = ctx.createRadialGradient(0,0,0,0,0,width * .68);
+    glow.addColorStop(0, palette.levels[3] + '38');
+    glow.addColorStop(1, palette.levels[3] + '00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,width,height);
+    return;
   }
-}
-
-// Place stars in the margins and scale both axes equally for every export shape.
-function paintStars(ctx,light,w,h) {
-  const star=new Path2D('M0-9Q1.65-1.65 9 0Q1.65 1.65 0 9Q-1.65 1.65-9 0Q-1.65-1.65 0-9Z');
-  ctx.save();
-  ctx.fillStyle=light?'#7241b3':'#dfc6ff';
-  for (const [x,y,r] of [[.025,.41,1],[.979,.68,1.18],[.37,.054,.8],[.72,.966,.83],[.925,.962,.5]]) {
-    ctx.save();
-    ctx.translate(w*x,h*y);
-    ctx.scale(r,r);
-    ctx.globalAlpha=light ? .43 : .56;
-    ctx.fill(star);
-    ctx.restore();
-  }
-  for(let i=0;i<92;i++){
-    const offset=10+(i*73%34);
-    const along=(i*.61803398875)%1;
-    const x=i%2?w*along:i%4?offset:w-offset;
-    const y=i%2?i%4===1?offset:h-offset:h*along;
-    ctx.globalAlpha=.12+(i*37%19)*.015;
-    ctx.beginPath();
-    ctx.arc(x,y,.7+i*13%9/8,0,2*Math.PI);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function paintPattern(ctx, palette, id, light, width, height) {
-  const accent = palette.levels[3];
-  // Keep the strongest part of each bloom outside the text and grid.
-  function bloom(x,y,rx,ry,color,strength) {
-    ctx.save();
-    ctx.translate(width*x,height*y);
-    ctx.scale(width*rx,height*ry);
-    const wash = ctx.createRadialGradient(0,0,0,0,0,1);
-    wash.addColorStop(0,color);
-    wash.addColorStop(.55,color+'65');
-    wash.addColorStop(1,color+'00');
-    ctx.globalAlpha = strength * (light ? .76 : 1);
-    ctx.fillStyle = wash;
-    ctx.fillRect(-1,-1,2,2);
-    ctx.restore();
-  }
-  if (id === 'celadon' || id === 'amber') {
-    if (light) {
-      bloom(.12,-.12,.69,.75,'#8fb9c8',.72);
-      bloom(.96,1.08,.54,.70,'#93bcc4',.62);
-    } else {
-      bloom(.14,-.15,.60,.53,'#7cc3cb',.16);
-      bloom(.95,1.14,.46,.50,'#72b39c',.12);
-    }
-  } else if (id === 'glacier' || id === 'glow') {
-    bloom(.19,-.08,.56,.54,accent,.20);
-    if(id==='glacier')bloom(.015,-.12,.38,.46,'#95eeff',.16);
-    bloom(.84,1.09,.47,.61,id==='glacier'?'#36deda':palette.levels[4],.14);
-  } else if (id === 'moss' || id === 'github') {
-    bloom(.06,-.08,.52,.55,'#24b5a2',.14);
-    bloom(.98,1.14,.5,.52,'#9dc94c',.11);
-  } else if (id === 'violet') {
-    paintStars(ctx,light,width,height);
-    bloom(.76,-.02,.38,.51,'#a264ff',.19);
-    bloom(.24,1.1,.47,.56,'#586dff',.15);
-  } else if (id === 'sakura') {
-    bloom(.90,1.05,.48,.58,'#ff629d',.13);
-    bloom(.12,-.08,.45,.54,'#9171fe',.12);
-    paintPetals(ctx,light,width,height);
-  }
+  const src = surfaceLayer(id, light);
+  if (!src) return;
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  ctx.drawImage(image, 0, 0, width, height);
 }
 
 export const SHARE_FIELDS = {
@@ -295,9 +221,9 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   ctx.fillRect(0, 0, width, height);
 
   // One continuous surface keeps the heatmap legible at thumbnail size.
-  ctx.fillStyle = effect === 'plain' ? palette.card : palette.card + 'ba';
+  ctx.fillStyle = effect === 'plain' ? palette.card : palette.card + '91';
   ctx.fillRect(0, 0, width, height);
-  paintPattern(ctx, palette, effect, colorScheme === 'light',width,height);
+  await paintPattern(ctx, palette, effect, colorScheme === 'light',width,height);
 
   const innerX = 66;
   const innerRight = width - innerX;

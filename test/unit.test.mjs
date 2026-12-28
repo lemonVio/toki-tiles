@@ -7,6 +7,21 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { THEME_PRESETS, dayMarkInk, hexLuminance, resolveSharePalette } from '../ui/src/themes.js';
+import { surfaceLayer } from '../ui/src/surfaces.js';
+
+test('every preset has distinct light and dark artwork and a saved pattern', () => {
+  const layers = new Set();
+  for (const {id} of THEME_PRESETS) {
+    assert.equal(sanitizePrefs({customPattern:id}).customPattern, id);
+    for (const light of [true, false]) {
+      const layer = surfaceLayer(id, light);
+      assert.ok(layer.startsWith('data:image/svg+xml'));
+      layers.add(layer);
+    }
+  }
+  assert.equal(layers.size, 2 * THEME_PRESETS.length);
+  assert.equal(surfaceLayer('plain', false), null);
+});
 
 test('theme ramps progress consistently and inset preview dots stay legible', () => {
   for (const { id } of THEME_PRESETS) {

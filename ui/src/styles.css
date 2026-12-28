@@ -111,7 +111,6 @@ button {
   justify-content: center;
   padding: 20px 28px;
   background:
-    var(--ambient, linear-gradient(transparent, transparent)),
     radial-gradient(ellipse 74% 54% at 12% 49%, color-mix(in srgb, var(--trace-sky) 45%, transparent), transparent 90%),
     radial-gradient(ellipse 65% 68% at 94% 73%, color-mix(in srgb, var(--trace-horizon) 40%, transparent), transparent),
     var(--trace-canvas);
@@ -1684,41 +1683,6 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
  .modal-footer { margin-top: 8px; }
 }
 
-/* Full-window motifs. */
-:root[data-palette="sakura"] {
-  --ambient: radial-gradient(ellipse 39% 62% at 86% 60%, #ed467214, transparent),
-    radial-gradient(ellipse 42% 49% at 8% 87%, #887afa12, transparent);
-  --motif: url("./sakura.svg");
-  --motif-ink: linear-gradient(108deg, #b6a4ff, #f5b3df 58%, #ff91ba);
-  --motif-opacity: .29;
-}
-:root[data-color-scheme="light"][data-palette="sakura"] {
-  --motif-ink: linear-gradient(108deg, #9365c0, #db6598 58%, #e34278);
-  --motif-opacity: .25;
-}
-:root[data-palette="violet"] {
-  --ambient: radial-gradient(ellipse 46% 62% at 72% 102%, #8e44ec30, transparent),
-    radial-gradient(ellipse 35% 52% at 45% 63%, #396dff17, transparent);
-  --motif: url("./violet.svg");
-  --motif-ink: color-mix(in srgb, var(--trace-accent) 34%, var(--trace-fg));
-  --motif-opacity: .42;
-}
-:root[data-palette="celadon"] {
-  --ambient: radial-gradient(ellipse 46% 58% at 12% 96%, #3ca69c24, transparent),
-    radial-gradient(ellipse 42% 52% at 88% 12%, #1d646b24, transparent);
-}
-:root:is([data-palette="sakura"], [data-palette="violet"]) .stage {
-  position: relative;
-}
-:root:is([data-palette="sakura"], [data-palette="violet"]) .stage::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: var(--motif-ink);
-  opacity: var(--motif-opacity);
-  mask: var(--motif) center / cover no-repeat;
-}
 .desktop .tooltip { max-height: min(360px, calc(100dvh - var(--caption) - 8px)); }
 .tooltip-list-row.skill-row {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px;
@@ -1832,76 +1796,17 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
   #ink-picker .cp-sv {width:56px;height:56px}
 }
 
-/* A single continuous background spans the drag area and dashboard. */
-html:not([data-preview-old]):is([data-palette=glacier],[data-palette=celadon],[data-palette=moss],[data-palette=violet],[data-palette=sakura]) .stage {
-  position:relative;background:transparent;
-}
-html:not([data-preview-old]):is([data-palette=glacier],[data-palette=celadon],[data-palette=moss],[data-palette=violet],[data-palette=sakura]) #titlebar {background:transparent}
-html:not(.desktop,[data-preview-old]):is([data-palette=glacier],[data-palette=celadon],[data-palette=moss],[data-palette=violet],[data-palette=sakura]) body {
-  background:var(--scene),var(--trace-canvas);
-}
-html:not([data-preview-old])[data-palette=glacier] {
-  --scene:
-    radial-gradient(ellipse 56% 54% at 16% -8%,#46aaf52e,transparent),
-    radial-gradient(ellipse 40% 46% at 2% -10%,#95eeff18,transparent),
-    radial-gradient(ellipse 48% 58% at 86% 108%,#36deda1f,transparent);
-}
-html:not([data-preview-old])[data-palette=glacier][data-color-scheme=light] {
-  --scene:
-    linear-gradient(124deg,transparent 9%,#ffffffb0 23%,#ffffff28 32%,transparent 49%),
-    radial-gradient(ellipse 67% 84% at 1% -8%,#83c8ff78,transparent),
-    radial-gradient(ellipse 54% 70% at 90% 117%,#75e9e25c,transparent),
-    radial-gradient(ellipse 41% 74% at 104% 53%,#97c2ff38,transparent);
-}
-html:not([data-preview-old])[data-palette=celadon] {
-  --scene:
-    radial-gradient(ellipse 60% 53% at 14% -15%,#7cc3cb28,transparent),
-    radial-gradient(ellipse 46% 50% at 95% 114%,#72b39c1f,transparent);
-}
-html:not([data-preview-old])[data-palette=celadon][data-color-scheme=light] {
-  --scene:
-    radial-gradient(ellipse 63% 82% at 1% -10%,#8fb9c88c,transparent),
-    radial-gradient(ellipse 56% 74% at 91% 111%,#93bcc478,transparent),
-    linear-gradient(120deg,transparent 14%,#fffdf34a 39%,transparent 62%);
-}
-html:not([data-preview-old])[data-palette=moss] {
-  --scene:
-    radial-gradient(ellipse 56% 54% at 10% -8%,#24b5a224,transparent),
-    radial-gradient(ellipse 50% 56% at 94% 108%,#9dc94c1b,transparent);
-}
-html:not([data-preview-old])[data-palette=moss][data-color-scheme=light] {
-  --scene:
-    radial-gradient(ellipse 64% 70% at 0 14%,#9cd6b958,transparent),
-    radial-gradient(ellipse 58% 73% at 14% 106%,#abd39b3d,transparent),
-    radial-gradient(ellipse 62% 76% at 97% 100%,#cce99648,transparent);
-}
-html:not([data-preview-old])[data-palette=violet] {
-  --scene:
-    radial-gradient(ellipse 50% 56% at 72% -6%,#a887e824,transparent),
-    radial-gradient(ellipse 48% 58% at 20% 108%,#586dff24,transparent);
-  --motif-opacity:.42;
-}
-html:not([data-preview-old])[data-palette=violet][data-color-scheme=light] {
-  --scene:radial-gradient(ellipse 58% 79% at 7% 108%,#b08bf657,transparent),
-    radial-gradient(ellipse 55% 69% at 83% -9%,#88bbfb6b,transparent),
-    radial-gradient(ellipse 56% 68% at 109% 90%,#ec8ac840,transparent);
-  --motif-ink:#7254ad;--motif-opacity:.48;
-}
-html:not([data-preview-old])[data-palette=sakura] {
-  --scene:
-    radial-gradient(ellipse 52% 58% at 88% 106%,#ff629d24,transparent),
-    radial-gradient(ellipse 48% 56% at 10% -8%,#ab8edf1e,transparent);
-  --motif-ink:linear-gradient(112deg,#baa4ff,#ffa6c3 48%,#ff78ae);--motif-opacity:.38;
-}
-html:not([data-preview-old])[data-palette=sakura][data-color-scheme=light] {
-  --scene:radial-gradient(ellipse 61% 76% at 0 10%,#a4baff55,transparent),
-    radial-gradient(ellipse 47% 78% at 100% 90%,#ff91b853,transparent),
-    radial-gradient(ellipse 54% 57% at 0 110%,#ed91c242,transparent);
-  --motif-ink:linear-gradient(110deg,#ab64ba,#e04583);--motif-opacity:.39;
-}
-html:not([data-preview-old]):is([data-palette=sakura],[data-palette=violet]) .stage::before {
-  mask-image:var(--motif),linear-gradient(90deg,black 2%,#0004 22%,#0003 78%,black 98%);
-  mask-composite:intersect;
+/* Keep the full artwork inside the window at every aspect ratio. */
+html:not([data-preview-old])[data-palette]:not([data-palette=plain]) .stage,
+html:not([data-preview-old])[data-palette]:not([data-palette=plain]) #titlebar { background: transparent; }
+html.desktop body,
+html:not([data-preview-old])[data-palette]:not([data-palette=plain]) body {
+  background:
+    var(--scene, none) center / 100% 100% no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--trace-sky) 43%, var(--trace-card)),
+      color-mix(in srgb, var(--trace-canvas) 70%, var(--trace-card)) 54%,
+      color-mix(in srgb, var(--trace-horizon) 46%, var(--trace-card)));
+  background-color: var(--trace-canvas);
 }
 
 /* Appearance controls */
@@ -2069,19 +1974,6 @@ html:not([data-preview-old]):is([data-palette=sakura],[data-palette=violet]) .st
   border: 1px solid color-mix(in srgb, var(--hm-4) 14%, var(--trace-card-border));
 }
 
-/* Desktop "One Window, One Surface" matching the Share Card's 3-layer optical backdrop. */
-html.desktop body {
-  background:
-    var(--scene, linear-gradient(transparent, transparent)),
-    linear-gradient(135deg, color-mix(in srgb, var(--trace-card) 78%, transparent), color-mix(in srgb, var(--trace-card) 78%, transparent)),
-    linear-gradient(135deg, var(--trace-sky) 0%, var(--trace-canvas) 55%, var(--trace-horizon) 100%);
-}
-html.desktop[data-color-scheme="dark"] body {
-  background:
-    var(--scene, linear-gradient(transparent, transparent)),
-    linear-gradient(135deg, color-mix(in srgb, var(--trace-card) 74%, transparent), color-mix(in srgb, var(--trace-card) 74%, transparent)),
-    linear-gradient(135deg, var(--trace-sky) 0%, var(--trace-canvas) 55%, var(--trace-horizon) 100%);
-}
 html.desktop #titlebar {
   background: transparent;
   color: var(--trace-fg-muted);

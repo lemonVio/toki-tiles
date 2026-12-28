@@ -235,6 +235,7 @@ async function build() {
         <select id="share-pattern" aria-label="Card background">
           <option value="auto">Use theme</option><option value="plain">Plain</option>
           <option value="glow">Soft light</option><option value="sakura">Petals</option>
+          <option value="glacier">Ice</option><option value="moss">Leaves</option>
           <option value="violet">Stars</option><option value="celadon">Glaze</option>
         </select>
           <label><input type="checkbox" id="share-stats" checked> Highlights</label>

@@ -1,6 +1,8 @@
+import { surfaceLayer } from './surfaces.js';
+
 // A quiet tint on the canvas, a more neutral card, and saturated active tiles.
 export const THEME_PRESETS = [
-  ['celadon', 'Celadon', '#090f14', '#91bec9', '#dfebed', '#346e7e'],
+  ['celadon', 'Celadon', '#0e1b22', '#91bec9', '#dfebed', '#346e7e'],
   ['glacier', 'Glacier', '#090f18', '#5cb8f6', '#eff5fa', '#207ec4'],
   ['moss', 'Moss', '#091310', '#48ca6e', '#eef5ef', '#1d823b'],
   ['violet', 'Violet', '#0f0d1d', '#b46aff', '#f3effa', '#8338cf'],
@@ -21,24 +23,24 @@ export const ACCENT_SWATCHES = {
 // The first two colors light the canvas. The remaining five run from empty to peak.
 const RAMPS = {
   celadon: {
-    dark: '#172d3b #183333 #1c2b33 #28434e #426c79 #729faa #b1d8dd',
-    light: '#abcbd4 #bdd5d4 #dee9eb #b5d2d9 #81b0bc #508797 #305e6c',
+    dark: '#284b59 #1a3c43 #1c2b33 #2f5260 #477783 #729faa #b1d8dd',
+    light: '#abcbd4 #bdd5d4 #dee9eb #a9cdd6 #81b0bc #508797 #305e6c',
   },
   glacier: {
-    dark: '#154878 #0d4354 #141d29 #173d60 #2566a0 #409ee6 #99d7fc',
-    light: '#add8ff #b0ecee #e8eff5 #b9dbf5 #7bb7e8 #368acb #185f9e',
+    dark: '#144476 #104560 #141d29 #19466d #2566a0 #409ee6 #99d7fc',
+    light: '#add8ff #b0ecee #e8eff5 #abd2f1 #7bb7e8 #368acb #185f9e',
   },
   moss: {
-    dark: '#144d44 #284420 #162b24 #1b4835 #287249 #47aa6a #92e3a5',
-    light: '#a2e6cd #d4f2a8 #dcebe0 #b2dfc2 #75c395 #37945f #19683e',
+    dark: '#134938 #344921 #162b24 #20533c #287249 #47aa6a #92e3a5',
+    light: '#a2e6cd #d4f2a8 #dcebe0 #9fd6b5 #75c395 #37945f #19683e',
   },
   violet: {
-    dark: '#482476 #1b3d76 #201c35 #443064 #764bb0 #ac79ed #dcbcff',
-    light: '#e5baf8 #bad0ff #e7e1f4 #dcc7f7 #b490ef #8c5bd0 #612e9e',
+    dark: '#482476 #1b3d76 #201c35 #503775 #764bb0 #ac79ed #dcbcff',
+    light: '#e5baf8 #bad0ff #e7e1f4 #d4bbf5 #b490ef #8c5bd0 #612e9e',
   },
   sakura: {
-    dark: '#261c3d #3d182d #231c2c #582b44 #98416a #df669c #ffa8ca',
-    light: '#d8e3fc #fbd0e2 #efe2ea #f5c1d7 #ed89b5 #cb4c82 #95295b',
+    dark: '#44213e #542037 #231c2c #65304c #98416a #df669c #ffa8ca',
+    light: '#f0d7ee #facbdd #efe2ea #f3b4d0 #ed89b5 #cb4c82 #95295b',
   },
 };
 
@@ -146,6 +148,8 @@ export function dayMarkInk(tile) {
 export function applyThemeTokens(prefs, scheme) {
   const root = document.documentElement;
   root.dataset.colorScheme = scheme;
+  const layer = surfaceLayer(root.dataset.palette, scheme === 'light');
+  root.style.setProperty('--scene', layer ? 'url("' + layer + '")' : 'none');
 
   const { bg, card, levels, glow, fg, muted, faint, sky, horizon } = resolveSharePalette(prefs, scheme);
   const caption = (window.tokiDesktop ? mixHex(card, sky, .12) : bg) + ':' + scheme;

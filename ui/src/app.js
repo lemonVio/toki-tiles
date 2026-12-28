@@ -936,7 +936,7 @@ function renderThemePopover() {
     row.textContent = 'Pattern';
     const menu = document.createElement('select');
     menu.className = 'pattern-choice';
-    for (const [id, label] of Object.entries({ plain: 'Plain', celadon: 'Glaze', sakura: 'Petals', violet: 'Stars' })) {
+    for (const [id, label] of Object.entries({ plain: 'Plain', celadon: 'Glaze', glacier: 'Ice', moss: 'Leaves', sakura: 'Petals', violet: 'Stars' })) {
       menu.add(new Option(label, id));
     }
     menu.value = state.prefs.customPattern || 'plain';

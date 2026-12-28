@@ -74,7 +74,7 @@ const TOOLS = [
         colorScheme: { type: 'string', enum: ['auto', 'dark', 'light'] },
         themePreset: { type: 'string', enum: ['glacier', 'celadon', 'moss', 'violet', 'sakura'] },
         customBg: { type: 'string' },
-        customPattern: { type: 'string', enum: ['plain', 'celadon', 'sakura', 'violet'] },
+        customPattern: { type: 'string', enum: ['plain', 'celadon', 'glacier', 'moss', 'sakura', 'violet'] },
         customAccent: { type: 'string' },
         savedBg: { type: 'string' },
         metrics: {type:'array',items:{type:'string'},minItems:8,maxItems:8,uniqueItems:true},

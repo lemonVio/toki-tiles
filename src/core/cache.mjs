@@ -101,7 +101,7 @@ export function sanitizePrefs(raw) {
     signatureInk: normalizeInk(input.signatureInk),
     customPattern: (() => {
       const mapped = input.customPattern === 'amber' ? 'celadon' : input.customPattern;
-      return ['sakura', 'violet', 'celadon'].includes(mapped) ? mapped : 'plain';
+      return ['sakura', 'violet', 'celadon', 'glacier', 'moss'].includes(mapped) ? mapped : 'plain';
     })(),
     customBg: normalizeHex(input.customBg),
     customAccent: normalizeHex(input.customAccent),
