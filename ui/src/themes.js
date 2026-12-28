@@ -1,6 +1,6 @@
 // A quiet tint on the canvas, a more neutral card, and saturated active tiles.
 export const THEME_PRESETS = [
-  ['celadon', 'Celadon', '#0c151b', '#91bec9', '#dfebed', '#346e7e'],
+  ['celadon', 'Celadon', '#090f14', '#91bec9', '#dfebed', '#346e7e'],
   ['glacier', 'Glacier', '#090f18', '#5cb8f6', '#eff5fa', '#207ec4'],
   ['moss', 'Moss', '#091310', '#48ca6e', '#eef5ef', '#1d823b'],
   ['violet', 'Violet', '#0f0d1d', '#b46aff', '#f3effa', '#8338cf'],
@@ -21,7 +21,7 @@ export const ACCENT_SWATCHES = {
 // The first two colors light the canvas. The remaining five run from empty to peak.
 const RAMPS = {
   celadon: {
-    dark: '#254756 #1e3943 #1c2b33 #28434e #426c79 #729faa #b1d8dd',
+    dark: '#172d3b #183333 #1c2b33 #28434e #426c79 #729faa #b1d8dd',
     light: '#abcbd4 #bdd5d4 #dee9eb #b5d2d9 #81b0bc #508797 #305e6c',
   },
   glacier: {

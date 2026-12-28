@@ -1855,8 +1855,8 @@ html:not([data-preview-old])[data-palette=glacier][data-color-scheme=light] {
 }
 html:not([data-preview-old])[data-palette=celadon] {
   --scene:
-    radial-gradient(ellipse 69% 75% at 12% -12%,#9ecbd321,transparent),
-    radial-gradient(ellipse 54% 70% at 96% 108%,#74aec622,transparent);
+    radial-gradient(ellipse 60% 53% at 14% -15%,#7cc3cb28,transparent),
+    radial-gradient(ellipse 46% 50% at 95% 114%,#72b39c1f,transparent);
 }
 html:not([data-preview-old])[data-palette=celadon][data-color-scheme=light] {
   --scene:

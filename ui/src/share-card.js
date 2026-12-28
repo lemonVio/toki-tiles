@@ -140,8 +140,13 @@ function paintPattern(ctx, palette, id, light, width, height) {
     ctx.restore();
   }
   if (id === 'celadon' || id === 'amber') {
-    bloom(.12,-.12,.69,.75,light ? '#8fb9c8' : '#9ecbd3',light ? .72 : .13);
-    bloom(.96,1.08,.54,.70,light ? '#93bcc4' : '#74aec6',light ? .62 : .13);
+    if (light) {
+      bloom(.12,-.12,.69,.75,'#8fb9c8',.72);
+      bloom(.96,1.08,.54,.70,'#93bcc4',.62);
+    } else {
+      bloom(.14,-.15,.60,.53,'#7cc3cb',.16);
+      bloom(.95,1.14,.46,.50,'#72b39c',.12);
+    }
   } else if (id === 'glacier' || id === 'glow') {
     bloom(.19,-.08,.56,.54,accent,.20);
     if(id==='glacier')bloom(.015,-.12,.38,.46,'#95eeff',.16);
