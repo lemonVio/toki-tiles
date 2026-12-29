@@ -4,7 +4,7 @@ import { surfaceLayer } from './surfaces.js';
 export const THEME_PRESETS = [
   ['celadon', 'Celadon', '#0e1b22', '#91bec9', '#dfebed', '#346e7e'],
   ['glacier', 'Glacier', '#090f18', '#5cb8f6', '#eff5fa', '#207ec4'],
-  ['moss', 'Moss', '#091310', '#48ca6e', '#eef5ef', '#1d823b'],
+  ['moss', 'Moss', '#0d1117', '#47c46a', '#f6f8fa', '#1d823b'],
   ['violet', 'Violet', '#0f0d1d', '#b46aff', '#f3effa', '#8338cf'],
   ['sakura', 'Sakura', '#100c15', '#ff5cad', '#fcf3f7', '#de297c'],
 ].map(([id, label, darkBg, dark, lightBg, light]) => ({
@@ -16,7 +16,7 @@ export const BG_SWATCHES = {
   light: ['#d8efec', '#dceaf6', '#d9efe4', '#f8ebd8', '#eae5fa', '#f7e4ed'],
 };
 export const ACCENT_SWATCHES = {
-  dark: ['#91bec9', '#5cb8f6', '#48ca6e', '#f0b849', '#b46aff', '#ff5cad'],
+  dark: ['#91bec9', '#5cb8f6', '#47c46a', '#f0b849', '#b46aff', '#ff5cad'],
   light: ['#346e7e', '#207ec4', '#1d823b', '#af6b12', '#8338cf', '#de297c'],
 };
 
@@ -31,8 +31,8 @@ const RAMPS = {
     light: '#add8ff #b0ecee #e8eff5 #abd2f1 #7bb7e8 #368acb #185f9e',
   },
   moss: {
-    dark: '#134938 #344921 #162b24 #20533c #287249 #47aa6a #92e3a5',
-    light: '#a2e6cd #d4f2a8 #dcebe0 #9fd6b5 #75c395 #37945f #19683e',
+    dark: '#163628 #132535 #202831 #10432b #156638 #29a351 #65dc80',
+    light: '#c4e6d1 #dae6f1 #e2e8ed #ace5b4 #62c77b #32a156 #187438',
   },
   violet: {
     dark: '#482476 #1b3d76 #201c35 #503775 #764bb0 #ac79ed #dcbcff',

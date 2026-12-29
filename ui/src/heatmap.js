@@ -258,13 +258,12 @@ function updateWeekly(container, gridHeight) {
   const valOf = (w) => (ctx.activePool ? w.pools?.[ctx.activePool] || 0 : w.total || 0);
   const maxW = weeks.reduce((m, w) => Math.max(m, valOf(w)), 0);
 
+  const mark = container.__weekMark;
+  mark.setAttribute('visibility', 'hidden');
   for (const { bar, i } of container.__weekBars) {
     const wk = weeks[i];
     const val = valOf(wk);
     const isSelected = Boolean(ctx.selectedWeek && ctx.selectedWeek === wk.startDate && val > 0);
-    const isMuted = Boolean(ctx.selectedWeek && ctx.selectedWeek !== wk.startDate && val > 0);
-    bar.classList.toggle('selected', isSelected);
-    bar.classList.toggle('week-muted', isMuted);
     bar.setAttribute('data-selected', isSelected ? 'true' : 'false');
     if (val > 0 && maxW > 0) {
       const ratio = val / maxW;
@@ -273,7 +272,12 @@ function updateWeekly(container, gridHeight) {
       bar.style.y = `${gridHeight - barH}px`;
       bar.style.height = `${barH}px`;
       bar.style.fill = `var(--hm-${lvl})`;
-      bar.style.opacity = isMuted ? '0.34' : '1';
+      bar.style.opacity = '1';
+      if (isSelected) {
+        mark.setAttribute('cx', i * STEP + CELL - 2.25);
+        mark.setAttribute('cy', gridHeight - barH + .75);
+        mark.setAttribute('visibility', 'visible');
+      }
       bar.style.pointerEvents = 'auto';
     } else {
       bar.style.y = `${gridHeight}px`;
@@ -354,6 +358,10 @@ function buildWeekly(container, svg, data, gridHeight) {
     container.__weekBars.push({ bar, i });
   }
 
+  container.__weekMark = svgEl('circle', {
+    class: 'day-mark', r: 2.35, 'pointer-events': 'none', 'aria-hidden': true,
+  });
+  svg.appendChild(container.__weekMark);
   updateWeekly(container, gridHeight);
 }
 
@@ -424,7 +432,7 @@ export function renderChart({
   container.innerHTML = '';
 
   const weekCount = data.weekCount || Math.ceil(data.days.length / 7);
-  const layoutWeeks = viewMode === 'total' && data.range === 'all' ? 52 : weekCount;
+  const layoutWeeks = viewMode === 'total' ? 52 : weekCount;
   const gridWidth = layoutWeeks * STEP - GAP;
   const monthY = gridHeight + 17;
   const svgHeight = compact ? gridHeight : monthY + 5;
@@ -434,6 +442,8 @@ export function renderChart({
   const padBottom = 5;
   const svg = svgEl('svg', {
     class: 'chart-svg',
+    // Keep a 52-week viewport. SVG meet fits 53/54 columns without stretching tiles.
+    style: compact ? undefined : 'aspect-ratio: ' + (52 * STEP - GAP + 2 * padX) + ' / ' + (svgHeight + padTop + padBottom),
     viewBox: `${-padX} ${-padTop} ${gridWidth + padX * 2} ${svgHeight + padTop + padBottom}`,
     role: 'img',
     'aria-label': msg.title,
@@ -672,38 +682,19 @@ export function renderChart({
       opacity: 0,
       'pointer-events': 'none',
     });
-    const pinnedHalo = svgEl('circle', {
-      cx: 0,
-      cy: 0,
-      r: 6,
-      fill: 'var(--hm-4)',
-      opacity: 0,
-      'pointer-events': 'none',
-    });
     const pinnedDot = svgEl('circle', {
-      cx: 0,
-      cy: 0,
-      r: 3.5,
-      fill: 'var(--hm-4)',
-      stroke: 'var(--trace-fg)',
-      'stroke-width': 1.5,
-      opacity: 0,
-      'pointer-events': 'none',
+      class: 'day-mark', r: 2.35, opacity: 0, 'pointer-events': 'none',
     });
     const pinnedMatch = selectedDate ? coords.find((pt) => pt.date === selectedDate) : null;
     if (pinnedMatch) {
       pinnedGuide.setAttribute('x1', pinnedMatch.x);
       pinnedGuide.setAttribute('x2', pinnedMatch.x);
       pinnedGuide.setAttribute('opacity', '0.42');
-      pinnedHalo.setAttribute('cx', pinnedMatch.x);
-      pinnedHalo.setAttribute('cy', pinnedMatch.y);
-      pinnedHalo.setAttribute('opacity', '0.24');
       pinnedDot.setAttribute('cx', pinnedMatch.x);
       pinnedDot.setAttribute('cy', pinnedMatch.y);
       pinnedDot.setAttribute('opacity', '1');
     }
     svg.appendChild(pinnedGuide);
-    svg.appendChild(pinnedHalo);
     svg.appendChild(pinnedDot);
 
     const hoverGuide = svgEl('line', {

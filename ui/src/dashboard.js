@@ -24,12 +24,16 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
   const deeper=make('button','deeper','Insights');
   const roomy = window.tokiDesktop && window.chrome?.webview
     ? matchMedia('(min-width: 680px) and (min-height: 680px)') : null;
+  let models=false, maximized=false;
+  const preferences=new Map();
   let details=false, expanded=roomy?.matches ?? false, collapseTimer;
   const selection=()=>validMetrics(state.prefs.metrics)?state.prefs.metrics:defaults;
   root.dataset.size=expanded?'2':'1';
   // Follow available space until the user chooses a layout. Only a click resizes the native window.
-  function followWindow(event) {
-    expanded=event.matches;
+  function followWindow() {
+    const next=preferences.get(maximized) ?? (roomy?.matches || (maximized && innerHeight >= 600));
+    if(next===expanded) return;
+    expanded=next;
     root.dataset.size=expanded?'2':'1';
     if(state.data) renderMilestonesAndInsights();
   }
@@ -39,10 +43,10 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     ev.stopPropagation();
     closeAllPopovers();
     dismissDetail();
-    roomy?.removeEventListener('change',followWindow);
     expanded=!expanded;
+    preferences.set(maximized,expanded);
     root.dataset.size=expanded?'2':'1';
-    if(window.tokiDesktop) window.chrome?.webview?.postMessage(expanded?'expandInsights':'collapseInsights');
+    if(window.tokiDesktop && !maximized) window.chrome?.webview?.postMessage(expanded?'expandInsights':'collapseInsights');
     renderMilestonesAndInsights();
     deeper.focus({preventScroll:true});
   };
@@ -118,6 +122,18 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     if(editor.open) box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   }
 
+  // A half-pixel origin can make identical bars rasterize to different widths.
+  const alignWeekdays=new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      const first=target.querySelector('i');
+      if(!first) continue;
+      const step=parseFloat(getComputedStyle(target).getPropertyValue('--step'));
+      const x=first.getBoundingClientRect().left-parseFloat(first.style.left||0);
+      const shift=Math.round(x/step)*step-x;
+      for(const bar of target.querySelectorAll('i')) bar.style.left=shift+'px';
+    }
+  });
+
   function present(m,t) {
     const head=document.getElementById('insights-title');
     const rows=document.getElementById('metric-rows');
@@ -173,12 +189,28 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       const chart=make('span','plot');
       const max=Math.max(...series);
       chart.setAttribute('aria-hidden','true');
-      // Keep the graph visible while inspecting a bar. Keyboard focus still opens the full breakdown.
+      // Preview in place and let a tap pin the exact value for one column.
+      const detail={title:name,value,pin:true};
+      btn.classList.remove('preview-only');
+      attachDetail(btn,detail,btn.querySelector('.metric-val'));
+      const pin=btn.onclick;
+      btn.onclick=ev=>{
+        const index=ev.target.closest('.column')?.dataset.index ?? null;
+        const bar=index!==null;
+        if(detail.index!==index && btn.getAttribute('aria-expanded')==='true') dismissDetail();
+        detail.index=index;
+        const label=key==='codingRhythm'?'Hourly usage':name;
+        detail.title=bar?(key==='codingRhythm'?time(index):t.weekdays[week[index].dow]):label;
+        detail.value=bar?formatExactTokens(series[index],getLocaleKey())+' tokens':value;
+        detail.sub=key==='codingRhythm'?'Hourly usage':'Average per active day';
+        pin(ev);
+      };
       btn.onpointerenter=null;
       const val=btn.querySelector('.metric-val');
       chart.onpointerleave=()=>{val.textContent=value};
       series.forEach((n,i)=>{
         const col=make('span','column');
+        col.dataset.index=i;
         col.onpointerenter=()=>{val.textContent=readout(i,n)};
         const mark=make('i',n===max?'highest':'');
         mark.style.height=(max?n/max*100:0)+'%';
@@ -188,6 +220,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       const axis=make('span','axis');
       for(const label of labels) axis.append(make('span','',label));
       btn.append(chart,axis);
+      if(key==='peakWeekday') alignWeekdays.observe(chart);
       return btn;
     }
     rows.replaceChildren(
@@ -197,6 +230,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
   }
 
   function render(m,t,monthly){
+    alignWeekdays.disconnect();
     const selected=selection();
     customize.disabled=false;
     bottom.classList.remove('hidden');
@@ -249,7 +283,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       skills:{skills:true,items:(state.data.stats.skills||[]).map(s=>({label:s.name,val:s.sources.join(' · ')}))}
     };
     for(const [key,list] of [['topModel',m.topModels],['vendor',m.topVendors],['tool',m.topSources]]){
-      detail[key]={items:list.slice(0,6).map(v=>({label:v.label||v.name||t.unknown,val:f(v.tokens),share:v.share}))};
+      detail[key]={pin:key==='topModel',items:list.slice(0,6).map(v=>({label:v.label||v.name||t.unknown,val:key==='topModel'?exact(v.tokens):f(v.tokens),share:v.share}))};
     }
     function buildMetric(key,small){
       let b=native.get(key);
@@ -277,16 +311,45 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       if(!details){
         const list=document.getElementById('metric-rows');
         const ranking=make('section','model-ranking');
-        ranking.append(make('h3','','Model share'));
-        for(const model of m.topModels.slice(0,3)){
-          const row=make('div','model-line');
+        const tabs=make('h3','mix-tabs');
+        for(const [label,showModels] of [['Recent',false],['Models',true]]){
+          const tab=make('button','mix-tab',label);
+          tab.setAttribute('aria-pressed',String(models===showModels));
+          tab.onclick=()=>{
+            dismissDetail();
+            if(models===showModels) return;
+            models=showModels;
+            renderMilestonesAndInsights();
+            list.querySelector('.mix-tab[aria-pressed=true]').focus({preventScroll:true});
+          };
+          tabs.append(tab);
+        }
+        ranking.append(tabs);
+        const entries=models?m.topModels.slice(0,3):[];
+        if(!models){
+          // End at the selected period's last elapsed day, including zero-usage days.
+          const days=state.data.days.filter(day=>day?.d && !day.future && !day.inactive);
+          const date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+          for(let end=days.length;end>0 && entries.length<3;end-=7){
+            const span=days.slice(Math.max(0,end-7),end);
+            const first=span[0].d,last=span.at(-1).d;
+            const tokens=span.reduce((sum,day)=>sum+((state.activePool?day.p?.[state.activePool]:day.t)||0),0);
+            entries.push({name:first===last?date(first):date(first)+' \u2013 '+date(last),tokens,
+              period:first+' \u2013 '+last});
+          }
+        }
+        const max=Math.max(1,...entries.map(e=>e.tokens));
+        if(!entries.length) ranking.append(make('span','missing-hours',t.noData));
+        for(const entry of entries){
+          const row=make('button','model-line');
           const track=make('span','track');
           const fill=make('i','');
-          fill.style.width=(100*model.share)+'%';
+          fill.style.width=(100*entry.tokens/max)+'%';
           track.append(fill);
-          const name=make('span','rank-name',shortModelName(model.name));
-          name.title=model.name;
-          row.append(name,track,make('span','',(model.share*100).toFixed(1)+'%'));
+          const name=make('span','rank-name',models?shortModelName(entry.name):entry.name);
+          row.append(name,track,make('span','',f(entry.tokens)));
+          const sub=models?(100*entry.share).toFixed(1)+'% of usage':entry.period;
+          attachDetail(row,{title:entry.name,value:exact(entry.tokens)+' tokens',sub,pin:true},tabs);
           ranking.append(row);
         }
         const weekday=list.querySelector('[data-stat="peakWeekday"]');
@@ -300,10 +363,11 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
   }
 
   function reset() {
+    alignWeekdays.disconnect();
     customize.disabled=true;
     bottom.classList.add('hidden');
     if(editor.open) editor.close();
   }
   reset();
-  return {render,reset,editor};
+  return {render,reset,editor,setMaximized(value){maximized=value;followWindow();}};
 }

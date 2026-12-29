@@ -130,7 +130,7 @@ async function build() {
                 <span class="drawer-sep">·</span>
                 <span class="drawer-model-wrap">
                   <span id="drawer-model-dot" class="pool-dot hidden"></span>
-                  <span id="drawer-model" class="drawer-model"></span>
+                  <button type="button" id="drawer-model" class="drawer-model"></button>
                   <button type="button" id="drawer-more-badge" class="drawer-more-badge hidden"></button>
                 </span>
               </div>
@@ -235,7 +235,7 @@ async function build() {
         <select id="share-pattern" aria-label="Card background">
           <option value="auto">Use theme</option><option value="plain">Plain</option>
           <option value="glow">Soft light</option><option value="sakura">Petals</option>
-          <option value="glacier">Ice</option><option value="moss">Leaves</option>
+          <option value="glacier">Ice</option><option value="moss">Pixels</option>
           <option value="violet">Stars</option><option value="celadon">Glaze</option>
         </select>
           <label><input type="checkbox" id="share-stats" checked> Highlights</label>

@@ -127,6 +127,17 @@ try {
   await peak.waitFor();
   await page.click('.deeper');
   assert.equal(await page.locator('.patterns .column').count(),31);
+  assert.equal(await page.locator('.model-line').count(),3);
+  await page.locator('.mix-tab').last().click();
+  await page.locator('.model-line').first().click();
+  assert.match(await page.locator('.tooltip.pinned').innerText(),/tokens/i);
+  await page.keyboard.press('Escape');
+  await page.locator('.mix-tab').first().click();
+  const columns=page.locator('.patterns [data-stat=codingRhythm] .column');
+  await columns.nth(8).click();
+  await columns.nth(9).click();
+  assert.match(await page.locator('.tooltip.pinned').innerText(),/09:00/);
+  await page.keyboard.press('Escape');
   const bars = await page.evaluate(()=>{
     const chip=document.querySelector('.pool-chip');
     chip.click();
@@ -220,7 +231,7 @@ try {
   await snap('peak');
   await page.keyboard.press('Escape');
   await page.click('#tab-daily');
-  for (const scale of [1, 1.25, 1.5, 2]) {
+  for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
     const tab = await browser.newPage({viewport:{width:1164,height:650}, deviceScaleFactor:scale});
     await tab.goto(server.url,{waitUntil:'domcontentloaded'});
     await tab.waitForSelector('.pool-chip');
@@ -246,6 +257,23 @@ try {
     console.log('pixel rows',scale,result.slice(0,5));
     assert.equal(result.length,1);
     assert.ok(result[0].length);
+    await tab.click('.deeper');
+    await tab.waitForTimeout(300);
+    const weekdayBars=await tab.locator('.patterns [data-stat=peakWeekday] .column i').evaluateAll(bars=>
+      bars.map(bar=>{
+        const b=bar.getBoundingClientRect();
+        return [b.left*devicePixelRatio,b.right*devicePixelRatio];
+      }));
+    assert.equal(weekdayBars.length,7);
+    assert.ok(weekdayBars.flat().every(Number.isInteger),'Subpixel weekday edge at '+scale);
+    assert.equal(new Set(weekdayBars.map(([l,r])=>r-l)).size,1);
+    await tab.getByText('All metrics',{exact:true}).click();
+    await tab.locator('[data-stat=peakWeekday]').hover();
+    await tab.waitForSelector('.tooltip.visible .rank-row');
+    const origins=await tab.locator('.tooltip .rank-row').evaluateAll(rows=>
+      rows.map(row=>row.getBoundingClientRect().bottom*devicePixelRatio));
+    assert.equal(origins.length,7);
+    assert.ok(origins.every(y=>Number.isInteger(y-origins[0])),'Uneven weekday rules at '+scale);
     await tab.close();
   }
   const first = page.locator('.pool-chip').first();
@@ -533,7 +561,8 @@ try {
   await page.locator('.user-preset').click();
   assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--trace-accent')), '#ff69da');
   await page.keyboard.press('Escape');
-  for (const years of [['2026'], ['2026','2025']]) {
+  const year=new Date().getFullYear();
+  for (const years of [[String(year)], [String(year),String(year-1)]]) {
     await page.route('**/api/data*', async route => {
       const response = await route.fetch();
       const data = await response.json();
@@ -566,6 +595,14 @@ try {
     ), maximized);
     await page.waitForTimeout(300);
     await checkAlignment();
+    for(const plot of await page.locator('.patterns .plot:visible').all()){
+      const widths=await plot.evaluate(el=>[...el.querySelectorAll('i')].map(i=>{
+        const rect=i.getBoundingClientRect();
+        return Math.round(rect.right)-Math.round(rect.left);
+      }));
+      assert.equal(new Set(widths).size,1,'Uneven bars at '+width+': '+widths);
+      assert.equal(await plot.evaluate(el=>getComputedStyle(el).cursor),'pointer');
+    }
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const tile = box('.hm-cell');
@@ -592,6 +629,25 @@ try {
     await checkDesktop(width,height,true,true);
   }
   const wide = await checkDesktop(1440,850,true,true);
+  const chartSize=()=>page.evaluate(()=>['#chart-wrap','.chart-svg'].map(s=>document.querySelector(s).getBoundingClientRect().height));
+  const baseSize=await chartSize();
+  await page.click('#tab-total');
+  await page.click('#range-btn');
+  await page.locator('#range-menu button').filter({hasText:/^\d{4}$/}).first().click();
+  await page.waitForFunction(()=>/^\d{4}$/.test(document.querySelector('#chart-inner').__ctx.data.range));
+  for(const view of ['total','daily','weekly']){
+    await page.click('#tab-'+view);
+    await page.waitForTimeout(350);
+    assert.deepEqual(await chartSize(),baseSize,view);
+  }
+  await page.click('#range-btn');
+  await page.locator('#range-menu button').first().click();
+  await page.waitForFunction(()=>document.querySelector('#chart-inner').__ctx.data.range==='rolling52w');
+  await page.locator('.week-bar:visible').last().click();
+  assert.equal(await page.locator('.week-bar[data-selected=true]').evaluate(el=>getComputedStyle(el).stroke),'none');
+  assert.equal(await page.locator('#chart-inner .day-mark:visible').count(),1);
+  await page.keyboard.press('Escape');
+  await page.click('#tab-daily');
   await page.click('.deeper');
   assert.equal(await checkDesktop(1440,850,true,false),wide);
   await checkDesktop(1024,492,false,false);
@@ -615,6 +671,8 @@ try {
   await checkDesktop(1536,816,true,false);
   await page.click('.deeper');
   await checkDesktop(1024,697,false,true);
+  await checkDesktop(1024,492,false,false);
+  await page.click('.deeper');
   await checkDesktop(1024,492,false,true);
   await checkDesktop(1920,720,true,true);
   await page.getByText('All metrics',{exact:true}).click();

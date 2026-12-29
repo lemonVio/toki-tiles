@@ -34,7 +34,7 @@
 .patterns .metric-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;padding-block:2px}
 .patterns .metric-val{font-size:14px;text-align:right}
 .plot,.axis{display:flex;grid-column:1/-1;justify-content:space-between;align-items:end}
-.plot{height:51px;gap:4px;margin-top:5px;cursor:crosshair}
+.plot{height:51px;gap:4px;margin-top:5px;cursor:pointer}
 .column:hover i{background:var(--trace-accent)}
 .plot:has(.column:hover) .column:not(:hover) i{opacity:.65}
 .column{display:flex;flex:1;height:100%;align-items:end;background:color-mix(in srgb,var(--trace-fg) 3%,transparent);border-radius:3px}
@@ -164,11 +164,27 @@ html[data-size="2"] #insights-title{margin:0 0 15px}
 .model-line{display:grid;grid-template-columns:minmax(0,41%) 1fr 44px;align-items:center;gap:10px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
 .model-line .track{height:4px}
 .model-line:first-of-type i{background:var(--trace-accent)}
-.patterns .column{background:transparent}
+.patterns{--step:1px}
+/* Align consecutive weekday slots to whole screen pixels at common Windows scales. */
+.patterns .plot{container-type:inline-size;gap:0}
+@media (resolution:1.5dppx){.patterns{--step:2px}}
+@media (resolution:1.25dppx),(resolution:1.75dppx){.patterns{--step:4px}}
+.patterns [data-stat="peakWeekday"] :is(.plot,.axis){justify-content:center;container-type:inline-size}
+#metric-rows.patterns [data-stat="peakWeekday"] :is(.column,.axis span){
+  flex:0 0 round(down,calc(100cqw / 7),var(--step));
+}
+.patterns .column{background:transparent;justify-content:center;min-width:0}
+.patterns .metric-row:is(:hover,[aria-expanded=true]){background:transparent}
+.patterns .metric-row:focus-visible{outline:1px solid var(--trace-accent);outline-offset:5px}
+.patterns .metric-row:is(:hover,[aria-expanded=true]) .metric-label{color:var(--trace-fg)}
+.patterns .column i{transition:background-color .14s,opacity .14s}
+.mix-tabs{display:flex;align-items:center;gap:14px}
+.mix-tab{color:inherit}
+.mix-tab[aria-pressed=true],.mix-tab:hover,.model-line:hover,.model-line[aria-expanded=true]{color:var(--trace-accent)}
+.model-line[aria-expanded=true]{background:transparent}
 .patterns .column i{border-radius:2px}
-.patterns [data-stat="peakWeekday"] .column{justify-content:center}
-.patterns [data-stat="peakWeekday"] .column i{width:min(52%,20px);border-radius:4px 4px 2px 2px}
-.patterns [data-stat="codingRhythm"] .plot{gap:3px}
+.patterns [data-stat="peakWeekday"] .column i{position:relative;width:round(nearest,min(7.4cqw,20px),var(--step));border-radius:4px 4px 2px 2px}
+.patterns [data-stat="codingRhythm"] .column i{width:max(2px,round(nearest,calc(100cqw / 24 - 3px),1px))}
 .patterns .metric-val{font-variant-numeric:tabular-nums}
 .missing-hours{grid-column:1/-1;color:var(--trace-fg-muted);font-size:12px;text-align:left}
 #metric-rows.patterns{align-items:start}
@@ -396,7 +412,7 @@ html.desktop .chart-wrap {
   html.desktop .group :is(.metric-label, .metric-val) { font-size: var(--reading); }
   html.desktop .group h3 { font-size: calc(var(--reading) + 1px); }
   html.desktop .group { row-gap: 1dvh; }
-  html.desktop .patterns [data-stat="peakWeekday"] .column i { width: min(52%, 1.9vw); }
+  html.desktop .patterns [data-stat="peakWeekday"] .column i { width: round(nearest,min(7.4cqw,1.9vw),var(--step)); }
 }
 @media (min-width: 680px) and (max-height: 799px) {
   html.desktop[data-size="2"] .group { gap: 2px; }

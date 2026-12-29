@@ -558,18 +558,21 @@ function renderDayDrawer() {
     }
   };
 
-  const renderModels = (modelsList, fallbackPool, fallbackName, fallbackTok) => {
-    const topModelObj = modelsList[0] || (fallbackName ? { name: fallbackName, pool: fallbackPool || 'other', tokens: fallbackTok } : null);
+  const renderModels = (modelsList) => {
+    const topModelObj = modelsList[0];
     if (topModelObj) {
       const color = POOL_COLORS[topModelObj.pool] || POOL_COLORS.other;
       modelDot.style.background = color;
       modelDot.classList.remove('hidden');
       modelEl.textContent = shortModelName(topModelObj.name);
       modelEl.style.color = color;
-      modelEl.title = topModelObj.name;
+      modelEl.hidden = false;
+      attachDetail(modelEl, { title: topModelObj.name,
+        value: formatExactTokens(topModelObj.tokens, getLocaleKey()) + ' tokens', pin: true });
       if (sepEl) sepEl.classList.remove('hidden');
     } else {
       modelDot.classList.add('hidden');
+      modelEl.hidden = true;
       modelEl.textContent = '';
       if (sepEl) sepEl.classList.add('hidden');
     }
@@ -582,7 +585,7 @@ function renderDayDrawer() {
         value: String(modelsList.length),
         items: modelsList.map(m => ({
           color: POOL_COLORS[m.pool] || POOL_COLORS.other,
-          label: m.name, val: formatCompactTokens(m.tokens),
+          label: m.name, val: formatExactTokens(m.tokens, getLocaleKey()),
         })),
       });
     } else {
@@ -629,7 +632,7 @@ function renderDayDrawer() {
     const weekSessions = [...sessionMap.values()].sort((a, b) => b.tokens - a.tokens);
     $('drawer-date').textContent =
       formatShortDate(wk.startDate, msg) + ' – ' + formatShortDate(wk.endDate, msg) + ' · ' + formatExactTokens(wkTok, localeKey);
-    renderModels(modelsForWeek, 'other', null, wkTok);
+    renderModels(modelsForWeek);
     renderSessions(weekSessions);
     if (peakDay) {
       actionBtn.textContent = 'Peak day ›';
@@ -663,7 +666,7 @@ function renderDayDrawer() {
   const modelsForDay = effectivePool
     ? (detail.models || []).filter((m) => matchesFilter(m.pool,effectivePool))
     : detail.models || [];
-  renderModels(modelsForDay, 'other', detail.topModel, tok);
+  renderModels(modelsForDay);
   const sessions = effectivePool ? detail.poolSessions?.[effectivePool] : detail.sessions;
   renderSessions(sessions);
 
@@ -936,7 +939,7 @@ function renderThemePopover() {
     row.textContent = 'Pattern';
     const menu = document.createElement('select');
     menu.className = 'pattern-choice';
-    for (const [id, label] of Object.entries({ plain: 'Plain', celadon: 'Glaze', glacier: 'Ice', moss: 'Leaves', sakura: 'Petals', violet: 'Stars' })) {
+    for (const [id, label] of Object.entries({ plain: 'Plain', celadon: 'Glaze', glacier: 'Ice', moss: 'Pixels', sakura: 'Petals', violet: 'Stars' })) {
       menu.add(new Option(label, id));
     }
     menu.value = state.prefs.customPattern || 'plain';
@@ -1369,8 +1372,8 @@ function renderMilestonesAndInsights() {
   const date = d => formatShortDate(d, msg);
   const period = days => days ? days.map(date).join(' – ') : t.noData;
   const pair = (label, val) => ({ label, val });
-  const ranking = list => list.map(r => ({
-    label: r.label || r.name || t.unknown, val: f(r.tokens) + ' · ' + pct(r.share),
+  const ranking = (list, precise = false) => list.map(r => ({
+    label: r.label || r.name || t.unknown, val: precise ? exact(r.tokens) : f(r.tokens) + ' · ' + pct(r.share),
     color: POOL_COLORS[r.pool], share: r.share,
   }));
   const split = [pair(t.input, exact(m.totalIn)), pair(t.cache, exact(m.totalCr)), pair(t.output, exact(m.totalOut))];
@@ -1443,14 +1446,14 @@ function renderMilestonesAndInsights() {
     val.textContent = value || t.noData;
     btn.append(label, val);
     rows.append(btn);
-    attachDetail(btn, { title: titleOverride || t[key], items, sub, hours, months, skills: key === 'installedSkills' }, val);
+    attachDetail(btn, { title: titleOverride || t[key], items, sub, hours, months, pin: key === 'topModel', skills: key === 'installedSkills' }, val);
     return btn;
   };
   const share = (obj, name) => obj ? name + ' · ' + pct(obj.share) : t.noData;
   const model = m.topModels[0];
   const vendor = m.topVendor;
   metric('topVendor', share(vendor, vendor?.name), ranking(m.topVendors), t.vendorNote);
-  metric('topModel', share(model, shortModelName(model?.name)), ranking(m.topModels), t.toolNote);
+  metric('topModel', share(model, shortModelName(model?.name)), ranking(m.topModels, true), t.toolNote);
   metric('topTool', share(m.topSource, m.topSource?.label), ranking(m.topSources), t.toolNote);
   metric('cacheHitRate', m.cacheHitRate == null ? t.noData : pct(m.cacheHitRate), split.slice(0, 2), t.cacheNote);
   const effort = m.reasoningEffort;
@@ -1983,6 +1986,7 @@ function wireEvents() {
       if (ev.data === 'maximized:1' || ev.data === 'maximized:0') {
         const maximized = ev.data === 'maximized:1';
         document.documentElement.classList.toggle('maximized', maximized);
+        dashboard.setMaximized(maximized);
         const toggle = $('titlebar').querySelector('[data-window=maximize]');
         toggle.setAttribute('aria-label', maximized ? 'Restore' : 'Maximize');
       }
