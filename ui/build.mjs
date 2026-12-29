@@ -145,7 +145,7 @@ async function build() {
         <section id="insights-section" class="insights-section hidden" aria-label="Usage insights">
           <div class="insights-inner">
             <h2 id="insights-title" class="insights-title">Insights</h2>
-            <div id="metric-rows" class="metric-rows"></div>
+            <div id="metric-rows"></div>
           </div>
         </section>
       </main>

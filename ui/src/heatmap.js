@@ -294,7 +294,6 @@ function buildWeekly(container, svg, data, gridHeight) {
   container.__weekBars = [];
 
   for (let i = 0; i < weeks.length; i++) {
-    const wk = weeks[i];
     const x = i * STEP + 1.5;
     const barW = CELL - 3;
 
@@ -350,6 +349,7 @@ function buildWeekly(container, svg, data, gridHeight) {
     for (const target of [track, bar]) target.addEventListener('click', ev => {
       ev.stopPropagation();
       const ctx = container.__ctx;
+      const wk = ctx.data.weeks[i];
       const val = ctx.activePool ? wk.pools?.[ctx.activePool] || 0 : wk.total || 0;
       if (val > 0) ctx.onSelectWeek?.(wk.startDate);
     });

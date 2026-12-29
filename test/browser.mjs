@@ -133,7 +133,7 @@ try {
   assert.match(await page.locator('.tooltip.pinned').innerText(),/tokens/i);
   await page.keyboard.press('Escape');
   await page.locator('.mix-tab').first().click();
-  const columns=page.locator('.patterns [data-stat=codingRhythm] .column');
+  const columns=page.locator('.patterns [data-plot=codingRhythm] .column');
   await columns.nth(8).click();
   await columns.nth(9).click();
   assert.match(await page.locator('.tooltip.pinned').innerText(),/09:00/);
@@ -259,7 +259,7 @@ try {
     assert.ok(result[0].length);
     await tab.click('.deeper');
     await tab.waitForTimeout(300);
-    const weekdayBars=await tab.locator('.patterns [data-stat=peakWeekday] .column i').evaluateAll(bars=>
+    const weekdayBars=await tab.locator('.patterns [data-plot=peakWeekday] .column i').evaluateAll(bars=>
       bars.map(bar=>{
         const b=bar.getBoundingClientRect();
         return [b.left*devicePixelRatio,b.right*devicePixelRatio];
@@ -270,10 +270,11 @@ try {
     await tab.getByText('All metrics',{exact:true}).click();
     await tab.locator('[data-stat=peakWeekday]').hover();
     await tab.waitForSelector('.tooltip.visible .rank-row');
+    await tab.locator('.tooltip.visible').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
     const origins=await tab.locator('.tooltip .rank-row').evaluateAll(rows=>
       rows.map(row=>row.getBoundingClientRect().bottom*devicePixelRatio));
     assert.equal(origins.length,7);
-    assert.ok(origins.every(y=>Number.isInteger(y-origins[0])),'Uneven weekday rules at '+scale);
+    assert.deepEqual(origins.map(y=>y-origins[0]),origins.map((_,i)=>i*28*scale),'Uneven weekday rules at '+scale);
     await tab.close();
   }
   const first = page.locator('.pool-chip').first();
@@ -631,6 +632,20 @@ try {
   const wide = await checkDesktop(1440,850,true,true);
   const chartSize=()=>page.evaluate(()=>['#chart-wrap','.chart-svg'].map(s=>document.querySelector(s).getBoundingClientRect().height));
   const baseSize=await chartSize();
+  const chartBounds=()=>page.locator('#chart-wrap').boundingBox();
+  for (const [width,height] of [[740,705],[1440,850]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForTimeout(280);
+    const before=await chartBounds();
+    assert.ok(await page.locator('.recent .rank-name').evaluateAll(labels=>
+      labels.length===3 && labels.every(el=>el.scrollWidth<=el.clientWidth)));
+    await page.click('.insight-tab:last-child');
+    await page.waitForTimeout(240);
+    assert.deepEqual(await chartBounds(),before);
+    assert.equal(await page.locator('.patterns').isVisible(),false);
+    await page.click('.insight-tab:first-of-type');
+    assert.deepEqual(await chartBounds(),before);
+  }
   await page.click('#tab-total');
   await page.click('#range-btn');
   await page.locator('#range-menu button').filter({hasText:/^\d{4}$/}).first().click();
@@ -646,9 +661,32 @@ try {
   await page.locator('.week-bar:visible').last().click();
   assert.equal(await page.locator('.week-bar[data-selected=true]').evaluate(el=>getComputedStyle(el).stroke),'none');
   assert.equal(await page.locator('#chart-inner .day-mark:visible').count(),1);
+  await page.click('.mix-tab:last-child');
+  assert.equal(await page.locator('.week-bar[data-selected=true]').count(),1);
+  await page.click('#range-btn');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.week-bar[data-selected=true]').count(),1);
+  await page.click('#drawer-model');
+  await page.waitForSelector('.tooltip.pinned');
+  await page.click('#drawer-close');
+  assert.equal(await page.locator('.tooltip.pinned').count(),0);
   await page.keyboard.press('Escape');
   await page.click('#tab-daily');
-  await page.click('.deeper');
+  // The compact desktop breakpoint has different row padding.
+  await page.setViewportSize({width:1026,height:698});
+  await page.waitForTimeout(300);
+  const collapse=await page.evaluate(async()=>{
+    const section=document.querySelector('#insights-section');
+    const height=section.offsetHeight;
+    document.querySelector('.deeper').click();
+    let max=0;
+    for(let i=0;i<12;i++){
+      max=Math.max(max,section.offsetHeight);
+      await new Promise(r=>requestAnimationFrame(r));
+    }
+    return {height,max};
+  });
+  assert.ok(collapse.max<=collapse.height+1,JSON.stringify(collapse));
   assert.equal(await checkDesktop(1440,850,true,false),wide);
   await checkDesktop(1024,492,false,false);
   await page.click('.customize');
@@ -680,6 +718,28 @@ try {
   await checkDesktop(724,442,false,true);
   await page.setViewportSize({width:1164,height:650});
   await page.unroute('**/api/data*');
+  // A failed transition must not leave a different view/range saved for next launch.
+  const savedRange=async()=>{
+    const {prefs}=await (await page.request.get(server.url+'api/data?filter=1')).json();
+    return [prefs.viewMode,prefs.range];
+  };
+  const failOnce=()=>page.route('**/api/data*',route=>route.fulfill({status:503,body:'Unavailable'}),{times:1});
+  const chooseAll=async()=>{
+    await page.click('#range-btn');
+    await page.locator('#range-menu button').last().click();
+  };
+  await failOnce();
+  await chooseAll();
+  await page.waitForSelector('#read-status:visible');
+  assert.deepEqual(await savedRange(),['daily','rolling52w']);
+  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/prefs')),chooseAll()]);
+  await page.waitForSelector('.total-line');
+  await failOnce();
+  await page.click('#tab-weekly');
+  await page.waitForSelector('#read-status:visible');
+  assert.deepEqual(await savedRange(),['total','all']);
+  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/prefs')),page.click('#tab-daily')]);
+  await page.waitForSelector('.hm-cell');
   savePrefs(homeDir,{range:'rolling52w',source:'all'});
   for (const model of ['kimi-k2','qwen3-coder','MiniMax-M2']) {
     fs.writeFileSync(path.join(projects,model+'.jsonl'),JSON.stringify({

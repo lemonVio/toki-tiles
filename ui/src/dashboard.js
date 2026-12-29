@@ -134,13 +134,13 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     }
   });
 
-  function present(m,t) {
+  function present(m,t,metrics) {
     const head=document.getElementById('insights-title');
     const rows=document.getElementById('metric-rows');
     const f=formatCompactTokens;
     const time=h=>String(h).padStart(2,'0')+':00';
-    rows.className='metric-rows';
-    const metrics=Object.fromEntries([...rows.children].map(el=>[el.dataset.stat,el]));
+    const overview=make('div','metric-rows patterns');
+    const breakdown=make('div','metric-rows groups');
     const DUPE_MAP={
       peakDay:['peakDay'], dailyAvg:['dailyAvg'], longestStreak:['longestStreak'], currentStreak:['currentStreak'],
       sessions:['sessions'], tool:['topTool'], vendor:['topVendor'], topModel:['topModel'],
@@ -174,24 +174,23 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       };
       head.append(btn);
     }
-    if(details){
-      rows.classList.add('groups');
-      rows.replaceChildren(...groups.map(group).filter(Boolean));
-      return;
-    }
-    rows.classList.add('patterns');
+    // Stack the tabs in one grid cell so both contribute to the panel height.
+    overview.inert=details;
+    breakdown.inert=!details;
+    breakdown.append(...groups.map(group).filter(Boolean));
+    rows.replaceChildren(overview,breakdown);
     const week=[...m.weekdayRanking].sort((a,b)=>a.dow-b.dow);
     function plot(key,name,value,series,labels,readout){
-      const btn=metrics[key];
-      btn.querySelector('.metric-label').textContent=name;
-      btn.querySelector('.metric-val').textContent=value;
-      if(!series.length) return btn;
+      const btn=make('button','metric-row');
+      btn.dataset.plot=key;
+      btn.dataset.valueKey='plot-'+key;
+      btn.append(make('span','metric-label',name),make('span','metric-val',value));
+      if(!series.length){btn.disabled=true;return btn;}
       const chart=make('span','plot');
       const max=Math.max(...series);
       chart.setAttribute('aria-hidden','true');
       // Preview in place and let a tap pin the exact value for one column.
       const detail={title:name,value,pin:true};
-      btn.classList.remove('preview-only');
       attachDetail(btn,detail,btn.querySelector('.metric-val'));
       const pin=btn.onclick;
       btn.onclick=ev=>{
@@ -199,8 +198,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
         const bar=index!==null;
         if(detail.index!==index && btn.getAttribute('aria-expanded')==='true') dismissDetail();
         detail.index=index;
-        const label=key==='codingRhythm'?'Hourly usage':name;
-        detail.title=bar?(key==='codingRhythm'?time(index):t.weekdays[week[index].dow]):label;
+        detail.title=bar?(key==='codingRhythm'?time(index):t.weekdays[week[index].dow]):name;
         detail.value=bar?formatExactTokens(series[index],getLocaleKey())+' tokens':value;
         detail.sub=key==='codingRhythm'?'Hourly usage':'Average per active day';
         pin(ev);
@@ -223,13 +221,15 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       if(key==='peakWeekday') alignWeekdays.observe(chart);
       return btn;
     }
-    rows.replaceChildren(
-      plot('codingRhythm','By hour',m.codingRhythm?'Peak · '+time(m.codingRhythm.peakHour):t.noData,m.codingRhythm?.hours||[],['00','06','12','18','24'],(i,n)=>time(i)+' · '+f(n)),
+    overview.append(
       plot('peakWeekday','Weekday average',t.weekdays[m.peakWeekday.dow]+' · '+f(m.peakWeekday.avgTokens),week.map(d=>d.avgTokens),week.map(d=>t.weekdaysShort[d.dow]),(i,n)=>t.weekdays[week[i].dow]+' · '+f(n)),
+      plot('codingRhythm','Hourly usage',m.codingRhythm?'Peak · '+time(m.codingRhythm.peakHour):t.noData,m.codingRhythm?.hours||[],['00','06','12','18','24'],(i,n)=>time(i)+' · '+f(n)),
     );
+    if(!m.codingRhythm) overview.lastChild.append(make('span','missing-hours','No hourly records'));
+    return overview;
   }
 
-  function render(m,t,monthly){
+  function render(m,t,monthly,metrics){
     alignWeekdays.disconnect();
     const selected=selection();
     customize.disabled=false;
@@ -237,9 +237,10 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     const section=document.getElementById('insights-section');
     section.setAttribute('aria-hidden', String(!expanded));
     section.inert=!expanded;
+    let overview;
     if(expanded){
       clearTimeout(collapseTimer);
-      present(m,t);
+      overview=present(m,t,metrics);
     } else {
       clearTimeout(collapseTimer);
       collapseTimer=setTimeout(()=>{if(!expanded) document.getElementById('metric-rows').replaceChildren();},230);
@@ -308,57 +309,52 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     const title=document.getElementById('insights-title');
     if(expanded){
       title.prepend(make('span','insight-heading','Insights'));
-      if(!details){
-        const list=document.getElementById('metric-rows');
-        const ranking=make('section','model-ranking');
-        const tabs=make('h3','mix-tabs');
-        for(const [label,showModels] of [['Recent',false],['Models',true]]){
-          const tab=make('button','mix-tab',label);
-          tab.setAttribute('aria-pressed',String(models===showModels));
-          tab.onclick=()=>{
-            dismissDetail();
-            if(models===showModels) return;
-            models=showModels;
-            renderMilestonesAndInsights();
-            list.querySelector('.mix-tab[aria-pressed=true]').focus({preventScroll:true});
-          };
-          tabs.append(tab);
-        }
-        ranking.append(tabs);
-        const entries=models?m.topModels.slice(0,3):[];
-        if(!models){
-          // End at the selected period's last elapsed day, including zero-usage days.
-          const days=state.data.days.filter(day=>day?.d && !day.future && !day.inactive);
-          const date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-          for(let end=days.length;end>0 && entries.length<3;end-=7){
-            const span=days.slice(Math.max(0,end-7),end);
-            const first=span[0].d,last=span.at(-1).d;
-            const tokens=span.reduce((sum,day)=>sum+((state.activePool?day.p?.[state.activePool]:day.t)||0),0);
-            entries.push({name:first===last?date(first):date(first)+' \u2013 '+date(last),tokens,
-              period:first+' \u2013 '+last});
-          }
-        }
-        const max=Math.max(1,...entries.map(e=>e.tokens));
-        if(!entries.length) ranking.append(make('span','missing-hours',t.noData));
-        for(const entry of entries){
-          const row=make('button','model-line');
-          const track=make('span','track');
-          const fill=make('i','');
-          fill.style.width=(100*entry.tokens/max)+'%';
-          track.append(fill);
-          const name=make('span','rank-name',models?shortModelName(entry.name):entry.name);
-          row.append(name,track,make('span','',f(entry.tokens)));
-          const sub=models?(100*entry.share).toFixed(1)+'% of usage':entry.period;
-          attachDetail(row,{title:entry.name,value:exact(entry.tokens)+' tokens',sub,pin:true},tabs);
-          ranking.append(row);
-        }
-        const weekday=list.querySelector('[data-stat="peakWeekday"]');
-        const hourly=list.querySelector('[data-stat="codingRhythm"]');
-        weekday.querySelector('.metric-label').textContent='Weekday average';
-        hourly.querySelector('.metric-label').textContent='Hourly usage';
-        if(!rhythm) hourly.append(make('span','missing-hours','No hourly records'));
-        list.replaceChildren(ranking,weekday,hourly);
+      const list=document.getElementById('metric-rows');
+      const ranking=make('section',models?'model-ranking':'model-ranking recent');
+      const tabs=make('h3','mix-tabs');
+      for(const [label,showModels] of [['Recent',false],['Models',true]]){
+        const tab=make('button','mix-tab',label);
+        tab.setAttribute('aria-pressed',String(models===showModels));
+        tab.onclick=ev=>{
+          ev.stopPropagation();
+          dismissDetail();
+          if(models===showModels) return;
+          models=showModels;
+          renderMilestonesAndInsights();
+          list.querySelector('.mix-tab[aria-pressed=true]').focus({preventScroll:true});
+        };
+        tabs.append(tab);
       }
+      ranking.append(tabs);
+      const entries=models?m.topModels.slice(0,3):[];
+      if(!models){
+        // End at the selected period's last elapsed day, including zero-usage days.
+        const days=state.data.days.filter(day=>day?.d && !day.future && !day.inactive);
+        const date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+        for(let end=days.length;end>0 && entries.length<3;end-=7){
+          const span=days.slice(Math.max(0,end-7),end);
+          const first=span[0].d,last=span.at(-1).d;
+          const tokens=span.reduce((sum,day)=>sum+((state.activePool?day.p?.[state.activePool]:day.t)||0),0);
+          const endLabel=first.slice(0,7)===last.slice(0,7)?Number(last.slice(-2)):date(last);
+          entries.push({name:first===last?date(first):date(first)+'\u2013'+endLabel,tokens,
+            period:first+' \u2013 '+last});
+        }
+      }
+      const max=Math.max(1,...entries.map(e=>e.tokens));
+      if(!entries.length) ranking.append(make('span','missing-hours',t.noData));
+      for(const entry of entries){
+        const row=make('button','model-line');
+        const track=make('span','track');
+        const fill=make('i','');
+        fill.style.width=(100*entry.tokens/max)+'%';
+        track.append(fill);
+        const name=make('span','rank-name',models?shortModelName(entry.name):entry.name);
+        row.append(name,track,make('span','',f(entry.tokens)));
+        const sub=models?(100*entry.share).toFixed(1)+'% of usage':entry.period;
+        attachDetail(row,{title:entry.name,value:exact(entry.tokens)+' tokens',sub,pin:true},tabs);
+        ranking.append(row);
+      }
+      overview.prepend(ranking);
     }
   }
 

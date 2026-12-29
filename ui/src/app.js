@@ -122,7 +122,12 @@ async function reloadData(overrides = {}) {
     if (overrides.selection) {
       state.activePool = state.focusStat = state.selectedDate = state.selectedWeek = null;
       if (overrides.source) persistPrefs({source:overrides.source});
-      if (overrides.range) persistPrefs({range:overrides.range});
+      if (overrides.range) {
+        if (overrides.range !== 'all') state.lastGridRange = overrides.range;
+        const patch = {range:overrides.range};
+        if (overrides.viewMode) patch.viewMode = overrides.viewMode;
+        persistPrefs(patch);
+      }
     }
     state.data = prepareVendors(data);
     if (state.activePool && !rankedPools(data).includes(state.activePool)) state.activePool = null;
@@ -489,6 +494,7 @@ function selectDate(date, toggle = false, focusStat = null, { switchToDaily = fa
 }
 
 function selectWeek(weekStart) {
+  dismissDetail();
   state.focusStat = null;
   state.selectedDate = null;
   state.selectedWeek = weekStart && state.selectedWeek !== weekStart ? weekStart : null;
@@ -1105,7 +1111,6 @@ function renderPopovers() {
   rangeMenu.appendChild(
     makeMenuBtn('rolling52w', msg.ranges.rolling52w, '', currentRange === 'rolling52w', async () => {
       closeAllPopovers();
-      state.lastGridRange = 'rolling52w';
       await reloadData({ range: 'rolling52w', selection: true });
     })
   );
@@ -1113,7 +1118,6 @@ function renderPopovers() {
     rangeMenu.appendChild(
       makeMenuBtn(yr, yr, '', currentRange === yr, async (val) => {
         closeAllPopovers();
-        state.lastGridRange = val;
         await reloadData({ range: val, selection: true });
       })
     );
@@ -1121,12 +1125,7 @@ function renderPopovers() {
   rangeMenu.appendChild(
     makeMenuBtn('all', msg.ranges.all, '', currentRange === 'all', async () => {
       closeAllPopovers();
-      if (state.prefs.range !== 'all') state.lastGridRange = state.prefs.range;
-      if (state.prefs.viewMode !== 'total') {
-        state.prefs.viewMode = 'total';
-        persistPrefs({ viewMode: 'total', range: 'all' });
-      }
-      await reloadData({ range: 'all', selection: true });
+      await reloadData({ range: 'all', viewMode: 'total', selection: true });
     })
   );
 
@@ -1322,7 +1321,7 @@ function transitionValues(render, refresh = false) {
   const key = el => el.id || el.parentElement.dataset.valueKey ||
     (el.classList.contains('metric-val') && 'insight-' + el.parentElement.dataset.stat) ||
     el.closest('[data-stat]').dataset.stat + (el.classList.contains('milestone-sub') ? '-date' : '');
-  const charts = () => document.querySelectorAll('#metric-rows.patterns .column i');
+  const charts = () => document.querySelectorAll('#metric-rows .patterns:not([inert]) .column i');
   const heights = Array.from(charts(), bar => parseFloat(bar.style.height));
   const before = new Map(Array.from(document.querySelectorAll(valueSelector), el => [key(el), el.textContent]));
   render();
@@ -1431,9 +1430,8 @@ function renderMilestonesAndInsights() {
     sub: t.daysNote, items: [pair(t.period, period(m.currentPeriod))],
   }), 'currentStreak', m.currentPeriod);
 
-  $('insights-title').textContent = t.title;
-  const rows = $('metric-rows');
-  rows.replaceChildren();
+  // Keep the outgoing panel intact until its collapse animation finishes.
+  const metrics = {};
   const metric = (key, value, items, sub, hours, months, titleOverride) => {
     const btn = document.createElement('button');
     btn.className = 'metric-row';
@@ -1445,7 +1443,7 @@ function renderMilestonesAndInsights() {
     val.className = 'metric-val';
     val.textContent = value || t.noData;
     btn.append(label, val);
-    rows.append(btn);
+    metrics[key] = btn;
     attachDetail(btn, { title: titleOverride || t[key], items, sub, hours, months, pin: key === 'topModel', skills: key === 'installedSkills' }, val);
     return btn;
   };
@@ -1511,7 +1509,7 @@ function renderMilestonesAndInsights() {
       selectDate(null, false, state.focusStat === 'currentStreak' ? null : 'currentStreak');
     };
   }
-  dashboard.render(m,t,monthly);
+  dashboard.render(m,t,monthly,metrics);
 }
 
 function renderActiveChart() {
@@ -1993,18 +1991,16 @@ function wireEvents() {
     });
   }
   for (const tab of document.querySelectorAll('.view-tab')) {
-    tab.addEventListener('click', async () => {
+    tab.addEventListener('click', async ev => {
+      ev.stopPropagation();
       const viewMode = tab.dataset.view;
-      state.focusStat = null;
-      state.selectedDate = null;
-      state.selectedWeek = null;
+      closeAllPopovers();
+      dismissDetail();
       if (viewMode !== 'total' && state.prefs.range === 'all') {
-        const nextRange = state.lastGridRange && state.lastGridRange !== 'all' ? state.lastGridRange : 'rolling52w';
-        state.prefs.viewMode = viewMode;
-        persistPrefs({ viewMode, range: nextRange });
-        await reloadData({ range: nextRange, selection: true });
+        await reloadData({ range: state.lastGridRange, viewMode, selection: true });
         return;
       }
+      state.focusStat = state.selectedDate = state.selectedWeek = null;
       persistPrefs({ viewMode });
       renderAll();
     });
@@ -2059,6 +2055,7 @@ function wireEvents() {
 
   $('drawer-close').onclick = ev => {
     ev.stopPropagation();
+    dismissDetail();
     state.selectedDate = null;
     state.selectedWeek = null;
     state.focusStat = null;
@@ -2114,6 +2111,12 @@ function wireEvents() {
           setSharePanel(null);
           anchor?.focus();
         }
+        return;
+      }
+      if (state.openPopover) {
+        const trigger = $(state.openPopover === 'pools' ? 'pool-more' : state.openPopover + '-btn');
+        closeAllPopovers();
+        trigger?.focus({preventScroll:true});
         return;
       }
       if (pinned) { const trigger = pinned; dismissDetail(); trigger.focus({ preventScroll: true }); clearTimeout(hoverTimer); return; }
