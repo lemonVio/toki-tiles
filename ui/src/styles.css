@@ -1583,9 +1583,9 @@ button {
 .milestone-cell[aria-pressed="true"]:not(:hover) { background: transparent; }
 
 .month-plot { display: flex; align-items: end; justify-content: space-between; gap: 4px; margin: 4px 0 8px; }
-.month-plot span { display: grid; justify-items: center; gap: 5px; font-size: 10px; font-variant-numeric: tabular-nums; }
+.month-plot button { display: grid; justify-items: center; gap: 5px; font-size: 10px; font-variant-numeric: tabular-nums; }
 .month-plot i { width: 10px; border-radius: 3px 3px 1px 1px; background: var(--hm-3); }
-.month-plot span:last-child i { background: var(--hm-4); }
+.month-plot button:last-child i { background: var(--hm-4); }
 .tooltip-list-left, .tooltip-list-left span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tooltip-list-val { flex: none; }
 

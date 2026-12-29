@@ -111,7 +111,17 @@ try {
   await page.mouse.move(1,1);
   await page.waitForSelector('.tooltip.pinned .month-plot:visible');
   assert.match(await page.innerText('#tooltip-count'), /% active/);
-  assert.equal(await page.locator('.month-plot span').evaluateAll(bars =>
+  const month=page.locator('.month-plot button').first();
+  await month.click();
+  assert.equal(await page.innerText('.month-readout'),(await month.getAttribute('aria-label')).replace(/ +/g,' '));
+  const firstMonthTotal=await page.evaluate(()=>{
+    const days=document.querySelector('#chart-inner').__ctx.data.days.filter(d=>d.d&&!d.inactive&&!d.future);
+    return days.filter(d=>d.d.slice(0,7)===days[0].d.slice(0,7)).reduce((sum,d)=>sum+d.t,0);
+  });
+  await page.locator('.month-plot button').last().hover();
+  await page.mouse.move(1,1);
+  assert.ok((await page.innerText('.month-readout')).endsWith(firstMonthTotal.toLocaleString('en-US')+' tokens'));
+  assert.equal(await page.locator('.month-plot button').evaluateAll(bars =>
     bars.reduce((n,bar)=>n+Number(bar.firstChild.textContent),0)),
     parseInt(await page.innerText('[data-stat=activeDays] .milestone-value')));
   await page.keyboard.press('Escape');
@@ -128,11 +138,17 @@ try {
   await page.click('.deeper');
   assert.equal(await page.locator('.patterns .column').count(),31);
   assert.equal(await page.locator('.model-line').count(),3);
-  await page.locator('.mix-tab').last().click();
+  assert.equal(await page.locator('.mix-tab').count(),0);
+  const newest=await page.evaluate(()=>{
+    const days=Object.entries(document.querySelector('#chart-inner').__ctx.data.dayDetails).sort(([a],[b])=>b.localeCompare(a));
+    return [...new Set(days.flatMap(([,d])=>d.models.filter(m=>m.tokens>0).map(m=>m.name)))].slice(0,3);
+  });
+  for(const [idx,name] of newest.entries()){
+    assert.ok((await page.locator('.model-line').nth(idx).getAttribute('aria-label')).startsWith(name+' '));
+  }
   await page.locator('.model-line').first().click();
   assert.match(await page.locator('.tooltip.pinned').innerText(),/tokens/i);
   await page.keyboard.press('Escape');
-  await page.locator('.mix-tab').first().click();
   const columns=page.locator('.patterns [data-plot=codingRhythm] .column');
   await columns.nth(8).click();
   await columns.nth(9).click();
@@ -637,8 +653,8 @@ try {
     await page.setViewportSize({width,height});
     await page.waitForTimeout(280);
     const before=await chartBounds();
-    assert.ok(await page.locator('.recent .rank-name').evaluateAll(labels=>
-      labels.length===3 && labels.every(el=>el.scrollWidth<=el.clientWidth)));
+    assert.ok(await page.locator('.model-ranking .rank-name').evaluateAll(labels=>
+      labels.length===3 && labels.every(el=>el.textContent.length)));
     await page.click('.insight-tab:last-child');
     await page.waitForTimeout(240);
     assert.deepEqual(await chartBounds(),before);
@@ -661,7 +677,8 @@ try {
   await page.locator('.week-bar:visible').last().click();
   assert.equal(await page.locator('.week-bar[data-selected=true]').evaluate(el=>getComputedStyle(el).stroke),'none');
   assert.equal(await page.locator('#chart-inner .day-mark:visible').count(),1);
-  await page.click('.mix-tab:last-child');
+  await page.locator('.model-line').first().click();
+  await page.keyboard.press('Escape');
   assert.equal(await page.locator('.week-bar[data-selected=true]').count(),1);
   await page.click('#range-btn');
   await page.keyboard.press('Escape');

@@ -185,9 +185,7 @@ html[data-size] #insights-title{margin:0 0 15px}
 .patterns .metric-row:focus-visible{outline:1px solid var(--trace-accent);outline-offset:5px}
 .patterns .metric-row:is(:hover,[aria-expanded=true]) .metric-label{color:var(--trace-fg)}
 .patterns .column i{transition:background-color .14s,opacity .14s}
-.mix-tabs{display:flex;align-items:center;gap:14px}
-.mix-tab{color:inherit}
-.mix-tab[aria-pressed=true],.mix-tab:hover,.model-line:hover,.model-line[aria-expanded=true]{color:var(--trace-accent)}
+.model-line:hover,.model-line[aria-expanded=true]{color:var(--trace-accent)}
 .model-line[aria-expanded=true]{background:transparent}
 .patterns .column i{border-radius:2px}
 .patterns [data-plot="peakWeekday"] .column i{position:relative;width:round(nearest,min(7.4cqw,20px),var(--step));border-radius:4px 4px 2px 2px}
@@ -398,9 +396,6 @@ html.desktop .chart-wrap {
   html.desktop #metric-rows .patterns .metric-row:has(.plot) { grid-template-rows:auto 1fr auto; }
   html.desktop #metric-rows .model-ranking { align-self: stretch; align-content: space-between; }
   html.desktop #metric-rows .model-line { grid-template-columns: minmax(0, 40%) 1fr 4em; }
-  html.desktop #metric-rows .recent { grid-template-columns:max-content minmax(0,1fr) 4em; column-gap:10px; }
-  html.desktop #metric-rows .recent :is(.mix-tabs,.model-line,.missing-hours) { grid-column:1/-1; }
-  html.desktop #metric-rows .recent .model-line { grid-template-columns:subgrid; }
   html.desktop #metric-rows .model-line .track { height: clamp(4px, .55dvh, 8px); }
 }
 @media (min-width: 960px) and (min-height: 560px) {
@@ -437,7 +432,7 @@ html.desktop .chart-wrap {
 }
 @media (min-width: 680px) and (max-height: 590px) {
   /* A short work area can prevent the native window from growing on expand. */
-  html.desktop[data-size="2"] #dashboard { max-width: clamp(650px, 520dvh - 1790px, 210dvh); }
+  html.desktop[data-size="2"]:not(.opening-insights) #dashboard { max-width: clamp(650px, 520dvh - 1790px, 210dvh); }
   html.desktop[data-size] #metric-rows .plot { min-height: 30px; }
   html.desktop[data-size="2"] .footer-row { min-height: 28px; }
   html.desktop[data-size="2"] #insights-section { padding-block: 4px 0; }
@@ -596,7 +591,7 @@ dialog.metric-editor[open] {display:flex;flex-direction:column;overflow:hidden}
 #theme-popover .picker-back {margin-right:auto;padding:6px 4px;color:var(--trace-fg-muted)}
 #theme-popover .picker-back:hover {color:var(--trace-fg)}
 .calendar-tip .month-plot {overflow-x:auto; padding-bottom:17px;scrollbar-width:thin}
-.calendar-tip .month-plot span {position:relative;flex:1 0 22px}
+.calendar-tip .month-plot button {position:relative;flex:1 0 22px}
 .calendar-tip .month-plot [data-year]::after {
   content:attr(data-year);position:absolute;top:100%;font-size:9px;color:var(--trace-fg-muted);
 }
@@ -613,4 +608,25 @@ dialog.metric-editor[open] {display:flex;flex-direction:column;overflow:hidden}
 }
 @media(prefers-reduced-transparency:reduce){
   #share-modal, #source-details::backdrop {backdrop-filter:none}
+}
+
+.calendar-tip .month-plot button {padding:5px 0;border-radius:5px}
+.calendar-tip .month-plot button:is(:hover,[aria-pressed=true]) {color:var(--trace-fg);background:color-mix(in srgb,var(--trace-accent) 19%,transparent)}
+.calendar-tip .month-plot button:focus-visible {outline-offset:-2px}
+.month-readout {font-size:12px;font-variant-numeric:tabular-nums;white-space:normal;min-height:1.5em}
+
+#card.reading-data > :not(.chart-wrap){visibility:hidden}
+#card.reading-data .chart-wrap{position:absolute;inset:0;display:grid;place-items:center;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+#card.reading-data .chart-inner{min-width:0}
+.reading{display:grid;justify-items:center;gap:16px;color:var(--trace-fg-muted);font-size:13px}
+.reading span{display:flex;gap:5px}
+.reading i{width:13px;height:13px;border-radius:4px;background:var(--hm-3)}
+.reading i:nth-child(2){animation-delay:120ms}
+.reading i:nth-child(3){animation-delay:240ms}
+@media(prefers-reduced-motion:no-preference){
+  .reading i{animation:read-tile 1.15s ease-in-out infinite}
+  @keyframes read-tile{0%,100%{opacity:.32}45%{opacity:1;transform:translateY(-3px)}}
+  html[data-size="2"] #insights-section{transition-duration:270ms,170ms,270ms,270ms,170ms;transition-delay:0ms,85ms,0ms,0ms,65ms;transition-timing-function:cubic-bezier(.28,.52,.24,1),ease-out,ease,ease,ease}
+  #insights-section .insights-inner{transform:translateY(5px);transition:transform 160ms ease-in}
+  html[data-size="2"] #insights-section .insights-inner{transform:none;transition:transform 240ms cubic-bezier(.22,1,.36,1) 55ms}
 }

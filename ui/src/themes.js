@@ -148,7 +148,7 @@ export function dayMarkInk(tile) {
 export function applyThemeTokens(prefs, scheme) {
   const root = document.documentElement;
   root.dataset.colorScheme = scheme;
-  const layer = surfaceLayer(root.dataset.palette, scheme === 'light');
+  const layer = surfaceLayer(root.dataset.palette, scheme === 'light', true);
   root.style.setProperty('--scene', layer ? 'url("' + layer + '")' : 'none');
 
   const { bg, card, levels, glow, fg, muted, faint, sky, horizon } = resolveSharePalette(prefs, scheme);

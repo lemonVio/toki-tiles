@@ -139,7 +139,7 @@ async function reloadData(overrides = {}) {
     if (overrides.windowChanged && state.data) renderActiveChart();
     $('read-status').classList.remove('hidden');
     $('read-status').textContent = getMsg().insights.failed;
-    if (!state.data) $('chart-inner').replaceChildren();
+    if (!state.data) { $('card').classList.remove('reading-data'); $('chart-inner').replaceChildren(); }
   } finally {
     if (seq === loadSequence) loading = false;
   }
@@ -266,7 +266,7 @@ function showTooltip(anchorEl, { title, value, sub, bar, items, skills, hours, m
   tooltip.classList.toggle('day-tip', anchorEl.matches('.hm-cell'));
   tooltip.classList.toggle('calendar-tip', Boolean(months?.length));
   tooltip.classList.toggle('skill-detail', searchable);
-  tooltip.setAttribute('role', searchable ? 'dialog' : 'tooltip');
+  tooltip.setAttribute('role', searchable || (pin && months?.length) ? 'dialog' : 'tooltip');
   tooltip.setAttribute('aria-label', title || '');
   search.classList.toggle('hidden', !searchable);
   search.value = '';
@@ -313,19 +313,39 @@ function showTooltip(anchorEl, { title, value, sub, bar, items, skills, hours, m
   if (months?.length) {
     const plot = document.createElement('div');
     plot.className = 'month-plot';
-    const peak = Math.max(...months.map(([,count])=>count));
-    for (const [month, count] of months) {
-      const col = document.createElement('span');
-      col.title = month + ' · ' + count + ' active days';
+    const peak = Math.max(...months.map(([,info])=>info.days));
+    const readout=document.createElement('div');
+    readout.className='month-readout';
+    readout.setAttribute('aria-live','polite');
+    let selected;
+    for (const [month, {days:count,tokens}] of months) {
+      const col = document.createElement('button');
+      col.type='button';
+      col.tabIndex=pin?0:-1;
+      const description=month+'  \u00b7  '+count+' active days  \u00b7  '+formatExactTokens(tokens,getLocaleKey())+' tokens';
+      col.setAttribute('aria-label',description);
+      col.setAttribute('aria-pressed','false');
       if (count === peak) col.className = 'peak';
       const bar = document.createElement('i');
       bar.style.height = Math.max(1, count * 1.6) + 'px';
       const label = getMsg().months[Number(month.slice(5)) - 1];
       col.append(String(count), bar, label);
       if (month.endsWith('-01') || month === months[0][0]) col.dataset.year = month.slice(0,4);
+      col.onpointerenter=()=>{readout.textContent=description};
+      col.onclick=()=>{
+        selected?.setAttribute('aria-pressed','false');
+        selected=col;
+        col.setAttribute('aria-pressed','true');
+        readout.textContent=description;
+      };
       plot.append(col);
     }
     listEl.append(plot);
+    if(pin){
+      listEl.append(readout);
+      plot.lastChild.click();
+      plot.onpointerleave=()=>{readout.textContent=selected.getAttribute('aria-label')};
+    }
   }
   if (hours?.length === 24) {
     const plot = document.createElement('div');
@@ -383,6 +403,8 @@ function showTooltip(anchorEl, { title, value, sub, bar, items, skills, hours, m
   const a = (anchorEl.closest('.milestone-cell,.inline-stat') || anchorEl).getBoundingClientRect();
   tooltip.scrollTop = 0;
   const w = tooltip.offsetWidth;
+  const monthPlot=listEl.querySelector('.month-plot');
+  if(monthPlot) monthPlot.scrollLeft=monthPlot.scrollWidth;
   const h = tooltip.offsetHeight;
   const rightAlign = anchorEl.matches('.metric-val, .drawer-more-badge');
   let left = rightAlign ? a.right - w : a.left + a.width / 2 - w / 2;
@@ -470,6 +492,7 @@ function attachDetail(el, content, anchor = el) {
     pinned = el;
     el.setAttribute('aria-expanded', 'true');
     $('tooltip').classList.add('pinned');
+    if (content.months && ev.detail === 0) $('tooltip-list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     if (content.skills && ev.detail === 0) $('skill-filter').focus({ preventScroll: true });
   };
 }
@@ -1444,7 +1467,7 @@ function renderMilestonesAndInsights() {
     val.textContent = value || t.noData;
     btn.append(label, val);
     metrics[key] = btn;
-    attachDetail(btn, { title: titleOverride || t[key], items, sub, hours, months, pin: key === 'topModel', skills: key === 'installedSkills' }, val);
+    attachDetail(btn, { title: titleOverride || t[key], items, sub, hours, months, pin: key === 'topModel' || Boolean(months), skills: key === 'installedSkills' }, val);
     return btn;
   };
   const share = (obj, name) => obj ? name + ' · ' + pct(obj.share) : t.noData;
@@ -1475,7 +1498,10 @@ function renderMilestonesAndInsights() {
     if (day.inactive || day.future || !day.d) continue;
     const month = day.d.slice(0, 7);
     const tokens = state.activePool ? day.p?.[state.activePool] : day.t;
-    monthly.set(month, (monthly.get(month) || 0) + Number(tokens > 0));
+    const info=monthly.get(month) || {days:0,tokens:0};
+    info.days+=Number(tokens>0);
+    info.tokens+=tokens||0;
+    monthly.set(month,info);
   }
   metric('sessions', (m.totalSessions ? exact(m.totalSessions) : '–') + ' · ' + m.activeDays + msg.units.days, sessionItems,
     'Active days by month', null, [...monthly]);
@@ -1523,7 +1549,7 @@ function renderActiveChart() {
     return;
   }
   if (!state.data) {
-    chartContainer.innerHTML = `<div class="empty-state">${msg.empty.loading}</div>`;
+    chartContainer.innerHTML = `<div class="reading" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>${msg.empty.loading}</div>`;
     return;
   }
 
@@ -1573,6 +1599,12 @@ function renderActiveChart() {
 }
 
 function renderAll() {
+  const card=$('card');
+  const arriving=card.classList.contains('reading-data') && state.data;
+  card.classList.toggle('reading-data',!state.data);
+  if(arriving && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    card.animate([{opacity:.4},{opacity:1}],{duration:220,easing:'ease-out'});
+  }
   dismissDetail();
   document.documentElement.lang = getLocaleKey();
   applyTheme();

@@ -1,3 +1,4 @@
+import { matchesFilter } from '../../src/core/families.mjs';
 import { defaults, labels, validMetrics } from '../../src/core/display-metrics.mjs';
 import { formatCompactTokens, formatExactTokens, shortModelName } from './i18n.js';
 
@@ -24,9 +25,9 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
   const deeper=make('button','deeper','Insights');
   const roomy = window.tokiDesktop && window.chrome?.webview
     ? matchMedia('(min-width: 680px) and (min-height: 680px)') : null;
-  let models=false, maximized=false;
+  let maximized=false;
   const preferences=new Map();
-  let details=false, expanded=roomy?.matches ?? false, collapseTimer;
+  let details=false, expanded=roomy?.matches ?? false, collapseTimer, openingTimer;
   const selection=()=>validMetrics(state.prefs.metrics)?state.prefs.metrics:defaults;
   root.dataset.size=expanded?'2':'1';
   // Follow available space until the user chooses a layout. Only a click resizes the native window.
@@ -46,6 +47,12 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     expanded=!expanded;
     preferences.set(maximized,expanded);
     root.dataset.size=expanded?'2':'1';
+    clearTimeout(openingTimer);
+    // The host grows over several frames. Wait before applying the short-screen fallback.
+    root.classList.toggle('opening-insights',Boolean(roomy && expanded && !maximized && innerHeight<=590));
+    if(root.classList.contains('opening-insights')){
+      openingTimer=setTimeout(()=>root.classList.remove('opening-insights'),240);
+    }
     if(window.tokiDesktop && !maximized) window.chrome?.webview?.postMessage(expanded?'expandInsights':'collapseInsights');
     renderMilestonesAndInsights();
     deeper.focus({preventScroll:true});
@@ -267,7 +274,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       input:f(m.totalIn),output:f(m.totalOut)
     };
     const dayCount=state.data.days.filter(day=>day?.d && !day.future && !day.inactive).length;
-    const busiest=[...monthly].sort((a,b)=>b[1]-a[1])[0];
+    const busiest=[...monthly].sort((a,b)=>b[1].days-a[1].days)[0];
     const peakMonth=busiest && new Date(busiest[0]+'-01T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
     const detail={
       rhythm:{title:'Activity peaks',value:'',hours:rhythm?.hours,
@@ -278,7 +285,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       weekday:{items:m.weekdayRanking.map(d=>({label:t.weekdays[d.dow],val:f(d.avgTokens)})),sub:'Average tokens per active day'},
       activeDays:{title:'Activity by month', value:Math.round(100*m.activeDays/Math.max(1,dayCount))+'% active',
         months:[...monthly], pin:true,
-        sub:busiest ? 'Most active · '+peakMonth+' · '+busiest[1]+' days' : ''},
+        sub:busiest ? 'Most active · '+peakMonth+' · '+busiest[1].days+' days' : ''},
       hour:{hours:m.codingRhythm?.hours},
       cached:{sub:t.cacheNote},input:{value:exact(m.totalIn)},output:{value:exact(m.totalOut)},
       skills:{skills:true,items:(state.data.stats.skills||[]).map(s=>({label:s.name,val:s.sources.join(' · ')}))}
@@ -309,37 +316,22 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     const title=document.getElementById('insights-title');
     if(expanded){
       title.prepend(make('span','insight-heading','Insights'));
-      const list=document.getElementById('metric-rows');
-      const ranking=make('section',models?'model-ranking':'model-ranking recent');
-      const tabs=make('h3','mix-tabs');
-      for(const [label,showModels] of [['Recent',false],['Models',true]]){
-        const tab=make('button','mix-tab',label);
-        tab.setAttribute('aria-pressed',String(models===showModels));
-        tab.onclick=ev=>{
-          ev.stopPropagation();
-          dismissDetail();
-          if(models===showModels) return;
-          models=showModels;
-          renderMilestonesAndInsights();
-          list.querySelector('.mix-tab[aria-pressed=true]').focus({preventScroll:true});
-        };
-        tabs.append(tab);
-      }
-      ranking.append(tabs);
-      const entries=models?m.topModels.slice(0,3):[];
-      if(!models){
-        // End at the selected period's last elapsed day, including zero-usage days.
-        const days=state.data.days.filter(day=>day?.d && !day.future && !day.inactive);
-        const date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-        for(let end=days.length;end>0 && entries.length<3;end-=7){
-          const span=days.slice(Math.max(0,end-7),end);
-          const first=span[0].d,last=span.at(-1).d;
-          const tokens=span.reduce((sum,day)=>sum+((state.activePool?day.p?.[state.activePool]:day.t)||0),0);
-          const endLabel=first.slice(0,7)===last.slice(0,7)?Number(last.slice(-2)):date(last);
-          entries.push({name:first===last?date(first):date(first)+'\u2013'+endLabel,tokens,
-            period:first+' \u2013 '+last});
+      const ranking=make('section','model-ranking');
+      const heading=make('h3','','Recent models');
+      ranking.append(heading);
+      const recent=new Map();
+      for(const day of state.data.days){
+        if(!day.d || day.inactive || day.future) continue;
+        for(const model of state.data.dayDetails?.[day.d]?.models || []){
+          if(!model.tokens || (state.activePool && !matchesFilter(model.pool,state.activePool))) continue;
+          const entry=recent.get(model.name) || {name:model.name,tokens:0};
+          entry.tokens+=model.tokens;
+          entry.last=day.d;
+          entry.lastTokens=model.tokens;
+          recent.set(model.name,entry);
         }
       }
+      const entries=[...recent.values()].sort((a,b)=>b.last.localeCompare(a.last)||b.lastTokens-a.lastTokens).slice(0,3);
       const max=Math.max(1,...entries.map(e=>e.tokens));
       if(!entries.length) ranking.append(make('span','missing-hours',t.noData));
       for(const entry of entries){
@@ -348,10 +340,11 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
         const fill=make('i','');
         fill.style.width=(100*entry.tokens/max)+'%';
         track.append(fill);
-        const name=make('span','rank-name',models?shortModelName(entry.name):entry.name);
+        const name=make('span','rank-name',shortModelName(entry.name));
         row.append(name,track,make('span','',f(entry.tokens)));
-        const sub=models?(100*entry.share).toFixed(1)+'% of usage':entry.period;
-        attachDetail(row,{title:entry.name,value:exact(entry.tokens)+' tokens',sub,pin:true},tabs);
+        const sub='Last used '+entry.last+' \u00b7 Selected range total';
+        row.setAttribute('aria-label',entry.name+' '+exact(entry.tokens)+' tokens. '+sub);
+        attachDetail(row,{title:entry.name,value:exact(entry.tokens)+' tokens',sub,pin:true},heading);
         ranking.append(row);
       }
       overview.prepend(ranking);
