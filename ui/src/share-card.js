@@ -84,7 +84,7 @@ async function paintPattern(ctx, palette, id, light, width, height) {
     ctx.fillRect(0,0,width,height);
     return;
   }
-  const src = surfaceLayer(id, light);
+  const src = surfaceLayer(id, light, {width, height});
   if (!src) return;
   const image = new Image();
   image.src = src;

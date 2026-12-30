@@ -84,16 +84,22 @@ function night(light) {
 }
 
 function blossom(light) {
-  const petals = [[17,155,43,.68],[25,109,-27,.38],[161,31,62,.5],[431,64,12,.42],[556,43,62,.55],[615,79,-34,.36],
-    [749,48,52,.54],[1137,116,-24,.31],[1167,141,67,.6],[1183,187,31,.4],
-    [1181,475,-43,.45],[1178,557,55,.53],[919,602,73,.61],[724,580,-23,.34],[187,630,-52,.45],[20,480,48,.4]];
-  const petal = 'M0 18C-3 9-18-4-6-18L0-12 5-18C19-6 4 12 0 18Z';
+  const petals = [[318,26,-52,.71],[372,49,49,.4],[557,75,68,.66],[856,26,25,.44],
+    [1170,121,-40,.58],[22,269,62,.58],[1177,398,-42,.84],
+    [38,619,36,.55],[467,616,64,.52],[936,618,-47,.4],[1113,612,50,.76]];
+  const petal = 'M0 15 C-4 10 -15 -3 -5 -15 Q-2 -14 0 -10 Q3 -14 6 -14 C14 -2 7 11 0 15Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
-    `<g fill="${light ? '#ce5488' : '#ffabc7'}" opacity="${light ? .32 : .38}">
-      <g transform="translate(1156 584) scale(2.7)" opacity=".5" filter="url(#soft)">
-        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -18)" d="${petal}"/>`).join('')}
+    `<defs>
+      <linearGradient id="petal" gradientUnits="userSpaceOnUse" x1="-7" y1="-12" x2="5" y2="15">
+        <stop stop-color="${light ? '#e84e8d' : '#ff9fca'}"/>
+        <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#petal)" opacity="${light ? .27 : .31}">
+      <g transform="translate(1156 584) scale(3.2)" opacity=".42" filter="url(#soft)">
+        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${petal}"/>`).join('')}
       </g>
       ${petals.map(([x,y,r,s])=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
     </g>`];
@@ -114,7 +120,7 @@ function glacier(light) {
 }
 
 // Keep each corner anchored while the background wash follows the window.
-function desktopScene(washLayer,art,continuousSides) {
+function anchoredScene(washLayer,art,continuousSides) {
   // Split continuous lines only along the empty centre, never across a seam.
   const anchors = continuousSides ? ['xMinYMin','xMaxYMax'] : ['xMinYMin','xMaxYMin','xMinYMax','xMaxYMax'];
   const corners = anchors.map((align,i)=>
@@ -129,13 +135,17 @@ function desktopScene(washLayer,art,continuousSides) {
 const patterns = { celadon:glaze, glacier:ice, moss:pixels, violet:night, sakura:blossom };
 const layers = new Map();
 
-export function surfaceLayer(id, light, dashboard=false) {
+export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640}={}) {
   if (!Object.hasOwn(patterns, id)) return null;
-  const key = id + light + dashboard;
+  // Draw petals in the target viewport so square exports keep the same silhouette.
+  const anchored = dashboard || id === 'sakura';
+  const size = dashboard ? 'width="100%" height="100%"'
+    : anchored ? `width="${width}" height="${height}"`
+    : 'width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none"';
+  const key = id + light + size;
   if (!layers.has(key)) {
     const draw = dashboard && id==='celadon' ? porcelain : dashboard && id==='glacier' ? glacier : patterns[id];
     const layersForTheme = draw(light);
-    const size = dashboard ? 'width="100%" height="100%"' : 'width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none"';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size}>
       <defs>
         <radialGradient id="wash"><stop stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
@@ -150,7 +160,7 @@ export function surfaceLayer(id, light, dashboard=false) {
           <rect width="1200" height="640" fill="url(#ends)" opacity=".65" style="mix-blend-mode:screen"/>
         </mask>
         <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-      </defs>${dashboard ? desktopScene(...layersForTheme, id==='celadon'||id==='glacier') : layersForTheme.join('')}</svg>`;
+      </defs>${anchored ? anchoredScene(...layersForTheme, id==='celadon'||id==='glacier') : layersForTheme.join('')}</svg>`;
     layers.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   return layers.get(key);

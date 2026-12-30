@@ -630,22 +630,19 @@ button {
   border-radius: 15px;
   border: 1px solid transparent;
   background:
-    linear-gradient(100deg, transparent, #ffffff18 19%, transparent 65%) top / 100% 1px no-repeat border-box,
-    linear-gradient(153deg, #ffffff0c, #ffffff04 55%, #ffffff08),
-    color-mix(in srgb, var(--trace-card) 32%, transparent);
-  box-shadow: 0 2px 4px #00000008, 0 9px 24px -9px #00000038;
-  backdrop-filter: blur(14px) saturate(112%);
-  -webkit-backdrop-filter: blur(14px) saturate(112%);
+    linear-gradient(155deg, #ffffff0c, #ffffff04 55%, #ffffff09),
+    color-mix(in srgb, var(--trace-card) 19%, transparent);
+  box-shadow: inset 0 1px #ffffff20, inset 0 0 0 1px #ffffff09, 0 4px 12px #040d180e;
+  backdrop-filter: blur(9px) saturate(115%);
+  -webkit-backdrop-filter: blur(9px) saturate(115%);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
 }
 
 :root[data-color-scheme="light"] .chart-wrap {
-  background:
-    linear-gradient(95deg, #ffffff55, white 24%, transparent 90%) top / 100% 1px no-repeat border-box,
-    linear-gradient(153deg, #ffffffe0, #ffffff85 61%, #ffffffa6);
-  box-shadow: 0 2px 5px #14273805, 0 12px 28px -9px color-mix(in srgb, var(--hm-4) 12%, transparent);
+  background: linear-gradient(156deg, #ffffff97, #ffffff40 66%, #ffffff58);
+  box-shadow: inset 0 1px #ffffffed, inset 0 0 0 1px #ffffff68, 0 5px 16px #2335470b;
 }
 
 .chart-inner {

@@ -38,6 +38,16 @@ test('every preset has distinct light and dark artwork and a saved pattern', () 
   assert.equal(surfaceLayer('plain', false), null);
 });
 
+test('Sakura scales the wash but preserves petal proportions across share formats', () => {
+  for (const height of [688, 824, 1600]) {
+    const layer = surfaceLayer('sakura', false, {width:1600, height});
+    const svg = decodeURIComponent(layer);
+    assert.ok(svg.includes(`width="1600" height="${height}"`));
+    assert.ok(svg.includes('preserveAspectRatio="xMaxYMax meet"'));
+    assert.ok(svg.includes('fill="url(#petal)"'));
+  }
+});
+
 test('theme ramps progress consistently and inset preview dots stay legible', () => {
   for (const { id } of THEME_PRESETS) {
     for (const mode of ['dark', 'light']) {

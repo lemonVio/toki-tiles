@@ -9,7 +9,7 @@
   fill: color-mix(in srgb, var(--trace-fg) 6.5%, transparent);
 }
 :root[data-color-scheme="light"] .empty-day {
-  fill: color-mix(in srgb, var(--hm-0) 98%, var(--trace-fg));
+  fill: color-mix(in srgb, var(--trace-fg) 8%, transparent);
 }
 .hm-cell.level-4-glow {
   filter: drop-shadow(0 0 3px var(--hm-4-glow));
