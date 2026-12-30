@@ -136,38 +136,20 @@ try {
   const peak = page.locator('#milestone-strip [data-stat=peakDay]');
   await peak.waitFor();
   await page.click('.deeper');
-  assert.equal(await page.locator('.patterns .column').count(),31);
-  assert.equal(await page.locator('.model-line').count(),3);
-  assert.equal(await page.locator('.mix-tab').count(),0);
+  assert.equal(await page.locator('.patterns,.insight-tab').count(),0);
+  assert.equal(await page.locator('.groups .group:visible').count(),3);
   const newest=await page.evaluate(()=>{
     const days=Object.entries(document.querySelector('#chart-inner').__ctx.data.dayDetails).sort(([a],[b])=>b.localeCompare(a));
     return [...new Set(days.flatMap(([,d])=>d.models.filter(m=>m.tokens>0).map(m=>m.name)))].slice(0,3);
   });
+  await page.click('[data-stat=recentModels]');
+  const detailNames=await page.locator('.tooltip.pinned').textContent();
+  assert.equal(newest.length,3);
   for(const [idx,name] of newest.entries()){
-    assert.ok((await page.locator('.model-line').nth(idx).getAttribute('aria-label')).startsWith(name+' '));
+    assert.ok(detailNames.includes(name));
+    if(idx) assert.ok(detailNames.indexOf(name)>detailNames.indexOf(newest[idx-1]));
   }
-  await page.locator('.model-line').first().click();
-  assert.match(await page.locator('.tooltip.pinned').innerText(),/tokens/i);
   await page.keyboard.press('Escape');
-  const columns=page.locator('.patterns [data-plot=codingRhythm] .column');
-  await columns.nth(8).click();
-  await columns.nth(9).click();
-  assert.match(await page.locator('.tooltip.pinned').innerText(),/09:00/);
-  await page.keyboard.press('Escape');
-  const bars = await page.evaluate(()=>{
-    const chip=document.querySelector('.pool-chip');
-    chip.click();
-    const count=document.getAnimations().filter(a=>a.id==='usage-bar').length;
-    chip.click();
-    return count;
-  });
-  assert.ok(bars>0);
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('.pool-chip').first().click();
-  assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id==='usage-bar').length),0);
-  await page.locator('.pool-chip').first().click();
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.getByText('All metrics',{exact:true}).click();
   assert.equal(await page.locator('[data-stat=installedSkills] .metric-val').textContent(), '11');
   await page.click('[data-stat=installedSkills]');
   await snap('skills');
@@ -275,15 +257,6 @@ try {
     assert.ok(result[0].length);
     await tab.click('.deeper');
     await tab.waitForTimeout(300);
-    const weekdayBars=await tab.locator('.patterns [data-plot=peakWeekday] .column i').evaluateAll(bars=>
-      bars.map(bar=>{
-        const b=bar.getBoundingClientRect();
-        return [b.left*devicePixelRatio,b.right*devicePixelRatio];
-      }));
-    assert.equal(weekdayBars.length,7);
-    assert.ok(weekdayBars.flat().every(Number.isInteger),'Subpixel weekday edge at '+scale);
-    assert.equal(new Set(weekdayBars.map(([l,r])=>r-l)).size,1);
-    await tab.getByText('All metrics',{exact:true}).click();
     await tab.locator('[data-stat=peakWeekday]').hover();
     await tab.waitForSelector('.tooltip.visible .rank-row');
     await tab.locator('.tooltip.visible').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -588,6 +561,12 @@ try {
     await page.reload();
     await page.waitForSelector('.pool-chip');
     assert.equal(await page.isVisible('#range-wrap'), true);
+    await page.click('#btn-export');
+    await page.click('button[data-format=year]');
+    await previewHeight(824);
+    assert.equal(await page.isVisible('[data-for=share-year] .cselect-trigger'),years.length>1);
+    assert.deepEqual(await page.locator('#share-year option').evaluateAll(opts=>opts.map(o=>o.value)),years);
+    await page.keyboard.press('Escape');
   }
   await page.click('#source-btn');
   await page.locator('#source-menu .popover-item').first().click();
@@ -612,14 +591,6 @@ try {
     ), maximized);
     await page.waitForTimeout(300);
     await checkAlignment();
-    for(const plot of await page.locator('.patterns .plot:visible').all()){
-      const widths=await plot.evaluate(el=>[...el.querySelectorAll('i')].map(i=>{
-        const rect=i.getBoundingClientRect();
-        return Math.round(rect.right)-Math.round(rect.left);
-      }));
-      assert.equal(new Set(widths).size,1,'Uneven bars at '+width+': '+widths);
-      assert.equal(await plot.evaluate(el=>getComputedStyle(el).cursor),'pointer');
-    }
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const tile = box('.hm-cell');
@@ -653,13 +624,9 @@ try {
     await page.setViewportSize({width,height});
     await page.waitForTimeout(280);
     const before=await chartBounds();
-    assert.ok(await page.locator('.model-ranking .rank-name').evaluateAll(labels=>
-      labels.length===3 && labels.every(el=>el.textContent.length)));
-    await page.click('.insight-tab:last-child');
-    await page.waitForTimeout(240);
-    assert.deepEqual(await chartBounds(),before);
-    assert.equal(await page.locator('.patterns').isVisible(),false);
-    await page.click('.insight-tab:first-of-type');
+    await page.click('[data-stat=recentModels]');
+    await page.waitForSelector('.tooltip.pinned');
+    await page.keyboard.press('Escape');
     assert.deepEqual(await chartBounds(),before);
   }
   await page.click('#tab-total');
@@ -677,7 +644,7 @@ try {
   await page.locator('.week-bar:visible').last().click();
   assert.equal(await page.locator('.week-bar[data-selected=true]').evaluate(el=>getComputedStyle(el).stroke),'none');
   assert.equal(await page.locator('#chart-inner .day-mark:visible').count(),1);
-  await page.locator('.model-line').first().click();
+  await page.locator('[data-stat=recentModels]').first().click();
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.week-bar[data-selected=true]').count(),1);
   await page.click('#range-btn');
@@ -730,7 +697,6 @@ try {
   await page.click('.deeper');
   await checkDesktop(1024,492,false,true);
   await checkDesktop(1920,720,true,true);
-  await page.getByText('All metrics',{exact:true}).click();
   await checkDesktop(1366,650,true,true);
   await checkDesktop(724,442,false,true);
   await page.setViewportSize({width:1164,height:650});

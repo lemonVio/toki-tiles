@@ -1,26 +1,39 @@
-import { dashboardArt } from './dashboard-art.js';
+// All motifs are drawn on the same 1200 × 640 artboard. Keep the grid and
+// reading columns quiet; details live at the perimeter, not behind the data.
 function wash(x, y, rx, ry, color, opacity, angle = 0) {
   return `<ellipse transform="translate(${x} ${y}) rotate(${angle})" rx="${rx}" ry="${ry}" fill="${color}" opacity="${opacity}" mask="url(#fade)"/>`;
 }
 
-function glaze(light, dashboard) {
+function porcelain(light) {
   const ink = light ? '#427c89' : '#b9eced';
-  return wash(100,-108,740,410,'#82bbc8',light ? .36 : .15)
+  return [wash(70,-100,735,414,'#82bbc8',light ? .38 : .145)
+    + wash(1090,710,640,500,'#81bfae',light ? .32 : .105)
+    + wash(510,-24,460,88,'#fffbed',light ? .67 : .038,-5),
+    `<g stroke="${ink}" stroke-width=".95" fill="none" opacity="${light ? .17 : .11}" mask="url(#rim)">
+      <path d="M-6 162 58 127 92 64 157 41 179 -8M58 127 120 156 186 141 232 54 157 41M92 64 45 29 34 -5M45 29 -4 45M120 156 104 218 21 266 -9 254M21 266 36 320 4 391M186 141 251 181 316 148M232 54 318 7 356 13 382 -8M318 7 313 -7M36 320 90 341"/>
+      <path d="M1204 235 1152 268 1138 327 1171 371 1204 366M1152 268 1092 231 1077 175M1138 327 1049 344M1171 371 1143 431 1160 497 1204 519M1143 431 1059 462 1032 523 1089 564 1160 497M1089 564 1100 612 1176 650M1100 612 1048 648M1032 523 968 527 923 604 942 650M923 604 854 581 807 649M1160 497 1184 574 1203 587"/>
+      <path opacity=".55" d="M58 127 46 84 5 77M46 84 45 29M21 266 5 209 58 127M1171 371 1190 337 1206 334M1100 612 1146 576 1184 574M923 604 1001 612 1032 523"/>
+    </g>`];
+}
+
+function glaze(light) {
+  const ink = light ? '#427c89' : '#b9eced';
+  return [wash(100,-108,740,410,'#82bbc8',light ? .36 : .15)
     + wash(1050,710,665,495,'#81bfae',light ? .33 : .12)
     + wash(152,26,390,42,'#fffbed',light ? .63 : .06,-15)
-    + wash(1090,606,420,54,'#ecfff8',light ? .54 : .05,-18)
-    + (dashboard ? '' : `<g fill="none" stroke="${ink}" opacity="${light ? .23 : .16}" mask="url(#rim)">
+    + wash(1090,606,420,54,'#ecfff8',light ? .54 : .05,-18),
+    `<g fill="none" stroke="${ink}" opacity="${light ? .23 : .16}" mask="url(#rim)">
       <path d="M-40 298Q14 57 462 -17M776 666Q1130 602 1233 344"/>
       <path stroke-width="7" opacity=".32" d="M-42 276Q22 38 443 -19M806 669Q1136 609 1230 370"/>
       <path stroke-width="2" opacity=".45" d="M-38 329Q0 86 471 -12M697 664Q1104 594 1221 316"/>
-    </g>`);
+    </g>`];
 }
 
-function ice(light, dashboard) {
+function ice(light) {
   const ink=light?'#fff':'#abedff';
-  return wash(95,12,755,465,'#388ddd',light ? .29 : .22)
-    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
-    + (dashboard ? '' : `<defs>
+  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
+    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14),
+    `<defs>
       <linearGradient id="shelf" x2=".25" y2="1">
         <stop stop-color="${ink}" stop-opacity="0"/>
         <stop offset=".78" stop-color="${ink}" stop-opacity=".26"/>
@@ -38,19 +51,18 @@ function ice(light, dashboard) {
       <use href="#ridge"/>
       <use href="#ridge" transform="translate(1200 640) rotate(180) scale(1.1 .9)"/>
     </g>`
-    + wash(237,44,326,24,'#e2fbff',light ? .62 : .12,-24));
+    + wash(237,44,326,24,'#e2fbff',light ? .62 : .12,-24)];
 }
 
-function pixels(light, dashboard) {
-  if(dashboard) return wash(120,90,730,410,'#249653',light ? .11 : .08);
+function pixels(light) {
   const cells = ['022010031102000120010','1100301020012001','021001010003','10020002','00301','010'];
   const blocks=cells.map((row,y)=>[...row].map((c,x)=>c==='0'?'':
     `<rect x="${x*12}" y="${y*12}" width="8" height="8" rx="1.8" opacity="${Number(c)*.1}"/>`).join('')).join('');
-  return wash(56,14,630,416,'#249653',light ? .105 : .08)
-    + `<g fill="${light?'#248646':'#49cc74'}" mask="url(#rim)">
+  return [wash(56,14,630,416,'#249653',light ? .105 : .08),
+    `<g fill="${light?'#248646':'#49cc74'}" mask="url(#rim)">
       <g transform="translate(116 5)">${blocks}</g>
       <g transform="translate(1084 635) rotate(180)">${blocks}</g>
-    </g>`;
+    </g>`];
 }
 
 function night(light) {
@@ -63,12 +75,12 @@ function night(light) {
     const y = edge < 2 ? edge ? inset : 640 - inset : 64 + i * 79 % 540;
     return `<circle cx="${x}" cy="${y}" r="${.7 + (i % 4) * .2}" opacity=".44"/>`;
   }).join('');
-  return wash(980,-60,740,350,'#ad65fa',light ? .28 : .23,-21)
+  return [wash(980,-60,740,350,'#ad65fa',light ? .28 : .23,-21)
     + wash(244,594,740,205,'#728bff',light ? .27 : .18,-22)
-    + wash(604,323,1000,125,'#dda1f9',light ? .14 : .055,-24)
-    + `<g fill="${ink}" opacity="${light ? .45 : .57}">${dust}
+    + wash(604,323,1000,125,'#dda1f9',light ? .14 : .055,-24),
+    `<g fill="${ink}" opacity="${light ? .45 : .57}">${dust}
       ${stars.map(([x,y,r]) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1"/>`).join('')}
-    </g>`;
+    </g>`];
 }
 
 function blossom(light) {
@@ -76,15 +88,42 @@ function blossom(light) {
     [749,48,52,.54],[1137,116,-24,.31],[1167,141,67,.6],[1183,187,31,.4],
     [1181,475,-43,.45],[1178,557,55,.53],[919,602,73,.61],[724,580,-23,.34],[187,630,-52,.45],[20,480,48,.4]];
   const petal = 'M0 18C-3 9-18-4-6-18L0-12 5-18C19-6 4 12 0 18Z';
-  return wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
+  return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
-    + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13)
-    + `<g fill="${light ? '#ce5488' : '#ffabc7'}" opacity="${light ? .32 : .38}">
+    + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
+    `<g fill="${light ? '#ce5488' : '#ffabc7'}" opacity="${light ? .32 : .38}">
       <g transform="translate(1156 584) scale(2.7)" opacity=".5" filter="url(#soft)">
         ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -18)" d="${petal}"/>`).join('')}
       </g>
       ${petals.map(([x,y,r,s])=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
-    </g>`;
+    </g>`];
+}
+
+function glacier(light) {
+  const lines = Array.from({length: 9}, (_, i) => {
+    const offset = i * 8;
+    return `<path opacity="${i===3 ? 1 : .5}" transform="translate(${offset} ${offset*.62})"
+      d="M-85 295 C-34 259 -5 232 -3 183 C-1 124 40 105 96 91 S155 32 217 27 S296 53 368 -14 L440 -90"/>`;
+  }).join('');
+  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
+    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
+    + wash(195,25,364,31,'#e2fbff',light ? .58 : .09,-21),
+    `<g fill="none" stroke="${light ? '#428ec5' : '#a9ecff'}" opacity="${light ? .32 : .27}" mask="url(#rim)">
+      <g>${lines}</g><g transform="translate(1200 640) rotate(180) scale(.84)">${lines}</g>
+    </g>`];
+}
+
+// Keep each corner anchored while the background wash follows the window.
+function desktopScene(washLayer,art,continuousSides) {
+  // Split continuous lines only along the empty centre, never across a seam.
+  const anchors = continuousSides ? ['xMinYMin','xMaxYMax'] : ['xMinYMin','xMaxYMin','xMinYMax','xMaxYMax'];
+  const corners = anchors.map((align,i)=>
+    `<svg viewBox="0 0 1200 640" preserveAspectRatio="${align} meet">
+      <clipPath id="quarter${i}"><rect x="${i%2*600}" y="${i>1?320:0}" width="600" height="${continuousSides?640:320}"/></clipPath>
+      <use href="#decoration" clip-path="url(#quarter${i})"/>
+    </svg>`).join('');
+  return `<svg viewBox="0 0 1200 640" preserveAspectRatio="none">${washLayer}</svg>
+    <defs><g id="decoration">${art}</g></defs>${corners}`;
 }
 
 const patterns = { celadon:glaze, glacier:ice, moss:pixels, violet:night, sakura:blossom };
@@ -94,7 +133,10 @@ export function surfaceLayer(id, light, dashboard=false) {
   if (!Object.hasOwn(patterns, id)) return null;
   const key = id + light + dashboard;
   if (!layers.has(key)) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none">
+    const draw = dashboard && id==='celadon' ? porcelain : dashboard && id==='glacier' ? glacier : patterns[id];
+    const layersForTheme = draw(light);
+    const size = dashboard ? 'width="100%" height="100%"' : 'width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none"';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size}>
       <defs>
         <radialGradient id="wash"><stop stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
         <mask id="fade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#wash)"/></mask>
@@ -108,7 +150,7 @@ export function surfaceLayer(id, light, dashboard=false) {
           <rect width="1200" height="640" fill="url(#ends)" opacity=".65" style="mix-blend-mode:screen"/>
         </mask>
         <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-      </defs>${patterns[id](light,dashboard)}${dashboard?dashboardArt(id,light):''}</svg>`;
+      </defs>${dashboard ? desktopScene(...layersForTheme, id==='celadon'||id==='glacier') : layersForTheme.join('')}</svg>`;
     layers.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   return layers.get(key);

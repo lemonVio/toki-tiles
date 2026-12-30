@@ -1344,21 +1344,8 @@ function transitionValues(render, refresh = false) {
   const key = el => el.id || el.parentElement.dataset.valueKey ||
     (el.classList.contains('metric-val') && 'insight-' + el.parentElement.dataset.stat) ||
     el.closest('[data-stat]').dataset.stat + (el.classList.contains('milestone-sub') ? '-date' : '');
-  const charts = () => document.querySelectorAll('#metric-rows .patterns:not([inert]) .column i');
-  const heights = Array.from(charts(), bar => parseFloat(bar.style.height));
   const before = new Map(Array.from(document.querySelectorAll(valueSelector), el => [key(el), el.textContent]));
   render();
-  // Match only like-for-like sets of weekday and hour columns. Scale from
-  // the baseline so that intermediate frames never move axes or labels.
-  const bars = charts();
-  if (heights.length === bars.length) bars.forEach((bar, i) => {
-    const next = parseFloat(bar.style.height);
-    if (next === heights[i]) return;
-    const extent = Math.max(next, heights[i]);
-    bar.animate([heights[i],next].map(n=>({
-      height: extent+'%', transform: 'scaleY('+(n/extent)+')', transformOrigin:'bottom'
-    })),{id:'usage-bar',duration:260,easing:'ease'});
-  });
   for (const el of document.querySelectorAll(valueSelector)) {
     const prev = before.get(key(el));
     if (!prev || prev === el.textContent) continue;

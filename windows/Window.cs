@@ -38,7 +38,7 @@ internal sealed class TilesWindow : Form
     bool lastMaximized;
     Color currentBg = Color.FromArgb(0x0d, 0x1e, 0x22);
     Rectangle fullBounds;
-    int compactHeight, expandedHeight;
+    int compactHeight, compactWidth, expandedHeight;
     Timer resizeTimer;
     int animStartTop, animStartH, animTargetTop, animTargetH, animStep;
     const int AnimSteps = 12;
@@ -170,7 +170,8 @@ internal sealed class TilesWindow : Form
         using (var g = CreateGraphics()) scale = g.DpiX / 96f;
         if (expand)
         {
-            compactHeight = (resizeTimer != null && resizeTimer.Enabled) ? animStartH : Height;
+            compactHeight = (resizeTimer != null && resizeTimer.Enabled) ? animTargetH : Height;
+            compactWidth = Width;
             int minExpanded = Math.Min(area.Height, (int)(705 * scale));
             if (Height < minExpanded)
             {
@@ -182,11 +183,17 @@ internal sealed class TilesWindow : Form
         }
         else
         {
+            // A tall restored window can open Insights without an explicit expand request.
+            // Return to the previous compact height, or the launch aspect ratio after resizing.
             int curH = (resizeTimer != null && resizeTimer.Enabled) ? animTargetH : Height;
-            if (expandedHeight > 0 && Math.Abs(curH - expandedHeight) < 16 && compactHeight >= MinimumSize.Height)
+            bool restore = expandedHeight > 0 && Math.Abs(curH - expandedHeight) < 16
+                && Width == compactWidth && compactHeight >= MinimumSize.Height;
+            int compact = restore ? compactHeight : Math.Max(MinimumSize.Height,
+                Math.Min((int)(650 * scale), (int)Math.Round(Width * 500.0 / 1040)));
+            if (compact < curH)
             {
-                int targetTop = Top + compactHeight > area.Bottom ? Math.Max(area.Top, area.Bottom - compactHeight) : Top;
-                AnimateHeightTo(targetTop, compactHeight);
+                int targetTop = Math.Min(Top, Math.Max(area.Top, area.Bottom - compact));
+                AnimateHeightTo(targetTop, compact);
             }
             expandedHeight = 0;
         }

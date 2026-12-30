@@ -24,43 +24,20 @@
 .insights-inner{min-height:0;overflow:clip}
 #metric-rows{display:grid;grid-template-columns:minmax(0,1fr)}
 #metric-rows>.metric-rows{grid-area:1/1;min-width:0}
-#metric-rows>.metric-rows[inert]{visibility:hidden}
-@media(max-width:679px){
-  #metric-rows>.metric-rows[inert]{display:none}
-}
 .insights-inner .metric-row{margin-inline:0;padding-inline:0}
-.insight-tab{font-size:12px;font-weight:500}
-.insight-tab{padding:5px 13px;color:var(--trace-fg-muted);border-radius:8px;transition:background .2s,color .2s}
-.insight-tab:hover{color:var(--trace-fg)}
-.insight-tab[aria-pressed=true]{background:color-mix(in srgb,var(--trace-accent) 13%, transparent);color:var(--trace-fg)}
 .group{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);row-gap:7px}
 .group h3{font-size:14px;font-weight:600;margin:0 0 4px}
 .group .metric-row{align-items:center;gap:6px;flex-direction:row;padding-block:4px}
 .group .metric-label{font-size:12px}
 .group .metric-val{font-size:12.5px;font-weight:500}
-.patterns .metric-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;padding-block:2px}
-.patterns .metric-val{font-size:14px;text-align:right}
-.plot,.axis{display:flex;grid-column:1/-1;justify-content:space-between;align-items:end}
-.plot{height:51px;gap:4px;margin-top:5px;cursor:pointer}
-.column:hover i{background:var(--trace-accent)}
-.plot:has(.column:hover) .column:not(:hover) i{opacity:.65}
-.column{display:flex;flex:1;height:100%;align-items:end;background:color-mix(in srgb,var(--trace-fg) 3%,transparent);border-radius:3px}
-.column i,.track i{display:block;background:color-mix(in srgb,var(--trace-accent) 49%,transparent);border-radius:3px;width:100%}
-.column .highest{background:var(--trace-accent)}
-.axis{color:var(--trace-fg-muted);font-size:11px;font-variant-numeric:tabular-nums}
-.patterns .metric-row:not(:first-child) .axis span{flex:1;text-align:center}
-.rank-name{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--trace-fg) 7%,transparent)}
-.track i{height:100%}
 
 @media(max-height:720px) and (min-width:680px){
+.group .metric-row{padding-block:2px}
 .group{row-gap:3px}
-.plot{height:41px}
 }
 @media(max-width:1000px){
-.group .metric-row,.patterns .metric-row{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px}
-.group .metric-val,.patterns .metric-val{margin:0;text-align:left}
-.plot{gap:2px}
+.group .metric-row{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px}
+.group .metric-val{margin:0;text-align:left}
 }
 @media(max-width:679px){
 .group .metric-row{flex-direction:row}
@@ -102,7 +79,6 @@ html[data-size] .card-header{margin-bottom:6px}
   html[data-size="2"] .card-footer{margin-top:0}
   html[data-size="2"] .bottom-slot{min-height:38px;margin-top:0}
   html[data-size="2"] #insights-section{min-height:0;padding-block:6px 0;margin-top:2px}
-  html[data-size] .plot{height:31px}
   html[data-size] .group .metric-row{display:flex;flex-direction:row;align-items:center;padding-block:1px}
   html[data-size] .group .metric-val{font-size:11px;text-align:right}
 }
@@ -166,41 +142,6 @@ html[data-size] .card-header{margin-bottom:6px}
 [data-size="2"] .deeper svg{transform:rotate(180deg)}
 html[data-size] #insights-title{margin:0 0 15px}
 .insight-heading{margin-right:auto;font-size:15px;font-weight:600}
-.model-ranking{display:grid;gap:7px;align-content:start}
-.model-ranking h3{margin:0 0 1px;font-size:12px;font-weight:400;line-height:20px;color:var(--trace-fg-muted)}
-.model-line{display:grid;grid-template-columns:minmax(0,41%) 1fr 44px;align-items:center;gap:10px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-.model-line .track{height:4px}
-.model-line:first-of-type i{background:var(--trace-accent)}
-.patterns{--step:1px}
-/* Align consecutive weekday slots to whole screen pixels at common Windows scales. */
-.patterns .plot{container-type:inline-size;gap:0}
-@media (resolution:1.5dppx){.patterns{--step:2px}}
-@media (resolution:1.25dppx),(resolution:1.75dppx){.patterns{--step:4px}}
-.patterns [data-plot="peakWeekday"] :is(.plot,.axis){justify-content:center;container-type:inline-size}
-#metric-rows .patterns [data-plot="peakWeekday"] :is(.column,.axis span){
-  flex:0 0 round(down,calc(100cqw / 7),var(--step));
-}
-.patterns .column{align-self:stretch;height:auto;background:transparent;justify-content:center;min-width:0}
-.patterns .metric-row:is(:hover,[aria-expanded=true]){background:transparent}
-.patterns .metric-row:focus-visible{outline:1px solid var(--trace-accent);outline-offset:5px}
-.patterns .metric-row:is(:hover,[aria-expanded=true]) .metric-label{color:var(--trace-fg)}
-.patterns .column i{transition:background-color .14s,opacity .14s}
-.model-line:hover,.model-line[aria-expanded=true]{color:var(--trace-accent)}
-.model-line[aria-expanded=true]{background:transparent}
-.patterns .column i{border-radius:2px}
-.patterns [data-plot="peakWeekday"] .column i{position:relative;width:round(nearest,min(7.4cqw,20px),var(--step));border-radius:4px 4px 2px 2px}
-.patterns [data-plot="codingRhythm"] .column i{width:max(2px,round(nearest,calc(100cqw / 24 - 3px),1px))}
-.patterns .metric-val{font-variant-numeric:tabular-nums}
-.missing-hours{grid-column:1/-1;color:var(--trace-fg-muted);font-size:12px;text-align:left}
-#metric-rows .patterns{align-items:start}
-#metric-rows .patterns .metric-row{padding-top:0}
-#metric-rows .patterns .metric-label{font-size:12px}
-@media(min-width:1051px){
-  #metric-rows .patterns .metric-row{grid-template-rows:20px auto auto;row-gap:7px}
-  #metric-rows .patterns .plot{margin-top:1px}
-  #metric-rows .patterns .metric-val{font-size:13px;font-weight:600}
-  #metric-rows .patterns .model-ranking{row-gap:6px}
-}
 .metric-editor{padding:0;color:var(--trace-fg);background:var(--trace-card);width:min(680px,96vw);border:1px solid var(--trace-card-border);border-radius:16px;box-shadow:0 22px 56px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);max-height:94dvh;scrollbar-width:none}
 :root[data-color-scheme="light"] .metric-editor{box-shadow:0 18px 48px rgba(15,28,34,.14),inset 0 1px 0 rgba(255,255,255,.95)}
 .metric-editor[open]{animation:modal-in 180ms cubic-bezier(.16,1,.3,1)}
@@ -224,7 +165,6 @@ html[data-size] #insights-title{margin:0 0 15px}
 .alternatives{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
 .alternative{padding:8px;border-radius:6px;font-size:12px}
 .editor-footer{justify-content:end;margin-top:16px;padding-top:14px;border-top:1px solid var(--trace-border)}
-#metric-rows .patterns [data-plot="codingRhythm"] .axis span{flex:none}
 html[data-size="2"] #insights-section{min-height:176px}
 @media(min-width:680px) and (max-width:1050px) and (min-height:591px){
   html[data-size="2"] #insights-section{min-height:208px}
@@ -238,7 +178,6 @@ html[data-size] #insights-title{margin-bottom:6px}
 .editor-inner{padding:14px}
 .editor-inner h3{margin-top:9px}
 .slot,.alternative{padding-block:5px}
-.model-ranking{gap:4px}
 }
 @media(max-width:850px){
 .summary-row{gap:5px}
@@ -270,7 +209,6 @@ html:not(.desktop)[data-size="2"] #dashboard{max-width:1020px}
   html[data-size="2"] #insights-section{min-height:126px}
   html[data-size] #insights-title{margin-bottom:2px}
   html[data-size] .group{gap:1px}
-  html[data-size] .plot{height:25px}
   html[data-size="2"] .day-drawer-bar{min-height:32px}
 }
 @media(max-width:679px){
@@ -391,12 +329,6 @@ html.desktop .chart-wrap {
   html.desktop[data-size="2"] #insights-section { padding-block: clamp(7px, 2dvh - 5px, 24px) 4px; }
   html.desktop[data-size="2"] .summary-row .inline-stat { display: flex; }
   html.desktop[data-size] #insights-title { margin-bottom: clamp(6px, 2dvh - 6px, 24px); }
-  html.desktop #metric-rows .patterns .metric-row { align-self:stretch; }
-  html.desktop #metric-rows .plot { min-height: clamp(30px, 13dvh - 43px, 150px); height:auto; flex:1; align-self:stretch; }
-  html.desktop #metric-rows .patterns .metric-row:has(.plot) { grid-template-rows:auto 1fr auto; }
-  html.desktop #metric-rows .model-ranking { align-self: stretch; align-content: space-between; }
-  html.desktop #metric-rows .model-line { grid-template-columns: minmax(0, 40%) 1fr 4em; }
-  html.desktop #metric-rows .model-line .track { height: clamp(4px, .55dvh, 8px); }
 }
 @media (min-width: 960px) and (min-height: 560px) {
   html.desktop {
@@ -408,18 +340,14 @@ html.desktop .chart-wrap {
   html.desktop .view-tab { padding: 5px 13px; }
   html.desktop .popover-trigger, html.desktop .view-tab,
   html.desktop #milestone-strip .milestone-label, html.desktop .quota-stats,
-  html.desktop .pool-chip, html.desktop .pool-more, html.desktop .summary-row, html.desktop .inline-stat .milestone-label,
-  html.desktop #metric-rows .patterns :is(.metric-label,.metric-val,.model-line,h3),
-  html.desktop .insight-tab { font-size: var(--reading); }
+  html.desktop .pool-chip, html.desktop .pool-more, html.desktop .summary-row, html.desktop .inline-stat .milestone-label { font-size: var(--reading); }
   html.desktop .inline-stat .milestone-value { font-size: var(--reading) !important; }
   html.desktop .insight-heading { font-size: calc(var(--reading) + 3px); }
-  html.desktop .axis { font-size: calc(var(--reading) - 1px); }
 }
 @media (min-width: 1320px) and (min-height: 800px) {
   html.desktop .group :is(.metric-label, .metric-val) { font-size: var(--reading); }
   html.desktop .group h3 { font-size: calc(var(--reading) + 1px); }
   html.desktop .group { row-gap: 1dvh; }
-  html.desktop .patterns [data-plot="peakWeekday"] .column i { width: round(nearest,min(7.4cqw,1.9vw),var(--step)); }
 }
 @media (min-width: 680px) and (max-height: 799px) {
   html.desktop[data-size] .group { gap: 2px; }
@@ -433,7 +361,6 @@ html.desktop .chart-wrap {
 @media (min-width: 680px) and (max-height: 590px) {
   /* A short work area can prevent the native window from growing on expand. */
   html.desktop[data-size="2"]:not(.opening-insights) #dashboard { max-width: clamp(650px, 520dvh - 1790px, 210dvh); }
-  html.desktop[data-size] #metric-rows .plot { min-height: 30px; }
   html.desktop[data-size="2"] .footer-row { min-height: 28px; }
   html.desktop[data-size="2"] #insights-section { padding-block: 4px 0; }
   html.desktop[data-size] #insights-title { margin-bottom: 4px; }
@@ -441,10 +368,8 @@ html.desktop .chart-wrap {
 }
 @media (min-width: 680px) and (max-height: 465px) {
   html.desktop[data-size] #insights-title { margin-bottom: 1px; }
-  html.desktop[data-size] .insight-tab { padding-block: 2px; }
   html.desktop[data-size] .group h3 { margin: 0; }
   html.desktop[data-size] .group .metric-row { padding-block: 0; }
-  html.desktop[data-size] #metric-rows .plot { min-height: 22px; margin: 0; }
 }
 
 /* Keep descenders inside the line box even at fractional display scales. */
