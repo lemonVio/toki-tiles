@@ -1603,20 +1603,6 @@ function renderAll() {
 
 const shareSlots = [];
 let shareLayout = 'classic';
-let annualSnapshot;
-function shareSnapshot() {
-  const data = state.data;
-  const range = shareLayout === 'classic'
-    ? (data.range === 'all' ? 'rolling52w' : data.range)
-    : $('share-year').value;
-  if (data.range === range) return data;
-  if (annualSnapshot?.range !== range || annualSnapshot.base !== data) {
-    const request = transport.fetchData({range,source:data.source,recordedOnly:data.recordedOnly,filter:true});
-    const snapshot = annualSnapshot = {base:data,range,request};
-    request.catch(()=>{if(annualSnapshot===snapshot) annualSnapshot=null;});
-  }
-  return annualSnapshot.request;
-}
 let inkEditor;
 function setSharePanel(panel) {
   inkEditor?.close();
@@ -1637,7 +1623,6 @@ function finishSignatureReview() {
   $('share-text').hidden=false;
   $('share-tools').inert=false;
   $('share-layout').inert=false;
-  $('share-year').disabled=false;
 }
 async function selectedSignature() {
   if(signatureDraft) return signatureDraft.image;
@@ -1661,7 +1646,6 @@ function setupSignatureFiles(personal) {
     $('share-text').hidden=true;
     $('signature-review').hidden=false;
     $('share-tools').inert=$('share-layout').inert=true;
-    $('share-year').disabled=true;
     $('signature-name').textContent=name;
     $('signature-apply').textContent=image?'Use signature':hasOriginal()?'Restore':'Remove';
     $('signature-cancel').focus();
@@ -1748,7 +1732,6 @@ function setupShareDesign() {
     $('share-design').append(slot);
     enhanceSelect(slot);
   }
-  enhanceSelect($('share-year'));
   enhanceSelect($('share-pattern'));
   enhanceSelect($('ink-mode'));
   $('share-layout').onclick = ev=>{
@@ -1758,7 +1741,6 @@ function setupShareDesign() {
     for(const btn of $('share-layout').children) btn.setAttribute('aria-pressed',String(btn.dataset.format===format));
     openShareModal();
   };
-  $('share-year').onchange = openShareModal;
   $('share-tools').onclick = ev=>{
     const button=ev.target.closest('button');
     if(!button) return;
@@ -1773,7 +1755,6 @@ function closeShareModal() {
   if ($('share-modal').classList.contains('hidden')) return;
   $('share-modal').classList.add('hidden');
   if(signatureDraft) { $('share-personal').checked=wasPersonal; finishSignatureReview(); }
-  annualSnapshot=null;
   clearSignatureCache();
   state.shareCanvas=null;
   setSharePanel(null);
@@ -1797,15 +1778,10 @@ async function openShareModal({previewInk} = {}) {
     shareSlots.forEach((slot,i)=>slot.value=DEFAULT_FIELDS[i]);
   shareSlots.forEach(slot=>slot.dataset.last=slot.value);
   const opening = $('share-modal').classList.contains('hidden');
-  const year=$('share-year');
-  if(opening) {
-    inkEditor.reset(state.prefs.signatureInk);
-    const previous = year.value;
-    const years=state.data.availableYears?.length ? state.data.availableYears : [state.data.rangeEnd.slice(0,4)];
-    year.replaceChildren(...years.map(y=>new Option(y,y)));
-    year.value=years.includes(state.data.range)?state.data.range:years.includes(previous)?previous:years[0];
-  }
-  year.hidden=shareLayout==='classic' || year.options.length<2;
+  const data=state.data;
+  if(opening) inkEditor.reset(state.prefs.signatureInk);
+  $('share-layout').querySelector('[data-format="year"]').textContent =
+    /^\d{4}$/.test(data.range) ? 'Year' : 'Review';
   $('share-modal').dataset.format=shareLayout;
   $('share-status').removeAttribute('title');
   $('share-status').textContent='';
@@ -1813,9 +1789,6 @@ async function openShareModal({previewInk} = {}) {
   state.shareCanvas = null;
   let image;
   try {
-    const data=prepareVendors(await shareSnapshot());
-    if(generation!==shareGeneration) return;
-    if(!data || (shareLayout!=='classic' && data.range!==year.value)) throw Error('Year unavailable');
     if(shareLayout!=='classic' && !data.stats.totalTokens || state.activePool && !data.poolStats?.[state.activePool]?.totalTokens) throw Error('Empty filter');
     const hideVendors = Boolean(state.activePool || !data.stats.totalTokens);
     $('share-vendors').parentElement.hidden = hideVendors;

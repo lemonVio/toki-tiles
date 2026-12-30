@@ -564,8 +564,8 @@ try {
     await page.click('#btn-export');
     await page.click('button[data-format=year]');
     await previewHeight(824);
-    assert.equal(await page.isVisible('[data-for=share-year] .cselect-trigger'),years.length>1);
-    assert.deepEqual(await page.locator('#share-year option').evaluateAll(opts=>opts.map(o=>o.value)),years);
+    assert.equal(await page.locator('#share-year,[data-for=share-year]').count(),0);
+    assert.equal(await page.innerText('button[data-format=year]'),'Review');
     await page.keyboard.press('Escape');
   }
   await page.click('#source-btn');
@@ -633,6 +633,11 @@ try {
   await page.click('#range-btn');
   await page.locator('#range-menu button').filter({hasText:/^\d{4}$/}).first().click();
   await page.waitForFunction(()=>/^\d{4}$/.test(document.querySelector('#chart-inner').__ctx.data.range));
+  await page.click('#btn-export');
+  await page.click('button[data-format=year]');
+  await previewHeight(824);
+  assert.equal(await page.innerText('button[data-format=year]'),'Year');
+  await page.keyboard.press('Escape');
   for(const view of ['total','daily','weekly']){
     await page.click('#tab-'+view);
     await page.waitForTimeout(350);

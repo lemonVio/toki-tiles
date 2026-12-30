@@ -242,6 +242,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   };
   const date = day => formatShortDate(day,msg) + ', ' + day.slice(0,4);
   const isFullYearRange = annual && /^\d{4}$/.test(data.range || '');
+  const period = isFullYearRange ? data.range : msg.ranges[data.range] || msg.ranges.rolling52w;
   const rangeLabelText = isFullYearRange
     ? [
         date(data.range + '-01-01') + '  –  ' + date(data.range + '-12-31'),
@@ -269,7 +270,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   }
   text(heading, innerX + 56, square ? 81 : 83, size, 600, palette.fg, titleLimit);
   if (layout === 'year') {
-    text(data.rangeStart.slice(0, 4), innerX - 4, 211, 124, 700, palette.fg);
+    text(period, innerX - 4, 211, isFullYearRange ? 124 : 92, 700, palette.fg, 870);
   }
   let classicSigWidth = 0;
   const drawSignature = async () => {
@@ -320,7 +321,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     } else if (signature) {
       const face = handwritten ? '"Segoe Script","KaiTi","Bradley Hand",cursive' : font;
       let px = (orbit ? 34 : calendar ? 44 : annual ? 38 : legend ? 26 : 27) + (handwritten ? (square ? 6 : 5) : 0);
-      const max = orbit ? 340 : calendar ? 460 : annual ? 980 : legend ? 340 : 420;
+      const max = orbit ? 340 : calendar ? 460 : annual ? (isFullYearRange ? 980 : 530) : legend ? 340 : 420;
       ctx.fillStyle = palette.fg;
       ctx.globalAlpha = .82;
       do { ctx.font = '500 '+px+'px '+face; } while(ctx.measureText(signature).width>max && --px>=22);
@@ -349,7 +350,6 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   await drawSignature();
 
   const stats = data.poolStats?.[activePool] || data.stats;
-  const yearLabel = data.rangeStart.slice(0, 4);
   let heroMetric = null;
   let secondaryMetrics = [];
   if (showStats) {
@@ -373,7 +373,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     if (calendar) {
       heroMetric = metrics.shift();
       secondaryMetrics = metrics;
-      text(yearLabel + '   ·   ' + heroMetric[0], innerX + 2, 162, 26, 500, palette.muted, 900);
+      text(period + '   ·   ' + heroMetric[0], innerX + 2, 162, 26, 500, palette.muted, 900);
       ctx.font = '700 132px ' + font;
       const heroSize = Math.min(132, Math.floor(132 * 900 / Math.max(1, ctx.measureText(heroMetric[1]).width)));
       text(heroMetric[1], innerX - 4, 282, heroSize, 700, palette.fg, 900);
@@ -423,7 +423,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       ctx.textAlign = 'left';
     }
   } else if (calendar) {
-    text(yearLabel, innerX - 4, 282, 148, 700, palette.fg, 900);
+    text(period, innerX - 4, 282, isFullYearRange ? 148 : 100, 700, palette.fg, 900);
   }
 
   const empty = colorScheme === 'dark'
@@ -432,60 +432,56 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   const weekCount = data.weekCount || 52;
 
   if (calendar) {
-    // 十二月令: complete 12-month (Jan–Dec) 4×3 porcelain calendar almanac.
-    const yearNum = Number(yearLabel);
-    const dayByKey = new Map();
-    for (const d of data.days) {
-      if (!d.inactive && d.d) dayByKey.set(d.d, d);
+    // A rolling window can include two partial months with the same name.
+    const byMonth = new Map();
+    for (const day of data.days) {
+      if (day.inactive || (!isFullYearRange && day.d > data.rangeEnd)) continue;
+      const key = day.d.slice(0, 7);
+      if (!byMonth.has(key)) byMonth.set(key, []);
+      byMonth.get(key).push(day);
     }
-    const availTop = showStats ? (secondaryMetrics.length > 0 ? 444 : 330) : 330;
-    const availBottom = legend ? height - 148 : height - 64;
-    const colGap = 44;
-    const boxW = (gridW - colGap * 3) / 4;
-    const gap = 6;
-    let cell = Math.floor((boxW - gap * 6) / 7);
-    const labelBand = 38;
-    const rowGap = 26;
-    const maxCellByH = Math.floor(((availBottom - availTop - rowGap * 2 - labelBand * 3) / 6) - gap);
-    cell = Math.max(20, Math.min(cell, maxCellByH));
-    const step = cell + gap;
-    const blockH = labelBand + 6 * step - gap;
-    const totalH = blockH * 3 + rowGap * 2;
-    const startY = availTop + Math.max(0, (availBottom - availTop - totalH) / 2);
-
-    for (let m = 0; m < 12; m++) {
-      const col = m % 4;
-      const row = Math.floor(m / 4);
-      const bx = innerX + col * (boxW + colGap) + Math.max(0, (boxW - (7 * step - gap)) / 2);
-      const by = startY + row * (blockH + rowGap);
-      text((msg.months[m] || '').toUpperCase(), bx, by + 20, 22, 600, palette.muted, boxW);
-      const firstDow = (new Date(yearNum, m, 1).getDay() + 6) % 7;
-      const daysInMonth = new Date(yearNum, m + 1, 0).getDate();
-      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-        const slot = firstDow + dayNum - 1;
-        const dx = bx + (slot % 7) * step;
-        const dy = by + labelBand + Math.floor(slot / 7) * step;
-        const dk = `${yearNum}-${String(m + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-        const rec = dayByKey.get(dk);
-        const isFuture = !rec || Boolean(rec.future);
-        const lvl = !isFuture ? (activePool ? rec.pl?.[activePool] || 0 : rec.l || 0) : 0;
-        ctx.save();
-        if (isFuture) ctx.globalAlpha = 0.86;
+    const count = Math.max(1, byMonth.size);
+    const cols = Math.min(count, Math.ceil(Math.sqrt(count * 4 / 3)));
+    const rows = Math.ceil(count / cols);
+    const shortRow = Math.floor(count / rows);
+    const longerRows = count % rows;
+    const top = showStats && secondaryMetrics.length ? 444 : 330;
+    const bottom = legend ? height - 148 : height - 64;
+    const boxW = gridW / cols;
+    const boxH = (bottom - top) / rows;
+    const labelSize = Math.min(22, boxH * .09);
+    const band = labelSize * 1.65;
+    const step = Math.min(boxW / 8.4, (boxH - band) / 6.45);
+    const cell = step * .84;
+    let row = 0, col = 0;
+    for (const [key, days] of byMonth) {
+      const [year,month] = key.split('-').map(Number);
+      const rowCount = shortRow + (row < longerRows ? 1 : 0);
+      const bx = innerX + (col + (cols - rowCount + 1) / 2) * boxW - 3.42 * step;
+      const by = top + (row + .5) * boxH - (band + step * 5.84) / 2;
+      const label = msg.months[month-1].toUpperCase() + (isFullYearRange ? '' : ' ' + year);
+      text(label, bx, by + labelSize, labelSize, 600, palette.muted, boxW * .92);
+      const offset = (new Date(year, month-1, 1).getDay() + 6) % 7;
+      for (const rec of days) {
+        const slot = offset + Number(rec.d.slice(8)) - 1;
+        const lvl = rec.future ? 0 : activePool ? rec.pl?.[activePool] || 0 : rec.l || 0;
+        ctx.globalAlpha = rec.future ? .86 : 1;
         ctx.fillStyle = lvl ? palette.levels[lvl] : empty;
-        roundRect(ctx, dx, dy, cell, cell, cell * 0.26);
+        roundRect(ctx, bx + slot % 7 * step, by + band + Math.floor(slot/7) * step, cell, cell, cell * .26);
         ctx.fill();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
+      if (++col === rowCount) { col = 0; row++; }
     }
   } else if (orbit) {
-    // 岁时玉璧: complete 52/53-week concentric jade ring with center hero metric.
+    // Each week gets one angular slice of the selected period.
     const cx = width / 2;
     const cy = showStats && secondaryMetrics.length > 0 ? 696 : (legend ? 758 : 792);
     const rOuter = showStats && secondaryMetrics.length > 0 ? 462 : 504;
     const rInner = Math.round(rOuter * 0.54);
     const ringStep = (rOuter - rInner) / 7;
     const arcStep = (Math.PI * 2) / weekCount;
-    const gapA = 0.014;
+    const gapA = Math.min(.014, arcStep * .15);
     const gapR = 4.5;
 
     for (let w = 0; w < weekCount; w++) {
@@ -509,23 +505,35 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       }
     }
 
-    // 12 outer month dial labels around the jade ring.
+    // Position labels at the midpoint of the weeks they describe.
     ctx.fillStyle = palette.muted;
     ctx.font = '500 24px ' + font;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let m = 0; m < 12; m++) {
-      const a = -Math.PI / 2 + ((m + 0.5) / 12) * Math.PI * 2;
-      ctx.fillText(msg.months[m] || '', cx + Math.cos(a) * (rOuter + 40), cy + Math.sin(a) * (rOuter + 40));
+    const spans = new Map();
+    data.days.forEach((day, idx) => {
+      if (day.inactive || (!isFullYearRange && day.future)) return;
+      const key = day.d.slice(0, weekCount > 70 ? 4 : 7);
+      if (!spans.has(key)) spans.set(key, {first:idx});
+      spans.get(key).last = idx;
+    });
+    const occupied = [];
+    for (const [key, {first,last}] of spans) {
+      const pos = (first + last + 1) / (14 * weekCount);
+      if (occupied.some(x => Math.min(Math.abs(pos-x),1-Math.abs(pos-x)) < .034)) continue;
+      occupied.push(pos);
+      const a = -Math.PI / 2 + pos * Math.PI * 2;
+      const label = key.length === 4 ? key : msg.months[Number(key.slice(5))-1];
+      ctx.fillText(label, cx + Math.cos(a) * (rOuter + 40), cy + Math.sin(a) * (rOuter + 40));
     }
 
     // Center core monumental readout.
     ctx.textBaseline = 'alphabetic';
-    const coreEyebrow = heroMetric ? `${yearLabel}  ·  ${heroMetric[0]}` : yearLabel;
+    const coreEyebrow = heroMetric ? `${period}  ·  ${heroMetric[0]}` : period;
     ctx.fillStyle = palette.muted;
     ctx.font = '600 24px ' + font;
-    ctx.fillText(coreEyebrow, cx, cy - 72);
-    const coreVal = heroMetric ? heroMetric[1] : yearLabel;
+    if (heroMetric) ctx.fillText(coreEyebrow, cx, cy - 72, rInner * 1.75);
+    const coreVal = heroMetric ? heroMetric[1] : period;
     ctx.font = '700 112px ' + font;
     const coreMaxW = rInner * 1.62;
     const coreSize = Math.min(112, Math.floor(112 * coreMaxW / Math.max(1, ctx.measureText(coreVal).width)));
@@ -537,16 +545,18 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     ctx.fillText(`${stats.activeDays}${msg.units.days} active  ·  ${stats.longestStreak}${msg.units.days} streak`, cx, cy + 84);
     ctx.textAlign = 'left';
   } else {
-    const step = (gridW + 6) / weekCount;
-    const cellSize = Math.max(12, step - 6);
-    const gridStartY = (annual ? 136 : 0) + (showStats ? 252 : 142);
+    const gap = Math.min(6, gridW / weekCount * .22);
+    const step = (gridW + gap) / Math.max(52, weekCount);
+    const cellSize = step - gap;
+    const gridLeft = innerX + (gridW - (weekCount - 1) * step - cellSize) / 2;
+    const gridStartY = (annual ? 136 : 0) + (showStats ? 252 : 142) + Math.max(0, 28 - step) * 3;
 
     for (let idx = 0; idx < data.days.length; idx++) {
       const cell = data.days[idx];
       if (annual && cell.inactive) continue;
       const w = Math.floor(idx / 7);
       const r = idx % 7;
-      const x = innerX + w * step;
+      const x = gridLeft + w * step;
       const y = gridStartY + r * step;
       const side = cellSize;
 
@@ -564,13 +574,16 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     const monthY = gridStartY + 7 * step + 32;
     ctx.fillStyle = palette.muted;
     ctx.font = '500 22px "Segoe UI", system-ui, sans-serif';
+    let right = -Infinity;
     for (const mk of markers) {
-      if (mk.alignEnd) {
-        const w = ctx.measureText(mk.label).width;
-        ctx.fillText(mk.label, innerRight - w, monthY);
-      } else {
-        ctx.fillText(mk.label, innerX + mk.weekIdx * step, monthY);
-      }
+      const ref = data.days.slice(mk.weekIdx*7, mk.weekIdx*7+7).find(day=>!day.inactive);
+      const label = weekCount > 70 ? ref.d.slice(0,4) : mk.label;
+      if (weekCount > 70 && mk.weekIdx && ref.d.slice(5,7) !== '01') continue;
+      const width = ctx.measureText(label).width;
+      const x = Math.min(innerRight-width, gridLeft + mk.weekIdx * step);
+      if (x < right + 12) continue;
+      ctx.fillText(label, x, monthY);
+      right = x + width;
     }
   }
 

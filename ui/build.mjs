@@ -198,7 +198,6 @@ async function build() {
           <button type="button" data-format="square" aria-pressed="false">Calendar</button>
           <button type="button" data-format="orbit" aria-pressed="false">Orbit</button>
         </div>
-        <select id="share-year" hidden aria-label="Calendar year"></select>
         <button type="button" id="btn-share-close" class="btn" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       </div>
       <img id="share-preview-img" class="share-preview-img" alt="toki-tiles share card">

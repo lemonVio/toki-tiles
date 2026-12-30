@@ -1725,10 +1725,9 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
 .modal-header { gap:10px }
 .modal-header h2 { margin-right:auto }
 #share-layout, #share-tools { display:flex; gap:2px; padding:3px; border-radius:10px; background:color-mix(in srgb,var(--trace-fg) 6%,transparent) }
-:is(#share-layout,#share-tools) button, #share-year { font-size:12px; height:26px; padding-inline:12px; border-radius:7px; color:var(--trace-fg-muted); cursor:pointer }
+:is(#share-layout,#share-tools) button { font-size:12px; height:26px; padding-inline:12px; border-radius:7px; color:var(--trace-fg-muted); cursor:pointer }
 :is(#share-layout,#share-tools) button:hover {color:var(--trace-fg)}
 :is(#share-layout,#share-tools) button[aria-pressed=true] { background:var(--trace-card);color:var(--trace-fg);box-shadow:0 1px 4px #0001 }
-#share-year { background:var(--trace-canvas); border:1px solid var(--trace-border); padding-inline:4px }
 #share-signature {background:var(--trace-canvas);border:1px solid var(--trace-border);border-radius:9px;height:34px;padding-inline:10px;flex:0.75;min-width:75px;color:var(--trace-fg)}
 #share-modal[data-format=year] .modal-panel {max-width:min(872px,calc((100dvh - 216px) * 1.94 + 40px))}
 #share-tools button[aria-expanded=true] {background:var(--trace-card);color:var(--trace-fg)}
@@ -2032,12 +2031,6 @@ html.desktop #titlebar {
   transform: rotate(180deg);
 }
 .cselect-wrap-pattern-choice .cselect-trigger,
-[data-for="share-year"] .cselect-trigger {
-  height: 28px;
-  padding-inline: 9px;
-  border-radius: 7px;
-  font-size: 11.5px;
-}
 .pattern-choice-wrap .cselect-trigger {
   height: 26px;
   padding-inline: 8px;
