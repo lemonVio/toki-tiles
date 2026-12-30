@@ -1780,8 +1780,6 @@ async function openShareModal({previewInk} = {}) {
   const opening = $('share-modal').classList.contains('hidden');
   const data=state.data;
   if(opening) inkEditor.reset(state.prefs.signatureInk);
-  $('share-layout').querySelector('[data-format="year"]').textContent =
-    /^\d{4}$/.test(data.range) ? 'Year' : 'Review';
   $('share-modal').dataset.format=shareLayout;
   $('share-status').removeAttribute('title');
   $('share-status').textContent='';

@@ -565,7 +565,7 @@ try {
     await page.click('button[data-format=year]');
     await previewHeight(824);
     assert.equal(await page.locator('#share-year,[data-for=share-year]').count(),0);
-    assert.equal(await page.innerText('button[data-format=year]'),'Review');
+    assert.equal(await page.innerText('button[data-format=year]'),'Year');
     await page.keyboard.press('Escape');
   }
   await page.click('#source-btn');

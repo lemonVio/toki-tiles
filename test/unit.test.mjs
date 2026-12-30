@@ -8,6 +8,21 @@ import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { THEME_PRESETS, dayMarkInk, hexLuminance, resolveSharePalette } from '../ui/src/themes.js';
 import { surfaceLayer } from '../ui/src/surfaces.js';
+import { shareYears } from '../src/core/share-years.mjs';
+
+test('share headings use active years without widening the dashboard filter', () => {
+  const data = {range:'rolling52w', rangeStart:'2025-12-29', rangeEnd:'2026-12-20', days:[
+    {d:'2025-12-29',t:0}, {d:'2026-02-01',t:7,p:{a:7}}, {d:'2027-01-01',t:9,future:true},
+    {d:'2024-12-31',t:5,inactive:true},
+  ]};
+  assert.equal(shareYears(data), '2026');
+  data.days[0] = {d:'2025-12-29',t:4,p:{b:4}};
+  assert.equal(shareYears(data), '2025\u20132026');
+  assert.equal(shareYears(data,'a'), '2026');
+  assert.equal(shareYears(data,'b'), '2025');
+  assert.equal(shareYears({...data,range:'2025'}), '2025');
+  assert.equal(shareYears({...data,range:'all',days:[]}), '2025\u20132026');
+});
 
 test('every preset has distinct light and dark artwork and a saved pattern', () => {
   const layers = new Set();

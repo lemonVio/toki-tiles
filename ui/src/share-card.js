@@ -1,4 +1,5 @@
 import { surfaceLayer } from './surfaces.js';
+import { shareYears } from '../../src/core/share-years.mjs';
 import { normalizeInk } from '../../src/core/signature-ink.mjs';
 import { vendorLabel } from '../../src/core/families.mjs';
 import { formatCompactTokens, formatShortDate } from './i18n.js';
@@ -242,7 +243,8 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   };
   const date = day => formatShortDate(day,msg) + ', ' + day.slice(0,4);
   const isFullYearRange = annual && /^\d{4}$/.test(data.range || '');
-  const period = isFullYearRange ? data.range : msg.ranges[data.range] || msg.ranges.rolling52w;
+  const period = shareYears(data, activePool);
+  const singleYear = period.length === 4;
   const rangeLabelText = isFullYearRange
     ? [
         date(data.range + '-01-01') + '  –  ' + date(data.range + '-12-31'),
@@ -270,7 +272,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   }
   text(heading, innerX + 56, square ? 81 : 83, size, 600, palette.fg, titleLimit);
   if (layout === 'year') {
-    text(period, innerX - 4, 211, isFullYearRange ? 124 : 92, 700, palette.fg, 870);
+    text(period, innerX - 4, 211, singleYear ? 124 : 102, 700, palette.fg, 870);
   }
   let classicSigWidth = 0;
   const drawSignature = async () => {
@@ -321,7 +323,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     } else if (signature) {
       const face = handwritten ? '"Segoe Script","KaiTi","Bradley Hand",cursive' : font;
       let px = (orbit ? 34 : calendar ? 44 : annual ? 38 : legend ? 26 : 27) + (handwritten ? (square ? 6 : 5) : 0);
-      const max = orbit ? 340 : calendar ? 460 : annual ? (isFullYearRange ? 980 : 530) : legend ? 340 : 420;
+      const max = orbit ? 340 : calendar ? 460 : annual ? (singleYear ? 980 : 680) : legend ? 340 : 420;
       ctx.fillStyle = palette.fg;
       ctx.globalAlpha = .82;
       do { ctx.font = '500 '+px+'px '+face; } while(ctx.measureText(signature).width>max && --px>=22);
@@ -423,7 +425,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       ctx.textAlign = 'left';
     }
   } else if (calendar) {
-    text(period, innerX - 4, 282, isFullYearRange ? 148 : 100, 700, palette.fg, 900);
+    text(period, innerX - 4, 282, singleYear ? 148 : 118, 700, palette.fg, 900);
   }
 
   const empty = colorScheme === 'dark'
