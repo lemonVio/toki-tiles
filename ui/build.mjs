@@ -102,7 +102,9 @@ async function build() {
           </div>
         </header>
 
-      <section id="milestone-strip" class="milestone-strip hidden" aria-label="Usage milestones"></section>
+        <div class="highlights">
+          <div><section id="milestone-strip" class="milestone-strip hidden" aria-label="Usage milestones"></section></div>
+        </div>
 
         <div id="chart-wrap" class="chart-wrap">
           <div id="chart-inner" class="chart-inner"></div>

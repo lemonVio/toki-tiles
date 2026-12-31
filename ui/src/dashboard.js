@@ -224,6 +224,7 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
       return b;
     }
     stripEl.replaceChildren(...selected.slice(0,5).map(k=>buildMetric(k,false)));
+    stripEl.inert=!expanded;
     summaryRow.replaceChildren(...selected.slice(5).map(k=>buildMetric(k,true)),deeper);
     deeper.textContent=expanded?'Collapse':'Insights';
     deeper.setAttribute('aria-expanded',String(expanded));

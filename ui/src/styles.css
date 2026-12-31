@@ -631,18 +631,18 @@ button {
   border: 1px solid transparent;
   background:
     linear-gradient(155deg, #ffffff0c, #ffffff04 55%, #ffffff09),
-    color-mix(in srgb, var(--trace-card) 19%, transparent);
+    color-mix(in srgb, var(--trace-card) 13%, transparent);
   box-shadow: inset 0 1px #ffffff20, inset 0 0 0 1px #ffffff09, 0 4px 12px #040d180e;
-  backdrop-filter: blur(9px) saturate(115%);
-  -webkit-backdrop-filter: blur(9px) saturate(115%);
+  backdrop-filter: blur(5px) saturate(112%);
+  -webkit-backdrop-filter: blur(5px) saturate(112%);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
 }
 
 :root[data-color-scheme="light"] .chart-wrap {
-  background: linear-gradient(156deg, #ffffff97, #ffffff40 66%, #ffffff58);
-  box-shadow: inset 0 1px #ffffffed, inset 0 0 0 1px #ffffff68, 0 5px 16px #2335470b;
+  background: linear-gradient(156deg, #ffffff59, #ffffff1c 66%, #ffffff36);
+  box-shadow: inset 0 1px #ffffffba, inset 0 0 0 1px #ffffff51, 0 5px 16px #2335470b;
 }
 
 /* A stationary edge light keeps attention on the hovered date. */

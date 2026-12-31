@@ -8,11 +8,17 @@ function porcelain(light) {
   const ink = light ? '#427c89' : '#b9eced';
   return [wash(70,-100,735,414,'#82bbc8',light ? .38 : .145)
     + wash(1090,710,640,500,'#81bfae',light ? .32 : .105)
-    + wash(510,-24,460,88,'#fffbed',light ? .67 : .038,-5),
-    `<g stroke="${ink}" stroke-width=".95" fill="none" opacity="${light ? .17 : .11}" mask="url(#rim)">
+    + wash(510,-24,460,88,'#fffbed',light ? .67 : .038,-5)
+    + wash(118,19,241,33,'#fafde9',light ? .36 : .056,-16)
+    + wash(1080,602,216,61,'#beede1',light ? .27 : .061,-32),
+    `<g fill="none" mask="url(#rim)">
+      <g id="crackle" stroke-width=".94">
       <path d="M-6 162 58 127 92 64 157 41 179 -8M58 127 120 156 186 141 232 54 157 41M92 64 45 29 34 -5M45 29 -4 45M120 156 104 218 21 266 -9 254M21 266 36 320 4 391M186 141 251 181 316 148M232 54 318 7 356 13 382 -8M318 7 313 -7M36 320 90 341"/>
       <path d="M1204 235 1152 268 1138 327 1171 371 1204 366M1152 268 1092 231 1077 175M1138 327 1049 344M1171 371 1143 431 1160 497 1204 519M1143 431 1059 462 1032 523 1089 564 1160 497M1089 564 1100 612 1176 650M1100 612 1048 648M1032 523 968 527 923 604 942 650M923 604 854 581 807 649M1160 497 1184 574 1203 587"/>
-      <path opacity=".55" d="M58 127 46 84 5 77M46 84 45 29M21 266 5 209 58 127M1171 371 1190 337 1206 334M1100 612 1146 576 1184 574M923 604 1001 612 1032 523"/>
+      <path stroke-width=".65" opacity=".62" d="M58 127 46 84 5 77M46 84 45 29M21 266 5 209 58 127M1171 371 1190 337 1206 334M1100 612 1146 576 1184 574M923 604 1001 612 1032 523"/>
+      </g>
+      <use href="#crackle" transform="translate(.45 .85)" stroke="${light?'#fffef3':'#082129'}" opacity="${light?.52:.31}"/>
+      <use href="#crackle" stroke="${ink}" opacity="${light?.21:.13}"/>
     </g>`];
 }
 
@@ -61,8 +67,8 @@ function pixels(light) {
       fill="${c==='o'?'none':ink}" stroke="${ink}" opacity="${c==='o'?.21:Number(c)*.047}"/>`).join('')).join('');
   return [wash(56,14,630,416,'#249653',light ? .105 : .08),
     `<g opacity=".9">
-      <g transform="translate(56 164) rotate(76)">${blocks([' 1o  2','132 3 12','o 12 1 2  1','22 3  1'])}</g>
-      <g transform="translate(1140 442) rotate(-105)">${blocks(['1 2  1o1  1','4 3 12  1',' 22 3 2  1','3  2 1'])}</g>
+      <g transform="translate(76 164) rotate(76)">${blocks([' 1o  2','132 3 12','o 12 1 2  1','22 3  1'])}</g>
+      <g transform="translate(1120 442) rotate(-105)">${blocks(['1 2  1o1  1','4 3 12  1',' 22 3 2  1','3  2 1'])}</g>
     </g>`];
 }
 
@@ -85,9 +91,13 @@ function night(light) {
 }
 
 function blossom(light) {
-  const petals = [[318,26,-52,.71],[372,49,49,.4,true],[557,75,68,.66],[856,26,25,.44],
-    [1170,121,-40,.58,true],[22,269,62,.58],[1177,398,-42,.84],
-    [38,619,36,.55],[467,616,64,.52,true],[936,618,-47,.4],[1113,612,50,.76,true]];
+  const flower = [1156,584];
+  const petals = [[318,26,-52,.71],[372,49,49,.4],[557,75,68,.66],[856,26,25,.44],
+    [1170,121,-40,.58],[22,269,62,.58],[1177,398,-42,.84],
+    [38,619,36,.55],[467,616,64,.52],[936,618,-47,.4],[1113,612,50,.76]];
+  // Petals inside the flower's halo or the peach wash recede into those layers.
+  const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
+    Math.hypot((x-866)/460,(y-5)/164) < .94;
   const petal = 'M0 15 C-4 10 -15 -3 -5 -15 Q-2 -14 0 -10 Q3 -14 6 -14 C14 -2 7 11 0 15Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
@@ -104,10 +114,10 @@ function blossom(light) {
       </linearGradient>
     </defs>
     <g fill="url(#petal)" opacity="${light ? .29 : .34}">
-      <g transform="translate(1156 584) scale(2.45)" opacity=".32" filter="url(#soft)">
+      <g transform="translate(${flower.join(' ')}) scale(2.45)" opacity=".32" filter="url(#soft)">
         ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${petal}"/>`).join('')}
       </g>
-      ${petals.map(([x,y,r,s,fade])=>`<path fill="url(#${fade?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
+      ${petals.map(([x,y,r,s])=>`<path fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
     </g>`];
 }
 

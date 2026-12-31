@@ -594,6 +594,7 @@ try {
     ), maximized);
     await page.waitForTimeout(300);
     assert.equal(await page.locator('#milestone-strip:visible').count(),expanded ? 1 : 0);
+    assert.equal(await page.locator('#milestone-strip').evaluate(el=>el.inert), !expanded);
     assert.equal(await page.locator('.inline-stat:visible').count(),3);
     if (expanded) await checkAlignment();
     const layout = await page.evaluate(() => {

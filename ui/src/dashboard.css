@@ -54,7 +54,20 @@ html[data-size] .milestone-cell+.milestone-cell:before{top:24%;bottom:24%}
 html[data-size] .card-footer{margin-top:12px}
 html[data-size="2"] #insights-section{grid-template-rows:1fr;opacity:1;margin-top:8px;padding:14px 4px 2px;border-top-color:var(--trace-border);pointer-events:auto}
 html[data-size="2"] .card{padding:18px 26px 14px}
-html[data-size="1"] #milestone-strip { display: none; }
+.highlights { display:grid; grid-template-rows:1fr; }
+.highlights > div { min-height:0; overflow:clip; display:grid; }
+html[data-size="1"] .highlights { grid-template-rows:0fr; opacity:0; visibility:hidden; }
+.highlights:has(#milestone-strip.hidden) { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .highlights {
+    transition: grid-template-rows 260ms cubic-bezier(.22,.68,.25,1), flex-grow 260ms ease-out, opacity 160ms ease-out 70ms;
+  }
+  html[data-size="1"] .highlights {
+    transition: grid-template-rows 210ms cubic-bezier(.22,.68,.25,1), flex-grow 210ms ease, opacity 110ms ease, visibility 0s 210ms;
+  }
+  #card #chart-wrap { transition:margin-top 220ms ease; }
+  .deeper svg { transition:transform 210ms ease; }
+}
 html[data-size="1"] #card #chart-wrap { margin-top: clamp(8px, 2dvh, 18px); }
 .bottom-slot{display:grid;align-items:center;min-height:46px;margin-top:6px}
 .bottom-slot>*{grid-area:1/1;min-width:0}
@@ -280,8 +293,9 @@ html.desktop .chart-wrap {
 }
 @media (min-width: 680px) {
   html.desktop[data-size] #card .card-header { margin: 0; }
+  html.desktop .highlights { flex:0 0 auto; }
+  html.desktop[data-size="2"] .highlights { flex-grow:3; }
   html.desktop[data-size] #milestone-strip {
-    flex: 3 0 auto;
     margin: 0;
     padding: 5px 0 7px;
   }
@@ -327,7 +341,9 @@ html.desktop .chart-wrap {
     margin: 0;
     padding: 0;
   }
-  html.desktop[data-size="2"] #insights-section { padding-block: clamp(7px, 2dvh - 5px, 24px) 4px; }
+  /* Keep viewport-dependent spacing inside the animated grid. */
+  html.desktop[data-size] #insights-title { padding-top: clamp(7px, 2dvh - 5px, 24px); }
+  html.desktop[data-size] #metric-rows { padding-bottom:4px; }
   html.desktop[data-size="1"] .bottom-slot { flex: 0 0 auto; min-height: clamp(42px, 9.6dvh, 68px); }
   html.desktop[data-size="1"] .stage { padding-bottom: var(--inset); }
   html.desktop[data-size] #insights-title { margin-bottom: clamp(6px, 2dvh - 6px, 24px); }
@@ -364,7 +380,8 @@ html.desktop .chart-wrap {
   /* A short work area can prevent the native window from growing on expand. */
   html.desktop[data-size="2"]:not(.opening-insights) #dashboard { max-width: clamp(650px, 520dvh - 1790px, 210dvh); }
   html.desktop[data-size="2"] .footer-row { min-height: 28px; }
-  html.desktop[data-size="2"] #insights-section { padding-block: 4px 0; }
+  html.desktop[data-size] #insights-title { padding-top:4px; }
+  html.desktop[data-size] #metric-rows { padding-bottom:0; }
   html.desktop[data-size] #insights-title { margin-bottom: 4px; }
   html.desktop[data-size="2"] #milestone-strip .milestone-cell { padding-block: 1px; }
 }
@@ -476,16 +493,16 @@ dialog.metric-editor { width:min(540px,100vw - 20px); padding:0; }
 
 /* Let the underlying palette show through while keeping the readout crisp. */
 #tooltip {
-  background:linear-gradient(145deg,#ffffff0b,transparent 62%),color-mix(in srgb,var(--trace-card) 78%,transparent);
-  backdrop-filter: blur(19px) saturate(118%);
+  background:linear-gradient(145deg,#ffffff0b,transparent 62%),color-mix(in srgb,var(--trace-card) 69%,transparent);
+  backdrop-filter: blur(14px) saturate(112%);
   border:1px solid color-mix(in srgb,var(--trace-fg) 13%,transparent);
   border-radius:14px;
   box-shadow: inset 0 1px #ffffff1c,0 2px 5px #0001,0 9px 22px #02071426;
   transition:opacity .13s ease,transform .18s cubic-bezier(.22,1,.36,1);
 }
 :root[data-color-scheme="light"] #tooltip {
-  background:linear-gradient(145deg,#ffffff42,transparent 62%),color-mix(in srgb,var(--trace-card) 84%,transparent);
-  border-color:#ffffff9c;
+  background:linear-gradient(145deg,#ffffff23,transparent 62%),color-mix(in srgb,var(--trace-card) 63%,transparent);
+  border-color:#ffffff78;
   box-shadow:inset 0 1px #ffffffca,0 2px 5px #1828400a,0 9px 24px #1828401a;
 }
 #tooltip.day-tip {padding:13px 15px;min-width:202px}
@@ -551,13 +568,15 @@ dialog.metric-editor[open] {display:flex;flex-direction:column;overflow:hidden}
 #card.reading-data .chart-wrap{position:absolute;inset:0;display:grid;place-items:center;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
 #card.reading-data .chart-inner{min-width:0}
 .reading{display:grid;justify-items:center;gap:16px;color:var(--trace-fg-muted);font-size:13px}
-.reading span{display:flex;gap:5px}
-.reading i{width:13px;height:13px;border-radius:4px;background:var(--hm-3)}
-.reading i:nth-child(2){animation-delay:120ms}
-.reading i:nth-child(3){animation-delay:240ms}
+.reading span{display:grid;grid-template-columns:repeat(7,9px);gap:4px}
+.reading i{height:9px;border-radius:2.6px;background:var(--hm-3);opacity:.56}
+.reading i:nth-child(3n){background:var(--hm-4)}
+.reading i:nth-child(5n){background:var(--hm-2)}
 @media(prefers-reduced-motion:no-preference){
-  .reading i{animation:read-tile 1.15s ease-in-out infinite}
-  @keyframes read-tile{0%,100%{opacity:.32}45%{opacity:1;transform:translateY(-3px)}}
+  .reading{animation:reading-in 160ms ease-out 110ms backwards}
+  @keyframes reading-in{from{opacity:0}}
+  .reading i{animation:read-tile 1.55s ease-in-out var(--phase) infinite both}
+  @keyframes read-tile{0%,75%,100%{opacity:.21}32%{opacity:.95}}
   html[data-size="2"] #insights-section{transition-duration:270ms,170ms,270ms,270ms,170ms;transition-delay:0ms,85ms,0ms,0ms,65ms;transition-timing-function:cubic-bezier(.28,.52,.24,1),ease-out,ease,ease,ease}
   #insights-section .insights-inner{transform:translateY(5px);transition:transform 160ms ease-in}
   html[data-size="2"] #insights-section .insights-inner{transform:none;transition:transform 240ms cubic-bezier(.22,1,.36,1) 55ms}

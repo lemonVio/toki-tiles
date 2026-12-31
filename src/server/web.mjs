@@ -121,8 +121,8 @@ export function startWebServer({
 
       if (req.method === 'GET' && url.pathname === '/') {
         // Apply saved colors before the first scan completes.
-        const { colorScheme, themePreset, customBg, customAccent } = loadPrefs(dataDir);
-        const appearance = JSON.stringify({ colorScheme, themePreset, customBg, customAccent }).replaceAll('"', '&quot;');
+        const { colorScheme, themePreset, customBg, customAccent, customPattern } = loadPrefs(dataDir);
+        const appearance = JSON.stringify({ colorScheme, themePreset, customBg, customAccent, customPattern }).replaceAll('"', '&quot;');
         const signed = fs.existsSync(path.join(dataDir,'signature.svg')) ? 'vector' : ['dark','light'].every(tone=>fs.existsSync(path.join(dataDir,'signature-'+tone+'.png')));
         const html = readAppHtml().replace('<html ', '<html data-custom-signature="'+fs.existsSync(signatureFile)+'" data-signature="'+signed+'" data-appearance="' + appearance + '" ');
         res.writeHead(200, {

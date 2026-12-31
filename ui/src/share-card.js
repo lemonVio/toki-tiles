@@ -272,7 +272,12 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   }
   text(heading, innerX + 56, square ? 81 : 83, size, 600, palette.fg, titleLimit);
   if (layout === 'year') {
-    text(period, innerX - 4, 188, singleYear ? 94 : 82, 600, palette.fg, 870);
+    ctx.save();
+    ctx.fillStyle = palette.fg;
+    ctx.font = `400 ${singleYear ? 91 : 78}px Georgia, serif`;
+    ctx.letterSpacing = '1px';
+    ctx.fillText(period, innerX - 3, 181, 870);
+    ctx.restore();
   }
   let classicSigWidth = 0;
   const drawSignature = async () => {

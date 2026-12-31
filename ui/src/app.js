@@ -1536,7 +1536,11 @@ function renderActiveChart() {
     return;
   }
   if (!state.data) {
-    chartContainer.innerHTML = `<div class="reading" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>${msg.empty.loading}</div>`;
+    if (!chartContainer.querySelector('.reading')) {
+      const tiles = Array.from({length:21}, (_,i) =>
+        `<i style="--phase:${(i % 7)*85 + Math.floor(i/7)*65}ms"></i>`).join('');
+      chartContainer.innerHTML = `<div class="reading" role="status"><span aria-hidden="true">${tiles}</span>${msg.empty.loading}</div>`;
+    }
     return;
   }
 
@@ -1590,7 +1594,8 @@ function renderAll() {
   const arriving=card.classList.contains('reading-data') && state.data;
   card.classList.toggle('reading-data',!state.data);
   if(arriving && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    card.animate([{opacity:.4},{opacity:1}],{duration:220,easing:'ease-out'});
+    card.animate([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
+      {duration:230,easing:'cubic-bezier(.22,.7,.28,1)'});
   }
   dismissDetail();
   document.documentElement.lang = getLocaleKey();
