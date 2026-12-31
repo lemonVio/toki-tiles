@@ -61,12 +61,14 @@ function night(light) {
 
 function blossom(light) {
   const flower = [1156,584];
-  // Follow a loose arc across the top, with a smaller drift by the flower.
+  // Keep the same drift on export. The last value foreshortens a turning
+  // petal, or mirrors it when its reverse side faces us.
   const petals = [
-    [286,23,34,.48], [393,37,62,.81], [459,29,88,.44], [562,62,39,.63],
-    [20,225,57,.56], [1177,168,21,.48],
-    [1174,423,42,.76], [1163,459,74,.44], [1051,617,97,.61],
-    [212,624,68,.52],
+    [262,24,-62,.48,.69], [395,42,35,.8], [469,21,143,.45,-.86],
+    [556,74,-111,.62,.55], [802,24,-24,.49,-1],
+    [21,201,119,.53], [28,255,-34,.43,.58], [1174,137,72,.57,-.7],
+    [1178,399,-39,.76], [1169,452,127,.5,-.78],
+    [1017,620,58,.61], [218,624,-108,.54,.77],
   ];
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
@@ -90,7 +92,7 @@ function blossom(light) {
       <g transform="translate(${flower.join(' ')}) scale(2.45)" opacity=".32" filter="url(#soft)">
         ${[0,72,144,216,288].map(r=>`<use href="#yamazakura" transform="rotate(${r}) translate(3 -15)"/>`).join('')}
       </g>
-      ${petals.map(([x,y,r,s])=>`<use href="#yamazakura" fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`).join('')}
+      ${petals.map(([x,y,r,s,face=1])=>`<use href="#yamazakura" fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s*face} ${s})"/>`).join('')}
     </g>`];
 }
 
