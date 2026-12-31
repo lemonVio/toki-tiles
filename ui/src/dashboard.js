@@ -22,18 +22,6 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
   const stripEl=document.getElementById('milestone-strip');
   const bottom=document.getElementById('bottom-slot');
   const summaryRow=document.getElementById('summary-row');
-  const glass=document.getElementById('chart-wrap');
-  const reflect=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference)');
-  let lightFrame;
-  glass.addEventListener('pointermove', ({clientX,clientY})=>{
-    if (!reflect.matches) return;
-    cancelAnimationFrame(lightFrame);
-    lightFrame=requestAnimationFrame(()=>{
-      const rect=glass.getBoundingClientRect();
-      glass.style.setProperty('--light-x', (clientX-rect.left)+'px');
-      glass.style.setProperty('--light-y', (clientY-rect.top)+'px');
-    });
-  });
   const deeper=make('button','deeper','Insights');
   const roomy = window.tokiDesktop && window.chrome?.webview
     ? matchMedia('(min-width: 680px) and (min-height: 680px)') : null;

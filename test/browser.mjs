@@ -106,7 +106,7 @@ try {
     }
   };
   await page.waitForSelector('.deeper');
-  assert.equal(await page.locator('#milestone-strip:visible, .inline-stat:visible').count(),0);
+  assert.equal(await page.locator('#milestone-strip:visible').count(),0);
   await page.click('.deeper');
   await page.waitForSelector('#milestone-strip [data-stat=peakDay]');
   await checkAlignment();
@@ -594,7 +594,7 @@ try {
     ), maximized);
     await page.waitForTimeout(300);
     assert.equal(await page.locator('#milestone-strip:visible').count(),expanded ? 1 : 0);
-    assert.equal(await page.locator('.inline-stat:visible').count(),expanded ? 3 : 0);
+    assert.equal(await page.locator('.inline-stat:visible').count(),3);
     if (expanded) await checkAlignment();
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();

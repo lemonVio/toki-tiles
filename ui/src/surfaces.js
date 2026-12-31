@@ -55,13 +55,14 @@ function ice(light) {
 }
 
 function pixels(light) {
-  const cells = ['022010031102000120010','1100301020012001','021001010003','10020002','00301','010'];
-  const blocks=cells.map((row,y)=>[...row].map((c,x)=>c==='0'?'':
-    `<rect x="${x*12}" y="${y*12}" width="8" height="8" rx="1.8" opacity="${Number(c)*.1}"/>`).join('')).join('');
+  const ink = light ? '#23764b' : '#4cc476';
+  const blocks = rows => rows.map((row,y)=>[...row].map((c,x)=>c===' '?'':`
+    <rect x="${x*24}" y="${y*24}" width="19" height="19" rx="3.3"
+      fill="${c==='o'?'none':ink}" stroke="${ink}" opacity="${c==='o'?.21:Number(c)*.047}"/>`).join('')).join('');
   return [wash(56,14,630,416,'#249653',light ? .105 : .08),
-    `<g fill="${light?'#248646':'#49cc74'}" mask="url(#rim)">
-      <g transform="translate(116 5)">${blocks}</g>
-      <g transform="translate(1084 635) rotate(180)">${blocks}</g>
+    `<g opacity=".9">
+      <g transform="translate(56 164) rotate(76)">${blocks([' 1o  2','132 3 12','o 12 1 2  1','22 3  1'])}</g>
+      <g transform="translate(1140 442) rotate(-105)">${blocks(['1 2  1o1  1','4 3 12  1',' 22 3 2  1','3  2 1'])}</g>
     </g>`];
 }
 
@@ -84,9 +85,9 @@ function night(light) {
 }
 
 function blossom(light) {
-  const petals = [[318,26,-52,.71],[372,49,49,.4],[557,75,68,.66],[856,26,25,.44],
-    [1170,121,-40,.58],[22,269,62,.58],[1177,398,-42,.84],
-    [38,619,36,.55],[467,616,64,.52],[936,618,-47,.4],[1113,612,50,.76]];
+  const petals = [[318,26,-52,.71],[372,49,49,.4,true],[557,75,68,.66],[856,26,25,.44],
+    [1170,121,-40,.58,true],[22,269,62,.58],[1177,398,-42,.84],
+    [38,619,36,.55],[467,616,64,.52,true],[936,618,-47,.4],[1113,612,50,.76,true]];
   const petal = 'M0 15 C-4 10 -15 -3 -5 -15 Q-2 -14 0 -10 Q3 -14 6 -14 C14 -2 7 11 0 15Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
@@ -94,15 +95,19 @@ function blossom(light) {
     `<defs>
       <linearGradient id="petal" gradientUnits="userSpaceOnUse" x1="-7" y1="-12" x2="5" y2="15">
         <stop stop-color="${light ? '#e84e8d' : '#ff9fca'}"/>
+        <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}"/>
+      </linearGradient>
+      <linearGradient id="fadedPetal" href="#petal">
+        <stop stop-color="${light ? '#e84e8d' : '#ff9fca'}"/>
         <stop offset=".46" stop-color="${light ? '#de70ae' : '#f6adde'}" stop-opacity=".86"/>
         <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}" stop-opacity=".18"/>
       </linearGradient>
     </defs>
-    <g fill="url(#petal)" opacity="${light ? .35 : .4}">
-      <g transform="translate(1156 584) scale(2.45)" opacity=".34" filter="url(#soft)">
+    <g fill="url(#petal)" opacity="${light ? .29 : .34}">
+      <g transform="translate(1156 584) scale(2.45)" opacity=".32" filter="url(#soft)">
         ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${petal}"/>`).join('')}
       </g>
-      ${petals.map(([x,y,r,s])=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
+      ${petals.map(([x,y,r,s,fade])=>`<path fill="url(#${fade?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
     </g>`];
 }
 
@@ -137,7 +142,7 @@ const layers = new Map();
 export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640}={}) {
   if (!Object.hasOwn(patterns, id)) return null;
   // Draw petals in the target viewport so square exports keep the same silhouette.
-  const anchored = dashboard || id === 'sakura';
+  const anchored = dashboard || id === 'sakura' || id === 'moss';
   const size = dashboard ? 'width="100%" height="100%"'
     : anchored ? `width="${width}" height="${height}"`
     : 'width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none"';
@@ -158,8 +163,8 @@ export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640
           <rect width="1200" height="640" fill="url(#sides)"/>
           <rect width="1200" height="640" fill="url(#ends)" opacity=".65" style="mix-blend-mode:screen"/>
         </mask>
-        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"/></filter>
-      </defs>${anchored ? anchoredScene(...layersForTheme, id==='celadon'||id==='glacier') : layersForTheme.join('')}</svg>`;
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.1"/></filter>
+      </defs>${anchored ? anchoredScene(...layersForTheme, id==='celadon'||id==='glacier'||id==='moss') : layersForTheme.join('')}</svg>`;
     layers.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   return layers.get(key);
