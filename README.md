@@ -9,6 +9,7 @@
 - Windows prefers a centered WebView2 window with a draggable title bar, an isolated profile and browser extensions disabled. On supported WebView2 versions, the title bar shares the page theme. High contrast uses the native caption. Chromium app mode and the default browser remain available as fallbacks.
 - Use the button beside Minimize to open Mini. Drag the figures or date range to move the card. Hover over a tile for daily usage. Use the sliders at the top right to change either figure or hide the secondary one. Choose Done to save or press Escape to cancel. Outside the editor, Escape or the expand arrow returns to the dashboard.
 - Hover over a model family to preview its models. Click to filter. Click Peak Day to select that date, or a weekly bar to open its busiest day. Use arrow keys to move between days. The +N badge opens all models for the selected day.
+- Open Insights to see both rows of customizable statistics and the detail groups. Collapse hides them, keeping the chart, recent usage and vendor breakdown visible.
 - Hover over metrics for 320 ms to preview details. Move away to dismiss. Click Installed Skills to search local skills by name or source. The year menu appears once prior years are available.
 - The dashboard uses English. Choose light or dark mode and one of five presets, Glacier / GitHub / Amber / Violet / Sakura. Custom remembers your last color pair. Customize the background and accent with the hue ring, saturation/value square or HEX field.
 

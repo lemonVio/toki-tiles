@@ -105,6 +105,9 @@ try {
       }
     }
   };
+  await page.waitForSelector('.deeper');
+  assert.equal(await page.locator('#milestone-strip:visible, .inline-stat:visible').count(),0);
+  await page.click('.deeper');
   await page.waitForSelector('#milestone-strip [data-stat=peakDay]');
   await checkAlignment();
   await page.click('[data-stat=activeDays]');
@@ -134,8 +137,8 @@ try {
   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/prefs')),page.click('.apply')]);
   await page.reload();
   const peak = page.locator('#milestone-strip [data-stat=peakDay]');
-  await peak.waitFor();
   await page.click('.deeper');
+  await peak.waitFor();
   assert.equal(await page.locator('.patterns,.insight-tab').count(),0);
   assert.equal(await page.locator('.groups .group:visible').count(),3);
   const newest=await page.evaluate(()=>{
@@ -430,12 +433,12 @@ try {
   const originalRange = await page.evaluate(()=>document.querySelector('#chart-inner').__ctx.data.range);
   const previewHeight = height=>page.waitForFunction(h=>document.querySelector('#share-preview-img').naturalHeight===h,height);
   await page.click('button[data-format=year]');
-  await previewHeight(824);
+  await previewHeight(800);
   await page.route('**/api/export',route=>route.fulfill({json:{savedPath:'preview.png'}}),{times:1});
   const exporting=page.waitForRequest('**/api/export');
   await page.click('#btn-share-save');
   const png=Buffer.from((await exporting).postDataJSON().pngBase64.split(',')[1],'base64');
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[3200,1648]);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[3200,1600]);
   await page.click('button[data-format=square]');
   await previewHeight(1600);
   const editPanel = id=>page.click('#share-tools [aria-controls="share-'+id+'"]');
@@ -563,7 +566,7 @@ try {
     assert.equal(await page.isVisible('#range-wrap'), true);
     await page.click('#btn-export');
     await page.click('button[data-format=year]');
-    await previewHeight(824);
+    await previewHeight(800);
     assert.equal(await page.locator('#share-year,[data-for=share-year]').count(),0);
     assert.equal(await page.innerText('button[data-format=year]'),'Year');
     await page.keyboard.press('Escape');
@@ -590,7 +593,9 @@ try {
       new MessageEvent('message', {data: max ? 'maximized:1' : 'maximized:0'})
     ), maximized);
     await page.waitForTimeout(300);
-    await checkAlignment();
+    assert.equal(await page.locator('#milestone-strip:visible').count(),expanded ? 1 : 0);
+    assert.equal(await page.locator('.inline-stat:visible').count(),expanded ? 3 : 0);
+    if (expanded) await checkAlignment();
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const tile = box('.hm-cell');
@@ -635,7 +640,7 @@ try {
   await page.waitForFunction(()=>/^\d{4}$/.test(document.querySelector('#chart-inner').__ctx.data.range));
   await page.click('#btn-export');
   await page.click('button[data-format=year]');
-  await previewHeight(824);
+  await previewHeight(800);
   assert.equal(await page.innerText('button[data-format=year]'),'Year');
   await page.keyboard.press('Escape');
   for(const view of ['total','daily','weekly']){

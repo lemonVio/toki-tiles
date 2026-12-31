@@ -207,7 +207,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   const width = 1600;
   const vendors = activePool ? [] : shareVendors(data.stats.pools);
   const legend = showVendors && vendors.length > 0;
-  const height = square ? width : 484 + (annual ? 136 : 0) + (showStats ? 110 : 0) + (legend ? 94 : 0);
+  const height = square ? width : 484 + (annual ? 112 : 0) + (showStats ? 110 : 0) + (legend ? 94 : 0);
   const canvas = document.createElement('canvas');
   canvas.width = width*SCALE;
   canvas.height = height*SCALE;
@@ -272,7 +272,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   }
   text(heading, innerX + 56, square ? 81 : 83, size, 600, palette.fg, titleLimit);
   if (layout === 'year') {
-    text(period, innerX - 4, 211, singleYear ? 124 : 102, 700, palette.fg, 870);
+    text(period, innerX - 4, 188, singleYear ? 94 : 82, 600, palette.fg, 870);
   }
   let classicSigWidth = 0;
   const drawSignature = async () => {
@@ -309,7 +309,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
         ctx.drawImage(layer, Math.round(x * SCALE) / SCALE, 108 + (h - drawnHeight) / 2, w, drawnHeight);
       } else if (annual) {
         const x = innerRight - w;
-        ctx.drawImage(layer,Math.round(x*SCALE)/SCALE,(calendar?164:119)+(h-drawnHeight)/2,w,drawnHeight);
+        ctx.drawImage(layer,Math.round(x*SCALE)/SCALE,(calendar?164:99)+(h-drawnHeight)/2,w,drawnHeight);
       } else if (legend) {
         const x = innerX;
         const y = (height - 108) - 34 + (h - drawnHeight) / 2;
@@ -336,7 +336,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
         ctx.fillText(label, innerRight, 146);
       } else if (annual) {
         ctx.textAlign = 'right';
-        ctx.fillText(label, innerRight, calendar ? 270 : 206);
+        ctx.fillText(label, innerRight, calendar ? 270 : 186);
       } else if (legend) {
         ctx.textAlign = 'left';
         ctx.fillText(label, innerX, height - 108);
@@ -418,7 +418,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       ctx.textAlign = 'center';
       metrics.forEach(([label, value], i) => {
         const x = innerX + (i+.5) * gridW / metrics.length;
-        const base = annual ? 302 : 166;
+        const base = annual ? 278 : 166;
         text(value, x, base, 44, 650, palette.fg);
         text(label, x, base+39, 24, 500, palette.muted);
       });
@@ -551,7 +551,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     const step = (gridW + gap) / Math.max(52, weekCount);
     const cellSize = step - gap;
     const gridLeft = innerX + (gridW - (weekCount - 1) * step - cellSize) / 2;
-    const gridStartY = (annual ? 136 : 0) + (showStats ? 252 : 142) + Math.max(0, 28 - step) * 3;
+    const gridStartY = (annual ? 112 : 0) + (showStats ? 252 : 142) + Math.max(0, 28 - step) * 3;
 
     for (let idx = 0; idx < data.days.length; idx++) {
       const cell = data.days[idx];

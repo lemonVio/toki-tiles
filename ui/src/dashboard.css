@@ -54,7 +54,11 @@ html[data-size] .milestone-cell+.milestone-cell:before{top:24%;bottom:24%}
 html[data-size] .card-footer{margin-top:12px}
 html[data-size="2"] #insights-section{grid-template-rows:1fr;opacity:1;margin-top:8px;padding:14px 4px 2px;border-top-color:var(--trace-border);pointer-events:auto}
 html[data-size="2"] .card{padding:18px 26px 14px}
-html[data-size="2"] .summary-row .inline-stat{display:none}
+html[data-size="1"] #milestone-strip,
+html[data-size="1"] #summary-row .inline-stat { display: none; }
+html[data-size="1"] #card .deeper { margin-inline: auto; color: var(--trace-fg-muted); }
+html[data-size="1"] #card .deeper:hover { color: var(--trace-fg); }
+html[data-size="1"] #card #chart-wrap { margin-top: clamp(8px, 2dvh, 18px); }
 .bottom-slot{display:grid;align-items:center;min-height:46px;margin-top:6px}
 .bottom-slot>*{grid-area:1/1;min-width:0}
 .bottom-slot .day-drawer-bar{margin:0}

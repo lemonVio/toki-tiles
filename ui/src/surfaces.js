@@ -94,11 +94,12 @@ function blossom(light) {
     `<defs>
       <linearGradient id="petal" gradientUnits="userSpaceOnUse" x1="-7" y1="-12" x2="5" y2="15">
         <stop stop-color="${light ? '#e84e8d' : '#ff9fca'}"/>
-        <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}"/>
+        <stop offset=".46" stop-color="${light ? '#de70ae' : '#f6adde'}" stop-opacity=".86"/>
+        <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}" stop-opacity=".18"/>
       </linearGradient>
     </defs>
-    <g fill="url(#petal)" opacity="${light ? .27 : .31}">
-      <g transform="translate(1156 584) scale(3.2)" opacity=".42" filter="url(#soft)">
+    <g fill="url(#petal)" opacity="${light ? .35 : .4}">
+      <g transform="translate(1156 584) scale(2.45)" opacity=".34" filter="url(#soft)">
         ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${petal}"/>`).join('')}
       </g>
       ${petals.map(([x,y,r,s])=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
@@ -106,16 +107,14 @@ function blossom(light) {
 }
 
 function glacier(light) {
-  const lines = Array.from({length: 9}, (_, i) => {
-    const offset = i * 8;
-    return `<path opacity="${i===3 ? 1 : .5}" transform="translate(${offset} ${offset*.62})"
-      d="M-85 295 C-34 259 -5 232 -3 183 C-1 124 40 105 96 91 S155 32 217 27 S296 53 368 -14 L440 -90"/>`;
-  }).join('');
+  const facets = Array.from({length:5}, (_,i)=>
+    `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#bcf7ff':'#3b91c6'}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
   return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
     + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
     + wash(195,25,364,31,'#e2fbff',light ? .58 : .09,-21),
-    `<g fill="none" stroke="${light ? '#428ec5' : '#a9ecff'}" opacity="${light ? .32 : .27}" mask="url(#rim)">
-      <g>${lines}</g><g transform="translate(1200 640) rotate(180) scale(.84)">${lines}</g>
+    `<g>
+      <g transform="translate(-22 -9) scale(1.25)">${facets}</g>
+      <g transform="translate(1220 644) rotate(180) scale(1.25)" opacity=".94">${facets}</g>
     </g>`];
 }
 
@@ -159,7 +158,7 @@ export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640
           <rect width="1200" height="640" fill="url(#sides)"/>
           <rect width="1200" height="640" fill="url(#ends)" opacity=".65" style="mix-blend-mode:screen"/>
         </mask>
-        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"/></filter>
       </defs>${anchored ? anchoredScene(...layersForTheme, id==='celadon'||id==='glacier') : layersForTheme.join('')}</svg>`;
     layers.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
