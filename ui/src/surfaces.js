@@ -22,44 +22,6 @@ function porcelain(light) {
     </g>`];
 }
 
-function glaze(light) {
-  const ink = light ? '#427c89' : '#b9eced';
-  return [wash(100,-108,740,410,'#82bbc8',light ? .36 : .15)
-    + wash(1050,710,665,495,'#81bfae',light ? .33 : .12)
-    + wash(152,26,390,42,'#fffbed',light ? .63 : .06,-15)
-    + wash(1090,606,420,54,'#ecfff8',light ? .54 : .05,-18),
-    `<g fill="none" stroke="${ink}" opacity="${light ? .23 : .16}" mask="url(#rim)">
-      <path d="M-40 298Q14 57 462 -17M776 666Q1130 602 1233 344"/>
-      <path stroke-width="7" opacity=".32" d="M-42 276Q22 38 443 -19M806 669Q1136 609 1230 370"/>
-      <path stroke-width="2" opacity=".45" d="M-38 329Q0 86 471 -12M697 664Q1104 594 1221 316"/>
-    </g>`];
-}
-
-function ice(light) {
-  const ink=light?'#fff':'#abedff';
-  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
-    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14),
-    `<defs>
-      <linearGradient id="shelf" x2=".25" y2="1">
-        <stop stop-color="${ink}" stop-opacity="0"/>
-        <stop offset=".78" stop-color="${ink}" stop-opacity=".26"/>
-        <stop offset="1" stop-color="${ink}"/>
-      </linearGradient>
-      <g id="ridge" fill="url(#shelf)">
-        <path d="M-20 205 154 52 282 -8H-20Z"/>
-        <path opacity=".55" d="M-20 205 154 52 86 172 -20 307Z"/>
-        <path opacity=".8" d="M154 52 282 -8H472L86 172Z"/>
-        <path opacity=".48" d="M86 172 472 -8 202 76Z"/>
-        <path fill="none" stroke="${ink}" stroke-width="1.2" d="M-20 205 154 52 282 -8M86 172 326 60"/>
-      </g>
-    </defs>
-    <g opacity="${light ? .78 : .32}" mask="url(#rim)">
-      <use href="#ridge"/>
-      <use href="#ridge" transform="translate(1200 640) rotate(180) scale(1.1 .9)"/>
-    </g>`
-    + wash(237,44,326,24,'#e2fbff',light ? .62 : .12,-24)];
-}
-
 function pixels(light) {
   const ink = light ? '#23764b' : '#4cc476';
   const blocks = rows => rows.map((row,y)=>[...row].map((c,x)=>c===' '?'':`
@@ -67,8 +29,8 @@ function pixels(light) {
       fill="${c==='o'?'none':ink}" stroke="${ink}" opacity="${c==='o'?.21:Number(c)*.047}"/>`).join('')).join('');
   return [wash(56,14,630,416,'#249653',light ? .105 : .08),
     `<g opacity=".9">
-      <g transform="translate(76 164) rotate(76)">${blocks([' 1o  2','132 3 12','o 12 1 2  1','22 3  1'])}</g>
-      <g transform="translate(1120 442) rotate(-105)">${blocks(['1 2  1o1  1','4 3 12  1',' 22 3 2  1','3  2 1'])}</g>
+      <g transform="translate(334 4) rotate(-12)">${blocks([' 1o  2','132 3 12','o 12 1 2  1','   3  1'])}</g>
+      <g transform="translate(904 636) rotate(166)">${blocks(['1 2  1o1  1','4 3 12  1',' 22 3 2  1','3  2 1'])}</g>
     </g>`];
 }
 
@@ -98,7 +60,9 @@ function blossom(light) {
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
     Math.hypot((x-866)/460,(y-5)/164) < .94;
-  const petal = 'M0 15 C-4 10 -15 -3 -5 -15 Q-2 -14 0 -10 Q3 -14 6 -14 C14 -2 7 11 0 15Z';
+  // Rounded shoulders and an off-centre notch stay visible at tile scale.
+  const open = 'M.6 15C-1 12-11 5-10-5C-9.5-12-5-16-2-14Q-.6-13 .6-10.6Q3-15 5-14C11-12 12-4 9 2C7 7 2 11 .6 15Z';
+  const turned = 'M-2 15C-2 10-9 3-8-6C-7-12-4-15-1-14L1-10.8Q4-15 6-13C13-7 8 5-2 15Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
@@ -115,9 +79,9 @@ function blossom(light) {
     </defs>
     <g fill="url(#petal)" opacity="${light ? .29 : .34}">
       <g transform="translate(${flower.join(' ')}) scale(2.45)" opacity=".32" filter="url(#soft)">
-        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${petal}"/>`).join('')}
+        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${open}"/>`).join('')}
       </g>
-      ${petals.map(([x,y,r,s])=>`<path fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${petal}"/>`).join('')}
+      ${petals.map(([x,y,r,s])=>`<path fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${s < .6 ? turned : open}"/>`).join('')}
     </g>`];
 }
 
@@ -146,20 +110,17 @@ function anchoredScene(washLayer,art,continuousSides) {
     <defs><g id="decoration">${art}</g></defs>${corners}`;
 }
 
-const patterns = { celadon:glaze, glacier:ice, moss:pixels, violet:night, sakura:blossom };
+const patterns = { celadon:porcelain, glacier, moss:pixels, violet:night, sakura:blossom };
 const layers = new Map();
 
 export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640}={}) {
   if (!Object.hasOwn(patterns, id)) return null;
-  // Draw petals in the target viewport so square exports keep the same silhouette.
-  const anchored = dashboard || id === 'sakura' || id === 'moss';
-  const size = dashboard ? 'width="100%" height="100%"'
-    : anchored ? `width="${width}" height="${height}"`
-    : 'width="1200" height="640" viewBox="0 0 1200 640" preserveAspectRatio="none"';
+  // Only the viewport changes between the dashboard and the export canvas.
+  const size = dashboard ? 'width="100%" height="100%"' : `width="${width}" height="${height}"`;
   const key = id + light + size;
   if (!layers.has(key)) {
-    const draw = dashboard && id==='celadon' ? porcelain : dashboard && id==='glacier' ? glacier : patterns[id];
-    const layersForTheme = draw(light);
+    const layersForTheme = patterns[id](light);
+    const continuous = ['celadon', 'glacier', 'moss'].includes(id);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size}>
       <defs>
         <radialGradient id="wash"><stop stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
@@ -174,7 +135,7 @@ export function surfaceLayer(id, light, {dashboard=false, width=1200, height=640
           <rect width="1200" height="640" fill="url(#ends)" opacity=".65" style="mix-blend-mode:screen"/>
         </mask>
         <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.1"/></filter>
-      </defs>${anchored ? anchoredScene(...layersForTheme, id==='celadon'||id==='glacier'||id==='moss') : layersForTheme.join('')}</svg>`;
+      </defs>${anchoredScene(...layersForTheme, continuous)}</svg>`;
     layers.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   return layers.get(key);

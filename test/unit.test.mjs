@@ -38,6 +38,21 @@ test('every preset has distinct light and dark artwork and a saved pattern', () 
   assert.equal(surfaceLayer('plain', false), null);
 });
 
+test('every preset uses the same artwork on the dashboard and across export shapes', () => {
+  const inner = url => {
+    const svg = decodeURIComponent(url);
+    return svg.slice(svg.indexOf('>') + 1);
+  };
+  for (const {id} of THEME_PRESETS) {
+    for (const light of [true, false]) {
+      const dashboard = inner(surfaceLayer(id, light, {dashboard:true}));
+      for (const height of [688, 800, 1600]) {
+        assert.equal(inner(surfaceLayer(id, light, {width:1600, height})), dashboard, id);
+      }
+    }
+  }
+});
+
 test('Sakura scales the wash but preserves petal proportions across share formats', () => {
   for (const height of [688, 800, 1600]) {
     const layer = surfaceLayer('sakura', false, {width:1600, height});
