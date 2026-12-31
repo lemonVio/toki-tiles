@@ -1639,8 +1639,8 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
 .desktop .modal-panel { max-height: calc(100dvh - 58px); }
 .milestone-cell[aria-pressed="true"] .milestone-label { font-variant-numeric: tabular-nums; }
 
-:root[data-palette="glacier"] .stage { --trace-sky: #143861; --trace-horizon: #142840; }
-:root[data-palette="glacier"][data-color-scheme="light"] .stage { --trace-sky: #abdcff; --trace-horizon: #a0f1ef; }
+:root[data-palette="glacier"] .stage { --trace-sky: #18385d; --trace-horizon: #16283e; }
+:root[data-palette="glacier"][data-color-scheme="light"] .stage { --trace-sky: #b3dbf7; --trace-horizon: #a8e9e7; }
 .modal-backdrop:not(.hidden) .modal-panel { animation: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 .modal-panel {
   max-width: min(872px, calc((100dvh - 216px) * 2.32 + 40px));

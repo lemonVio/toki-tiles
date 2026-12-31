@@ -67,9 +67,10 @@ function blossom(light) {
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
     Math.hypot((x-866)/460,(y-5)/164) < .94;
-  // A shallow cut, convex outer edge and swept-in base give each petal its twist.
-  const open = 'M6 15C1 10-7 10-10 1C-12-5-9-11-6-15L-2-11.7 .8-15C9-10 10-3 7 5Q5 11 6 15Z';
-  const turned = 'M-7 14C-2 8-7 1-3-8Q0-13 5-15L6-11 10-12C11-3 8 4 2 8Q-4 11-7 14Z';
+  // Round the tips around a small offset cleft. The distant flower keeps a broad silhouette.
+  const broad = 'M4 15C0 10-9 8-10-2Q-10-10-4-15L-.5-11.2 3-14.5C13-7 9 2 6 7Q4 11 4 15Z';
+  const open = 'M3 15C0 10-10 7-10-2Q-10-10-4.6-14.4Q-3.6-15.2-2.8-14.2L-.1-10.3Q1-12.6 3-14.2Q4-15 5-14C12-7 9 2 5.7 7Q3.2 11 3 15Z';
+  const turned = 'M-6 14C-2 8-7 0-3-9Q-1-13 2-14.5Q2.8-15 3-14L3.3-10.5 6-12.6Q7-13.3 7.5-12C11-4 4 6-6 14Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
@@ -86,7 +87,7 @@ function blossom(light) {
     </defs>
     <g fill="url(#petal)" opacity="${light ? .29 : .34}">
       <g transform="translate(${flower.join(' ')}) scale(2.45)" opacity=".32" filter="url(#soft)">
-        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${open}"/>`).join('')}
+        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${broad}"/>`).join('')}
       </g>
       ${petals.map(([x,y,r,s])=>`<path fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${s < .6 ? turned : open}"/>`).join('')}
     </g>`];
@@ -95,8 +96,8 @@ function blossom(light) {
 function glacier(light) {
   const facets = Array.from({length:5}, (_,i)=>
     `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#bcf7ff':'#3b91c6'}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
-  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
-    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
+  return [wash(95,12,755,465,light ? '#498dcd' : '#408dd5',light ? .29 : .22)
+    + wash(1155,604,600,500,light ? '#53d0d5' : '#4bd8dd',light ? .23 : .14)
     + wash(195,25,364,31,'#e2fbff',light ? .58 : .09,-21),
     `<g>
       <g transform="translate(-22 -9) scale(1.25)">${facets}</g>

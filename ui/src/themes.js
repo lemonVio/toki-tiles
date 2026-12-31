@@ -27,8 +27,8 @@ const RAMPS = {
     light: '#abcbd4 #bdd5d4 #dee9eb #a9cdd6 #81b0bc #508797 #305e6c',
   },
   glacier: {
-    dark: '#144476 #104560 #141d29 #19466d #2566a0 #409ee6 #99d7fc',
-    light: '#add8ff #b0ecee #e8eff5 #abd2f1 #7bb7e8 #368acb #185f9e',
+    dark: '#194471 #14445c #141d29 #19466d #2566a0 #409ee6 #99d7fc',
+    light: '#b5d8f7 #b6e6e8 #e8eff5 #abd2f1 #7bb7e8 #368acb #185f9e',
   },
   moss: {
     dark: '#163628 #132535 #202831 #10432b #156638 #29a351 #65dc80',
