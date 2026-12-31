@@ -61,20 +61,21 @@ function night(light) {
 
 function blossom(light) {
   const flower = [1156,584];
-  const petals = [[318,26,-52,.71],[372,49,49,.4],[557,75,68,.66],[856,26,25,.44],
-    [1170,121,-40,.58],[22,269,62,.58],[1177,398,-42,.84],
-    [38,619,36,.55],[467,616,64,.52],[936,618,-47,.4],[1113,612,50,.76]];
+  // Follow a loose arc across the top, with a smaller drift by the flower.
+  const petals = [
+    [286,23,34,.48], [393,37,62,.81], [459,29,88,.44], [562,62,39,.63],
+    [20,225,57,.56], [1177,168,21,.48],
+    [1174,423,42,.76], [1163,459,74,.44], [1051,617,97,.61],
+    [212,624,68,.52],
+  ];
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
     Math.hypot((x-866)/460,(y-5)/164) < .94;
-  // Round the tips around a small offset cleft. The distant flower keeps a broad silhouette.
-  const broad = 'M4 15C0 10-9 8-10-2Q-10-10-4-15L-.5-11.2 3-14.5C13-7 9 2 6 7Q4 11 4 15Z';
-  const open = 'M3 15C0 10-10 7-10-2Q-10-10-4.6-14.4Q-3.6-15.2-2.8-14.2L-.1-10.3Q1-12.6 3-14.2Q4-15 5-14C12-7 9 2 5.7 7Q3.2 11 3 15Z';
-  const turned = 'M-6 14C-2 8-7 0-3-9Q-1-13 2-14.5Q2.8-15 3-14L3.3-10.5 6-12.6Q7-13.3 7.5-12C11-4 4 6-6 14Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
     `<defs>
+      <path id="yamazakura" d="M-3 15C-2 9-12-1-7-11Q-5-14-2-15L.3-9.8Q2-13 5-14.4C11-9 10 0 4 6Q-1 11-3 15Z"/>
       <linearGradient id="petal" gradientUnits="userSpaceOnUse" x1="-7" y1="-12" x2="5" y2="15">
         <stop stop-color="${light ? '#e84e8d' : '#ff9fca'}"/>
         <stop offset="1" stop-color="${light ? '#a481ee' : '#bf9bff'}"/>
@@ -87,9 +88,9 @@ function blossom(light) {
     </defs>
     <g fill="url(#petal)" opacity="${light ? .29 : .34}">
       <g transform="translate(${flower.join(' ')}) scale(2.45)" opacity=".32" filter="url(#soft)">
-        ${[0,72,144,216,288].map(r=>`<path transform="rotate(${r}) translate(0 -15)" d="${broad}"/>`).join('')}
+        ${[0,72,144,216,288].map(r=>`<use href="#yamazakura" transform="rotate(${r}) translate(3 -15)"/>`).join('')}
       </g>
-      ${petals.map(([x,y,r,s])=>`<path fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${s < .6 ? turned : open}"/>`).join('')}
+      ${petals.map(([x,y,r,s])=>`<use href="#yamazakura" fill="url(#${recedes(x,y)?'fadedPetal':'petal'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`).join('')}
     </g>`];
 }
 
