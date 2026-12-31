@@ -20,6 +20,17 @@ export function anchorPanel(panel, button) {
 function attachRimLight(chart) {
   const rim = make('span', 'glass-rim');
   chart.prepend(rim);
+  // Let the entry glint settle once, even when moving across many dates.
+  let settle;
+  chart.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    rim.classList.add('entering');
+    settle = setTimeout(() => rim.classList.remove('entering'), 320);
+  });
+  chart.addEventListener('pointerleave', () => {
+    clearTimeout(settle);
+    rim.classList.remove('entering');
+  });
   let frame, x, y;
   chart.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;

@@ -660,8 +660,15 @@ button {
     opacity: 0;
     transition: opacity .24s ease-out, background-position .18s ease-out;
   }
-  .chart-wrap:hover .glass-rim { opacity: .19; }
-  :root[data-color-scheme="light"] .chart-wrap:hover .glass-rim { opacity: .38; }
+  :root[data-color-scheme="light"] .glass-rim { --rim-peak: .38; }
+  .chart-wrap:hover .glass-rim {
+    opacity: calc(var(--rim-peak, .19) * .38);
+    transition-duration: .85s, .18s;
+  }
+  .chart-wrap:hover .glass-rim.entering {
+    opacity: var(--rim-peak, .19);
+    transition-duration: .24s, .18s;
+  }
 }
 
 .chart-inner {

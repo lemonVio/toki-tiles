@@ -8,10 +8,10 @@ function porcelain(light) {
   const main='M-3 131L39 118 67 70 142 49 177 -5 M39 118Q75 132 93 163L70 225 10 251 -3 239 M10 251L31 329 0 359M67 70L53 34 0 17M53 34L69 -5M142 49Q163 81 209 83L238 31 214 -6M238 31L327 12 343 -5M209 83L240 157 206 189 146 175 93 163M146 175L143 115 175 74M70 225L108 276 90 342 31 329M327 12L350 48 434 58 483 -7M350 48L317 95 267 88 238 31M434 58L442 103';
   const hair='M16 22L19 72 55 91M19 72L-4 90M39 118L13 161 21 199 70 225M21 199L-6 205M103 60L110 36 96 -6M110 36L152 36M93 163L81 117 105 94 143 115M105 94L103 60M189 80L190 23 166 10M190 23L225 11M262 26L283 60 340 62M283 60L267 88M390 53L409 10 369 -3M409 10L459 24M31 329L53 289 32 242M53 289L102 302M93 163L124 209 170 183M124 209L88 251';
   // A lighter lip beside each seam catches light through the glaze.
-  const glaze = wash(95,26,640,402,'#62a9b6',light ? .41 : .17,-13)
-    + wash(1100,656,690,480,'#78bbaf',light ? .4 : .16,-17)
-    + wash(360,50,455,146,'#fbffed',light ? .54 : .058,-15)
-    + wash(978,593,371,119,'#e1f6dc',light ? .51 : .046,-27);
+  const glaze = wash(84,0,805,526,'#69acb7',light ? .29 : .12,-13)
+    + wash(1120,656,804,546,'#82bdb2',light ? .26 : .11,-17)
+    + wash(358,-52,630,317,'#f9ffed',light ? .26 : .033,-12)
+    + wash(1030,682,522,340,'#e4f6e1',light ? .22 : .029,-20);
   return [glaze,
     `<defs>
       <g id="fissures" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -26,11 +26,7 @@ function porcelain(light) {
     <g mask="url(#rim)">
       <use href="#crackle" transform="translate(.6 .88)" stroke="${light?'#fffbea':'#061620'}" opacity="${light?.87:.6}"/>
       <use href="#crackle" stroke="${light?'#2f6664':'#8ccac7'}" opacity="${light?.31:.24}"/>
-    </g>
-    ${wash(192,17,165,33,'#fffbe7',light ? .72 : .137,-14)}
-    ${wash(208,15,81,8,'#fffff5',light ? .76 : .14,-14)}
-    ${wash(1171,552,129,31,'#e5fff4',light ? .64 : .099,-47)}
-    ${wash(1180,545,61,7,'#fffff4',light ? .59 : .077,-47)}`];
+    </g>`];
 }
 
 function pixels(light) {
@@ -71,9 +67,9 @@ function blossom(light) {
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
     Math.hypot((x-866)/460,(y-5)/164) < .94;
-  // Offset the cleft toward the windward tip. Side views have one folded lip.
-  const open = 'M-3 15C-2 9-12-1-7-11Q-5-14-2-15L.3-9.8Q2-13 5-14.4C11-9 10 0 4 6Q-1 11-3 15Z';
-  const turned = 'M-6 14C-2 8-6 0-3-9Q-1-13 2-15L2.5-10.5 6-13C11-4 4 6-6 14Z';
+  // A shallow cut, convex outer edge and swept-in base give each petal its twist.
+  const open = 'M6 15C1 10-7 10-10 1C-12-5-9-11-6-15L-2-11.7 .8-15C9-10 10-3 7 5Q5 11 6 15Z';
+  const turned = 'M-7 14C-2 8-7 1-3-8Q0-13 5-15L6-11 10-12C11-3 8 4 2 8Q-4 11-7 14Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
@@ -98,11 +94,10 @@ function blossom(light) {
 
 function glacier(light) {
   const facets = Array.from({length:5}, (_,i)=>
-    `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#f7ffff':(light?'#82b5dc':'#90d7ff')}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
-  return [wash(95,12,745,470,'#679fd8',light ? .19 : .16)
-    + wash(1155,604,600,500,'#72dfef',light ? .15 : .095)
-    + wash(155,35,442,76,'#e9fbff',light ? .83 : .26,-17)
-    + wash(1085,604,362,100,'#e9fbff',light ? .72 : .16,-22),
+    `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#bcf7ff':'#3b91c6'}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
+  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
+    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
+    + wash(195,25,364,31,'#e2fbff',light ? .58 : .09,-21),
     `<g>
       <g transform="translate(-22 -9) scale(1.25)">${facets}</g>
       <g transform="translate(1220 644) rotate(180) scale(1.25)" opacity=".94">${facets}</g>
