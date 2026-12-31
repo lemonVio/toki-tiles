@@ -32,13 +32,18 @@ Start with the question someone can answer after the change. Explain why the cho
 ## Development Commands
 
 ```bash
-npm install        # install devDependencies for building dist/app.html
+npm ci             # install locked development dependencies
 npm run build      # bundle ui/src/* -> dist/app.html
 npm run build:icon # regenerate multi-size assets/icon.ico
 npm run build:windows # build the optional WinForms host using .NET SDK on Windows
 npm test           # run adapter and engine tests
+npm run test:package # build, pack and test an offline installation
 node test/browser.mjs # optional, needs Playwright and Edge or TEST_BROWSER=chrome
 ```
+
+## Before publishing
+
+Use a clean checkout. Run the tests above and build the optional Windows host before packing if the release includes it. Run `npm pack` and inspect the archive file list. The prepack step builds the UI and collects the installed license texts in `dist/THIRD_PARTY_NOTICES.txt`. Keep these notices with the UI. Use synthetic records for screenshots. Never attach a local profile, trace cache, session logs, signature files or raw JSON output to a release or bug report.
 
 ## Data flow
 

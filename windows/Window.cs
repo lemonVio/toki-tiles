@@ -40,8 +40,13 @@ internal sealed class TilesWindow : Form
     Rectangle fullBounds;
     int compactHeight, compactWidth, expandedHeight;
     Timer resizeTimer;
-    int animStartTop, animStartH, animTargetTop, animTargetH, animStep;
-    const int AnimSteps = 12;
+    int animStartTop, animStartH, animTargetTop, animTargetH;
+    const int CompactWidth = 1040, CompactHeight = 420;
+    readonly System.Diagnostics.Stopwatch resizeClock = new System.Diagnostics.Stopwatch();
+
+    [DllImport("user32.dll")]
+    static extern bool SystemParametersInfo(uint action, uint param, out int value, uint flags);
+
     WebView2 view;
 
     protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
@@ -137,15 +142,14 @@ internal sealed class TilesWindow : Form
             resizeTimer = new Timer { Interval = 15 };
             resizeTimer.Tick += (s, e) =>
             {
-                animStep++;
-                if (animStep >= AnimSteps || WindowState != FormWindowState.Normal)
+                double t = resizeClock.Elapsed.TotalMilliseconds / 230.0;
+                if (t >= 1 || WindowState != FormWindowState.Normal)
                 {
                     resizeTimer.Stop();
                     if (WindowState == FormWindowState.Normal)
                         Bounds = new Rectangle(Left, animTargetTop, Width, animTargetH);
                     return;
                 }
-                double t = (double)animStep / AnimSteps;
                 double ease = 1.0 - Math.Pow(1.0 - t, 3.0);
                 int h = (int)Math.Round(animStartH + (animTargetH - animStartH) * ease);
                 int y = (int)Math.Round(animStartTop + (animTargetTop - animStartTop) * ease);
@@ -157,8 +161,14 @@ internal sealed class TilesWindow : Form
         animStartH = Height;
         animTargetTop = targetTop;
         animTargetH = targetH;
-        animStep = 0;
-        if (Math.Abs(animTargetH - animStartH) < 4 && Math.Abs(animTargetTop - animStartTop) < 4) return;
+        const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
+        if ((SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, out int enabled, 0) && enabled == 0) ||
+            (Math.Abs(targetH - Height) < 4 && Math.Abs(targetTop - Top) < 4))
+        {
+            Bounds = new Rectangle(Left, targetTop, Width, targetH);
+            return;
+        }
+        resizeClock.Restart();
         resizeTimer.Start();
     }
 
@@ -189,7 +199,7 @@ internal sealed class TilesWindow : Form
             bool restore = expandedHeight > 0 && Math.Abs(curH - expandedHeight) < 16
                 && Width == compactWidth && compactHeight >= MinimumSize.Height;
             int compact = restore ? compactHeight : Math.Max(MinimumSize.Height,
-                Math.Min((int)(650 * scale), (int)Math.Round(Width * 500.0 / 1040)));
+                Math.Min((int)(650 * scale), (int)Math.Round(Width * (double)CompactHeight / CompactWidth)));
             if (compact < curH)
             {
                 int targetTop = Math.Min(Top, Math.Max(area.Top, area.Bottom - compact));
@@ -290,15 +300,13 @@ internal sealed class TilesWindow : Form
         using (var g = Graphics.FromHwnd(IntPtr.Zero))
         {
             var scale = g.DpiX / 96f;
-            int w = Math.Min((int)(1040 * scale), (int)(area.Width * .94));
-            int h = Math.Min((int)(500 * scale), (int)(area.Height * .94));
-            MinimumSize = new Size(Math.Min(w, (int)(740 * scale)), Math.Min(h, (int)(450 * scale)));
+            int w = Math.Min((int)(CompactWidth * scale), (int)(area.Width * .94));
+            int h = Math.Min((int)(CompactHeight * scale), (int)(area.Height * .94));
+            MinimumSize = new Size(Math.Min(w, (int)(740 * scale)), Math.Min(h, (int)(420 * scale)));
             if (IsRectVisible(fullBounds))
             {
                 int cw = Math.Max(MinimumSize.Width, fullBounds.Width);
                 int ch = Math.Max(MinimumSize.Height, fullBounds.Height);
-                // Self-heal a previously persisted auto-expanded Insights height or tight legacy compact height.
-                if (Math.Abs(ch - (int)(680 * scale)) < 16 || Math.Abs(ch - (int)(685 * scale)) < 16 || Math.Abs(ch - (int)(490 * scale)) < 8) ch = h;
                 Bounds = new Rectangle(fullBounds.X, fullBounds.Y, cw, ch);
             }
             else

@@ -633,16 +633,36 @@ button {
     linear-gradient(155deg, #ffffff0c, #ffffff04 55%, #ffffff09),
     color-mix(in srgb, var(--trace-card) 13%, transparent);
   box-shadow: inset 0 1px #ffffff20, inset 0 0 0 1px #ffffff09, 0 4px 12px #040d180e;
-  backdrop-filter: blur(5px) saturate(112%);
-  -webkit-backdrop-filter: blur(5px) saturate(112%);
+  backdrop-filter: blur(2.5px) saturate(112%);
+  -webkit-backdrop-filter: blur(2.5px) saturate(112%);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
 }
 
 :root[data-color-scheme="light"] .chart-wrap {
-  background: linear-gradient(156deg, #ffffff59, #ffffff1c 66%, #ffffff36);
+  background:
+    linear-gradient(156deg, #ffffff54, #ffffff1a 66%, #ffffff30),
+    color-mix(in srgb, var(--trace-card) 20%, transparent);
   box-shadow: inset 0 1px #ffffffba, inset 0 0 0 1px #ffffff51, 0 5px 16px #2335470b;
+}
+
+.chart-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(138deg, color-mix(in srgb, var(--hm-3) 34%, #ffffff4a), transparent 34%, transparent 66%, color-mix(in srgb, var(--hm-3) 26%, #ffffff26));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: .92;
+}
+:root[data-color-scheme="light"] .chart-wrap::after {
+  background: linear-gradient(138deg, #ffffffeb, color-mix(in srgb, var(--hm-2) 26%, transparent) 38%, color-mix(in srgb, var(--hm-2) 22%, transparent) 64%, #ffffffc8);
 }
 
 .glass-rim { display: none; }
@@ -1388,22 +1408,25 @@ button {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.20);
 }
 .popover-menu, .tooltip, .cselect-menu {
-  background: color-mix(in srgb, var(--trace-card) 78%, transparent);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  background: color-mix(in srgb, var(--trace-card) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid color-mix(in srgb, var(--trace-fg) 13%, transparent);
   border-radius: 13px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--trace-tooltip-inset);
+  box-shadow: inset 0 1px 0 #ffffff1c, 0 4px 10px #0001, 0 14px 36px #02071330;
 }
 :root[data-color-scheme="light"] .popover-menu,
 :root[data-color-scheme="light"] .tooltip,
 :root[data-color-scheme="light"] .cselect-menu {
-  background: color-mix(in srgb, var(--trace-card) 86%, transparent);
-  box-shadow: 0 12px 32px rgba(15, 28, 34, 0.12), 0 2px 6px rgba(15, 28, 34, 0.06), inset 0 1px 0 var(--trace-tooltip-inset);
+  background: color-mix(in srgb, var(--trace-card) 84%, transparent);
+  border-color: rgba(15, 28, 34, 0.08);
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 2px 6px #1828400a, 0 12px 30px #18284018;
 }
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(-3px) scale(0.985); }
 }
-.popover-menu:not(.hidden) {
+.popover-menu:not(.hidden),
+.cselect-menu:not(.hidden) {
   animation: pop-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -1412,6 +1435,7 @@ button {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+  .chart-wrap::after { display: none; }
 }
 .preset-btn { justify-content: flex-start; gap: 8px; padding: 5px 9px; }
 .theme-popover { gap: 9px; }
@@ -1472,7 +1496,7 @@ button {
 :root[data-color-scheme="light"] .modal-panel {
   box-shadow: 0 18px 48px rgba(15, 28, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
-#source-details[open] { display: flex; flex-direction: column; animation: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+#source-details[open] { display: flex; flex-direction: column; }
 #source-details::backdrop { background: rgba(6, 10, 16, 0.50); backdrop-filter: blur(5px); }
 #source-details h2 { font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
 #source-details :is(p,small), #coverage-time {
@@ -1576,7 +1600,7 @@ button {
 }
 .swatch-custom-btn { border-style: solid; }
 .tooltip { text-shadow: none; }
-.pool-more, .pattern-choice {
+.pool-more {
   color: var(--trace-fg-muted);
   background: transparent;
   border: 0;
@@ -1601,8 +1625,6 @@ button {
 #pool-menu .family-heading{margin:4px 8px 2px;border-top:1px solid var(--trace-border);padding-top:7px;font-size:11px;color:var(--trace-fg-muted)}
 #pool-menu .pool-dot{filter:none;width:7px;height:7px}
 #pool-menu .popover-item:focus-visible{outline-offset:-2px}
-.pattern-choice option { background: var(--trace-card); color: var(--trace-fg); }
-.pattern-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 .milestone-cell[aria-pressed="true"]:not(:hover) { background: transparent; }
 
 .month-plot { display: flex; align-items: end; justify-content: space-between; gap: 4px; margin: 4px 0 8px; }
@@ -1722,7 +1744,7 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
 .quota-item strong, .metric-val, .milestone-value { font-variant-numeric: tabular-nums; }
 
 
-.share-options[hidden] { display:none; }
+.share-options[hidden], html[data-palette=gradient] [data-for="share-pattern"] { display:none; }
 .share-design:not([hidden]) {
   display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:8px; margin:0 4% 16px;
 }
@@ -1788,8 +1810,22 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
   width:16px;height:16px;border-radius:50%;border:1px solid var(--trace-border);
 }
 #share-ink i {width:23px;border-radius:6px}
-#ink-controls span {font:12px var(--trace-mono)}
-#ink-controls .btn[aria-expanded=true] {border-color:var(--trace-accent)}
+#ink-strip {display:flex;align-items:center;min-width:0;border-radius:18px;background:color-mix(in srgb,var(--trace-fg) 5%, transparent)}
+#share-text #ink-strip .btn, #share-text #ink-swap, #share-text #ink-reset {
+  background:transparent;border:0;box-shadow:none;color:var(--trace-fg-muted);height:32px;
+}
+#share-text #ink-strip .btn, #share-text #ink-swap {width:32px;padding:0;justify-content:center;border-radius:50%;flex:none}
+#share-text :is(#ink-swap,#ink-reset):hover {color:var(--trace-fg);background:var(--trace-border)}
+#ink-strip .btn i {width:17px;height:17px;box-shadow:inset 0 0 0 1px #ffffff26}
+#ink-strip .btn:is(:hover,[aria-expanded=true]) i {outline:1px solid var(--trace-fg-muted);outline-offset:2px}
+#ink-balance {appearance:none;width:clamp(76px,11vw,132px);min-width:50px;height:32px;margin:0;cursor:pointer;background:transparent}
+#ink-balance::-webkit-slider-runnable-track {height:4px;border-radius:4px;background:var(--ink-ramp)}
+#ink-balance::-webkit-slider-thumb {appearance:none;width:12px;height:12px;border-radius:50%;background:var(--trace-card);border:2px solid var(--trace-fg);margin-top:-4px;box-shadow:0 1px 3px #0004}
+#ink-balance:focus-visible {outline:none}
+#ink-balance:focus-visible::-webkit-slider-thumb {outline:2px solid var(--trace-accent);outline-offset:2px}
+#ink-balance:focus-visible::-moz-range-thumb {outline:2px solid var(--trace-accent);outline-offset:2px}
+#ink-balance::-moz-range-track {height:4px;border-radius:8px;background:var(--ink-ramp)}
+#ink-controls {flex-wrap:wrap}
 #ink-picker {
   position:absolute;bottom:calc(100% + 9px);left:0;z-index:2;
   padding:12px;background:var(--trace-card);border:1px solid var(--trace-border);border-radius:15px;
@@ -1812,15 +1848,14 @@ html.maximized #titlebar { padding-inline: 20px 10px; }
 }
 
 /* Keep the full artwork inside the window at every aspect ratio. */
-html:not([data-preview-old])[data-palette]:not([data-palette=plain]) .stage,
-html:not([data-preview-old])[data-palette]:not([data-palette=plain]) #titlebar { background: transparent; }
+html:not([data-preview-old])[data-palette] .stage,
+html:not([data-preview-old])[data-palette] #titlebar { background: transparent; }
 html.desktop body,
-html:not([data-preview-old])[data-palette]:not([data-palette=plain]) body {
-  background:
-    var(--scene, none) center / 100% 100% no-repeat,
-    linear-gradient(135deg, color-mix(in srgb, var(--trace-sky) 43%, var(--trace-card)),
+html:not([data-preview-old])[data-palette] body {
+  --window-wash: linear-gradient(135deg, color-mix(in srgb, var(--trace-sky) 43%, var(--trace-card)),
       color-mix(in srgb, var(--trace-canvas) 70%, var(--trace-card)) 54%,
       color-mix(in srgb, var(--trace-horizon) 46%, var(--trace-card)));
+  background: var(--scene, none) center / 100% 100% no-repeat, var(--window-wash);
   background-color: var(--trace-canvas);
 }
 
@@ -1956,18 +1991,6 @@ html:not([data-preview-old])[data-palette]:not([data-palette=plain]) body {
   width: 92px;
   height: 30px;
 }
-.theme-modal-panel .pattern-row {
-  padding-top: 10px;
-  border-top: 1px solid var(--trace-border);
-  color: var(--trace-fg-muted);
-}
-.theme-modal-panel .pattern-choice-wrap .cselect-trigger {
-  height: 30px;
-  padding-inline: 10px;
-  color: var(--trace-fg);
-  background: var(--trace-canvas);
-  border-color: var(--trace-border);
-}
 .theme-modal-panel .theme-reset-btn {
   color: var(--trace-fg-muted);
   font-size: 12px;
@@ -1979,13 +2002,13 @@ html:not([data-preview-old])[data-palette]:not([data-palette=plain]) body {
   background: color-mix(in srgb, var(--trace-fg) 7%, transparent);
 }
 
-/* Unified frosted modal surfaces across all 4 dialogs */
+/* Unified frosted modal surfaces across full-backdrop dialogs */
 .modal-panel,
 #source-details,
 .metric-editor {
   background: color-mix(in srgb, var(--trace-card) 88%, transparent);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
   border: 1px solid color-mix(in srgb, var(--hm-4) 14%, var(--trace-card-border));
 }
 
@@ -2052,16 +2075,6 @@ html.desktop #titlebar {
 }
 .cselect-trigger.open svg {
   transform: rotate(180deg);
-}
-.cselect-wrap-pattern-choice .cselect-trigger,
-.pattern-choice-wrap .cselect-trigger {
-  height: 26px;
-  padding-inline: 8px;
-  border-radius: 7px;
-  font-size: 11.5px;
-  background: color-mix(in srgb, var(--trace-tooltip-fg) 6%, transparent);
-  border-color: color-mix(in srgb, var(--trace-tooltip-fg) 14%, transparent);
-  color: var(--trace-tooltip-fg);
 }
 .cselect-menu {
   position: fixed;

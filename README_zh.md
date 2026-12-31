@@ -4,16 +4,23 @@
 
 **toki-tiles** 从本机 AI 工具的会话记录生成 Token 热力图、用量统计和 PNG 分享卡。程序只读访问来源文件。CLI 和本地看板不需要厂商密钥，不调用厂商接口。桌面版通过本机回环地址与 Node.js 通信。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" alt="模拟数据下的活动热力图与展开的用量统计" width="1040">
+</picture>
+
+截图使用模拟数据。
+
 ## 界面与操作
 
-- Windows 优先使用 WebView2 独立窗口，在鼠标所在屏幕的工作区居中。支持的 WebView2 版本中，标题栏和内容一起换色。高对比度模式使用系统标题栏。不加载个人浏览器扩展。若组件不可用，会尝试 Chromium 应用窗口，最后使用默认浏览器。
-- 点最小化左边的按钮打开 Mini 卡片。拖动左侧数字或日期行移动卡片，悬停格子查看当天用量。右上角的调节按钮可更换主数字和辅助数字，选中辅助数字后可用 Hide 隐藏。Done 保存，Esc 取消编辑。平时按 Esc 或点展开箭头返回完整看板。
+- Windows 优先使用 WebView2 独立窗口，首次使用时按显示缩放以 1040 × 420 打开，受工作区大小限制。之后优先恢复上次的窗口位置和尺寸。支持的 WebView2 版本中，标题栏和内容一起换色。高对比度模式使用系统标题栏。不加载个人浏览器扩展。若组件不可用，会尝试 Chromium 应用窗口，最后使用默认浏览器。
 - 悬停在模型系列上预览具体模型，单击筛选，再点取消。点击「单日用量峰值」打开当天详情，点击周柱打开那周的峰值日。「+N」显示其余模型的数量，点击可看当天所有模型的用量。
 - 点击 Peak Day、Longest Streak 或 Current Streak 高亮对应日期，再点一次或按 Esc 取消。悬停在 Sessions · Active Days 上查看每月活跃天数。
-- 分享预览沿用主界面的日期范围和筛选条件，可选 Classic、Year、Calendar 或 Orbit。后三种版式的标题按筛选后有用量的年份显示，例如 2026 或 2025–2026。右上角保留完整日期范围。可修改标题，分别隐藏统计数字和厂商信息。
+- 分享卡沿用主界面的来源和模型筛选。Classic、Calendar 和 Orbit 保留所选日期范围。Year 按所选年份或范围内有用量的年份生成自然年年鉴，重新统计整年数据，逐年绘制周一开始的网格，年外留空。主界面日期范围不变。可修改标题，分别隐藏统计数字和厂商信息。
+- 在 Text 里选 Signature file 可预览并应用透明 PNG 或 SVG。图片签名和输入的名字都可以用 Ink 调色。Solid 在浅色卡上默认用黑色，在深色卡上默认用白色。Gradient 和 Soft fade 默认跟随主题。点击滑杆两端的圆点选色，向右拖会延长起始色的纯色段，向左拖则更早到达结束色。渐变中点默认设在 65%，前 30% 保持起始色，之后先慢后快，再柔和收尾。方向键每次移动渐变中点一个百分点。包括 Custom 在内，每个主题的浅色和深色模式分别保存签名配色。Soft fade 末端保留约 65% 不透明度。Ink 中的 Reset 只恢复当前主题和明暗模式的默认签名配色，并将渐变中点恢复到 65%，保留签名样式和文件。外观页 Reset 不影响签名设置。纯白单色签名在浅色卡上、纯黑单色签名在深色卡上会自动改用文字颜色。
 - 点击 Insights 展开图表上方的五项统计和下方的详细分析。收起后仍显示 Insights 左侧的三项自定义统计。
-- 统计项悬停约 320 毫秒预览，移开后关闭。点击 Installed Skills 可按名称或来源搜索本机技能。有往年数据时显示年份菜单。日期选中后可以用方向键移动。左右跨周，上下跨天。
-- 界面使用英语。外观菜单支持深浅模式和五个预设主题（Glacier / GitHub / Amber / Violet / Sakura）。Custom 会记住上次自定义的背景色与主色。点击色板旁的加号，拖动外环选色相，内方块调整饱和度和明度，也可直接输入 HEX。
+- 统计项悬停约 200 毫秒预览，移开后关闭。点击 Installed Skills 可按名称或来源搜索本机技能。有往年数据时显示年份菜单。日期选中后可以用方向键移动。左右跨周，上下跨天。
+- 界面使用英语。外观菜单支持深浅模式和五个预设主题（Celadon / Glacier / Moss / Violet / Sakura）。Custom 会记住背景色与主色，自动为主界面和分享卡生成柔和渐变。点击色板旁的加号，拖动外环选色相，内方块调整饱和度和明度，也可直接输入 HEX。
 
 Installed Skills 按含有 SKILL.md 的技能目录名去重，统计支持的本机目录、Antigravity 插件、config.toml 中启用的 Codex 插件的本机最新数字版本和用户主目录内已登记的 Antigravity 项目技能。已禁用但仍在目录中的技能也可能计入。桌面版筛选工具与年份最多复用 60 秒内的扫描结果，重新加载页面会重新扫描。
 
@@ -59,12 +66,23 @@ Codex 按会话合并多份日志，再计算累计增量。只有累计数下�
 
 环境要求：**Node.js >= 24.0.0**（原生内置 `node:sqlite` 与 Zstd 解压，零运行时依赖）。
 
+在源码目录运行以下命令。只使用命令行统计时可以跳过安装和构建。
+
+```bash
+npm ci
+npm run build
+node bin/toki-tiles.mjs ui
+```
+
+Windows 用户可先运行 `npm run build:windows` 构建独立窗口，需要 .NET SDK、.NET Framework 4.8 和 WebView2 Runtime。用 `ui --browser` 在浏览器中查看。按 Ctrl+C 停止本地服务。
+
+如果拿到已构建的 `.tgz` 发布包，可以在空目录运行 `npm install --offline --ignore-scripts ./toki-tiles-0.1.0.tgz`，然后运行 `npx --offline toki-tiles ui`。
+
+### 终端统计
+
 ```bash
 # 直接在终端输出 52 周彩色热力图与汇总
 node bin/toki-tiles.mjs
-
-# 启动独立图形化桌面窗口（Windows 首选 WebView2）
-node bin/toki-tiles.mjs ui
 
 # 仅在终端输出精简汇总
 node bin/toki-tiles.mjs --summary
@@ -93,15 +111,16 @@ node bin/toki-tiles.mjs --json
 ## 开发与测试
 
 ```bash
-npm install        # 安装开发打包依赖 (esbuild, @modelcontextprotocol/ext-apps)
+npm ci             # 安装开发打包依赖 (esbuild, @modelcontextprotocol/ext-apps)
 npm run build      # 将 ui/src/* 打包为单文件 dist/app.html
 npm run build:icon # 重新生成多尺寸 assets/icon.ico
 npm run build:windows # Windows 上用 .NET SDK 和 NuGet 生成 dist/windows
-npm test           # 运行 test/unit.test.mjs 单元测试
+npm test           # 运行单元测试与引擎测试 (test/unit.test.mjs, test/engine.test.mjs)
+npm run test:package # 打包并离线安装，验证命令行和空数据看板
 ```
 
 欢迎通过 PR 新增更多本地 AI 工具适配器，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 开源协议
 
-[MIT](LICENSE)
+项目源码采用 [MIT](LICENSE) 协议。前端构建会生成 `dist/THIRD_PARTY_NOTICES.txt`。分发构建产物时请保留该文件，以及 Windows 独立窗口随附的 WebView2 许可和通知。

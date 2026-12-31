@@ -1,3 +1,4 @@
+import { isYearPair } from './share-years.mjs';
 import { groupFor, vendorGroups } from './families.mjs';
 import os from 'node:os';
 import { sourcePaths } from './source-paths.mjs';
@@ -49,10 +50,11 @@ function buildRangeGrid(range, now, earliestDateKey = null) {
     }
   }
 
-  if (/^\d{4}$/.test(range)) {
-    const year = Number(range);
+  if (/^\d{4}$/.test(range) || isYearPair(range)) {
+    const year = Number(range.slice(0,4));
+    const lastYear = Number(range.slice(-4));
     const jan1 = new Date(year, 0, 1);
-    const dec31 = new Date(year, 11, 31);
+    const dec31 = new Date(lastYear, 11, 31);
     const startMonday = getMondayOfWeek(jan1);
     const endSunday = new Date(getMondayOfWeek(dec31).getTime() + 6 * DAY_MS);
     const totalDays = Math.round((endSunday - startMonday) / DAY_MS) + 1;
@@ -60,7 +62,7 @@ function buildRangeGrid(range, now, earliestDateKey = null) {
     const cells = [];
     for (let i = 0; i < weekCount * 7; i++) {
       const d = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate() + i);
-      const inYear = d.getFullYear() === year;
+      const inYear = d >= jan1 && d <= dec31;
       const isFuture = d > today;
       cells.push({
         date: d,

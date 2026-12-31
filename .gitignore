@@ -10,3 +10,20 @@ Thumbs.db
 windows/obj/
 windows/bin/
 .toki-webview/
+
+# Local profiles and data when the checkout is used as a data directory.
+/.toki-tiles/
+/webview/
+/app-profile/
+/prefs.json
+/sources.json
+/toki-cache*.json
+/imports/
+/signature-user.json
+/signature.svg
+/signature-dark.png
+/signature-light.png
+*.tgz
+.env
+.env.*
+!.env.example

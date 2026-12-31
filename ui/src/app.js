@@ -1,3 +1,5 @@
+import { yearCardRange } from '../../src/core/share-years.mjs';
+import { inkKey, normalizeInk } from '../../src/core/signature-ink.mjs';
 import { createInkEditor } from './ink-editor.js';
 import { enhanceSelect, closeCustomSelects, isCustomSelectOpen } from './custom-select.js';
 import {anchorPanel, createDashboard} from './dashboard.js';
@@ -20,6 +22,7 @@ import {
   applyThemeTokens,
   getEffectiveColors,
   resolveEffectiveScheme,
+  resolveSharePalette,
 } from './themes.js';
 import { createTransport } from './transport.js';
 
@@ -71,9 +74,7 @@ const transport = createTransport({
     if (structured) {
       state.data = prepareVendors(structured);
       if (structured.prefs) {
-        state.prefs = { ...state.prefs, ...structured.prefs };
-        if (state.prefs.range !== 'all') state.lastGridRange = state.prefs.range;
-        else if (state.prefs.viewMode !== 'total') state.prefs.viewMode = 'total';
+        restorePrefs(structured.prefs);
       }
     }
     if (refresh) transitionValues(renderAll, true);
@@ -86,6 +87,21 @@ const transport = createTransport({
 });
 
 let saving = Promise.resolve();
+function restorePrefs(prefs) {
+  state.prefs = { ...state.prefs, ...prefs };
+  // Only the UI knows the effective light/dark mode for legacy Auto preferences.
+  if (!state.prefs.signatureInks && state.prefs.signatureInk) {
+    const signatureInks = { [inkKey(state.prefs, getColorScheme())]: state.prefs.signatureInk };
+    persistPrefs({ signatureInks, signatureInk: normalizeInk() });
+  }
+  if (state.prefs.range !== 'all') state.lastGridRange = state.prefs.range;
+  else if (state.prefs.viewMode !== 'total') state.prefs.viewMode = 'total';
+}
+
+function currentInk() {
+  return state.prefs.signatureInks?.[inkKey(state.prefs, getColorScheme())];
+}
+
 function persistPrefs(patch) {
   state.prefs = { ...state.prefs, ...patch };
   // Serialize preference writes so slow responses cannot restore an older selection.
@@ -112,11 +128,7 @@ async function reloadData(overrides = {}) {
     if (seq !== loadSequence || !data) return;
     if (overrides.background && busy()) return;
     lastRefresh = Date.now();
-    if (!state.data && data.prefs) {
-      state.prefs = { ...state.prefs, ...data.prefs };
-      if (state.prefs.range !== 'all') state.lastGridRange = state.prefs.range;
-      else if (state.prefs.viewMode !== 'total') state.prefs.viewMode = 'total';
-    }
+    if (!state.data && data.prefs) restorePrefs(data.prefs);
     const refresh = Boolean(state.data);
     // Commit filter and displayed data together, after the winning request succeeds.
     if (overrides.selection) {
@@ -248,7 +260,7 @@ function switchTheme(patch) {
 function applyTheme() {
   const scheme = getColorScheme();
   document.documentElement.dataset.palette = state.prefs.customBg || state.prefs.customAccent
-    ? state.prefs.customPattern || 'plain' : state.prefs.themePreset;
+    ? 'gradient' : state.prefs.themePreset;
   for (const [id, family] of Object.entries(FAMILIES)) document.documentElement.style.setProperty('--pool-' + id, family[scheme]);
   transport.applyTheme({ ...state.hostContext, theme: scheme });
   applyThemeTokens(state.prefs, scheme);
@@ -765,6 +777,7 @@ function renderThemePopover() {
   resetBtn.type = 'button';
   resetBtn.className = 'btn theme-reset-btn';
   resetBtn.textContent = msg.theme.reset;
+  resetBtn.title = 'Reset appearance';
   resetBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
     state.activeColorEditor = null;
@@ -962,21 +975,6 @@ function renderThemePopover() {
   }
 
   body.appendChild(swatchGroup);
-  if (state.prefs.customAccent || state.prefs.customBg) {
-    const row = document.createElement('label');
-    row.className = 'pattern-row';
-    row.textContent = 'Pattern';
-    const menu = document.createElement('select');
-    menu.className = 'pattern-choice';
-    for (const [id, label] of Object.entries({ plain: 'Plain', celadon: 'Glaze', glacier: 'Ice', moss: 'Pixels', sakura: 'Petals', violet: 'Stars' })) {
-      menu.add(new Option(label, id));
-    }
-    menu.value = state.prefs.customPattern || 'plain';
-    menu.onchange = () => { persistPrefs({ customPattern: menu.value }); applyTheme(); };
-    row.append(menu);
-    body.appendChild(row);
-    enhanceSelect(menu);
-  }
   pop.appendChild(body);
 
   const footer = document.createElement('div');
@@ -1591,11 +1589,27 @@ function renderActiveChart() {
 
 function renderAll() {
   const card=$('card');
-  const arriving=card.classList.contains('reading-data') && state.data;
+  const loader = state.data && card.querySelector('.reading');
+  const animateArrival = loader && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fadeLoader = animateArrival && Number(getComputedStyle(loader).opacity) > .05;
+  if (fadeLoader) {
+    // Keep the outgoing tiles in place when the chart replaces its contents.
+    const box = loader.getBoundingClientRect();
+    loader.removeAttribute('role');
+    loader.setAttribute('aria-hidden','true');
+    Object.assign(loader.style, {
+      position:'fixed', left:box.left+'px', top:box.top+'px', width:box.width+'px',
+      pointerEvents:'none', zIndex:'1',
+    });
+    document.body.append(loader);
+    const leaving = loader.animate([{opacity:getComputedStyle(loader).opacity},{opacity:0}],
+      {duration:120,fill:'forwards'});
+    leaving.onfinish = leaving.oncancel = () => loader.remove();
+  }
   card.classList.toggle('reading-data',!state.data);
-  if(arriving && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    card.animate([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
-      {duration:230,easing:'cubic-bezier(.22,.7,.28,1)'});
+  if (animateArrival) {
+    card.animate([{opacity:fadeLoader ? 0 : .65},{opacity:1}],
+      {duration:210,easing:'ease-out'});
   }
   dismissDetail();
   document.documentElement.lang = getLocaleKey();
@@ -1717,9 +1731,12 @@ function setupShareDesign() {
   personal.checked=hasOriginal() || hasOverride();
   setupSignatureFiles(personal);
   inkEditor = createInkEditor(ink => {
-    persistPrefs({signatureInk:ink});
+    persistPrefs({ signatureInks: { ...state.prefs.signatureInks, [inkKey(state.prefs, getColorScheme())]: ink } });
     openShareModal();
-  }, ink => openShareModal({previewInk:ink}));
+  }, ink => openShareModal({previewInk:ink}), () => {
+    const scheme = getColorScheme();
+    return {scheme, palette:resolveSharePalette(state.prefs, scheme)};
+  });
   personal.parentElement.hidden=!personal.checked;
   for (const [i,key] of DEFAULT_FIELDS.entries()) {
     const slot = document.createElement('select');
@@ -1755,8 +1772,25 @@ function setupShareDesign() {
   };
 }
 let shareGeneration = 0;
+let yearRequest;
+function getYearData(data) {
+  const range = yearCardRange(data, state.activePool);
+  if (range === data.range) return data;
+  if (yearRequest?.data !== data || yearRequest.range !== range) {
+    const result = transport.fetchData({range, source:data.source, recordedOnly:data.recordedOnly, filter:true})
+      .then(result => {
+        if (result?.range !== range) throw Error('Calendar year unavailable');
+        return prepareVendors(result);
+      });
+    yearRequest = {data, range, result};
+    result.catch(() => { if (yearRequest?.result === result) yearRequest = null; });
+  }
+  return yearRequest.result;
+}
+
 function closeShareModal() {
   shareGeneration++;
+  yearRequest = null;
   if ($('share-modal').classList.contains('hidden')) return;
   $('share-modal').classList.add('hidden');
   if(signatureDraft) { $('share-personal').checked=wasPersonal; finishSignatureReview(); }
@@ -1773,7 +1807,7 @@ async function openShareModal({previewInk} = {}) {
   const personal=$('share-personal').checked;
   $('share-signature').hidden=personal;
   $('share-script').parentElement.hidden=personal;
-  $('share-ink').hidden=!personal;
+  $('share-ink').hidden=!personal && !$('share-signature').value.trim();
   $('share-personal').parentElement.hidden=!hasOriginal() && !hasOverride();
   $('signature-choose').textContent=personal?'Change file':'Signature file';
   $('signature-restore').hidden=!hasOverride() || !personal;
@@ -1783,8 +1817,8 @@ async function openShareModal({previewInk} = {}) {
     shareSlots.forEach((slot,i)=>slot.value=DEFAULT_FIELDS[i]);
   shareSlots.forEach(slot=>slot.dataset.last=slot.value);
   const opening = $('share-modal').classList.contains('hidden');
-  const data=state.data;
-  if(opening) inkEditor.reset(state.prefs.signatureInk);
+  let data=state.data;
+  if(opening) inkEditor.reset(currentInk());
   $('share-modal').dataset.format=shareLayout;
   $('share-status').removeAttribute('title');
   $('share-status').textContent='';
@@ -1792,6 +1826,8 @@ async function openShareModal({previewInk} = {}) {
   state.shareCanvas = null;
   let image;
   try {
+    if (shareLayout === 'year') data = await getYearData(data);
+    if (generation !== shareGeneration) return;
     if(shareLayout!=='classic' && !data.stats.totalTokens || state.activePool && !data.poolStats?.[state.activePool]?.totalTokens) throw Error('Empty filter');
     const hideVendors = Boolean(state.activePool || !data.stats.totalTokens);
     $('share-vendors').parentElement.hidden = hideVendors;
@@ -1799,7 +1835,7 @@ async function openShareModal({previewInk} = {}) {
       Object.values(data.stats.pools).filter(n=>n>0).length<2;
     image = await renderShareCard({
       data, layout:shareLayout,
-      personal, signatureImage:personal?await selectedSignature():null, ink:previewInk || state.prefs.signatureInk, handwritten:$('share-script').checked,
+      personal, signatureImage:personal?await selectedSignature():null, ink:previewInk || currentInk(), handwritten:$('share-script').checked,
       percentages:$('share-percent').checked,
       signature:$('share-signature').value.trim(),
       prefs: state.prefs,

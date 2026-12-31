@@ -1,3 +1,4 @@
+import { isYearPair } from '../core/share-years.mjs';
 import { Worker } from 'node:worker_threads';
 import { aggregateTilesData } from '../core/aggregator.mjs';
 import { formatLocalDate, VALID_SOURCES } from '../core/utils.mjs';
@@ -34,7 +35,7 @@ export function createTilesService(options, { scan = scanInWorker, clock = Date.
     }
   }
   async function query({ range, source, recordedOnly = false, filter = false } = {}) {
-    range = typeof range === 'string' && (range === 'all' || /^\d{4}$/.test(range)) ? range : 'rolling52w';
+    range = typeof range === 'string' && (range === 'all' || isYearPair(range) || /^\d{4}$/.test(range)) ? range : 'rolling52w';
     source = VALID_SOURCES.has(source) ? source : 'all';
     recordedOnly = recordedOnly === true;
     const now = clock();

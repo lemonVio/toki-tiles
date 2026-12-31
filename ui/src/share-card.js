@@ -1,6 +1,6 @@
 import { surfaceLayer } from './surfaces.js';
-import { shareYears } from '../../src/core/share-years.mjs';
-import { normalizeInk } from '../../src/core/signature-ink.mjs';
+import { shareYears, yearGrids } from '../../src/core/share-years.mjs';
+import { resolveInk, inkStops } from '../../src/core/signature-ink.mjs';
 import { vendorLabel } from '../../src/core/families.mjs';
 import { formatCompactTokens, formatShortDate } from './i18n.js';
 import { getMonthMarkers } from './heatmap.js';
@@ -163,51 +163,54 @@ const signatures=new Map();
 export function clearSignatureCache() { signatures.clear(); }
 async function signatureMask(scheme,h,image) {
   const key=scheme+h;
-  if(!signatures.has(key)) {
-    const mark=new Image();
-    const vector=image ? image.startsWith('data:image/svg+xml;') : document.documentElement.dataset.signature==='vector';
-    mark.src=image || (vector ? '/api/signature.svg' : '/api/signature-'+scheme+'.png');
-    const pending=mark.decode().then(()=>{
-      const aspect=mark.naturalWidth/mark.naturalHeight;
-      const target=Math.max(1,Math.floor(Math.min(h,(h===62?190:450)/aspect)*SCALE));
-      let src;
-      if(vector) {
-        // Rasterize the original paths at four samples per output axis.
-        src=document.createElement('canvas');
-        src.height=target*4;
-        src.width=Math.max(1,Math.round(src.height*aspect));
-        smoothContext(src).drawImage(mark,0,0,src.width,src.height);
-        // Keep the supplied curves intact. Only raster inputs need contour cleanup.
-      } else src=refineInk(mark);
-      while(src.height>target) {
-        const layer=document.createElement('canvas');
-        layer.height=Math.max(target,Math.ceil(src.height/2));
-        layer.width=Math.max(1,Math.round(layer.height*aspect));
-        smoothContext(layer).drawImage(src,0,0,layer.width,layer.height);
-        src=layer;
-      }
-      return src;
-    });
-    signatures.set(key,pending);
-    pending.catch(()=>signatures.delete(key));
-  }
-  return signatures.get(key);
+  const cached = signatures.get(key);
+  if(cached && cached.image === image) return cached.pending;
+  const mark=new Image();
+  const vector=image ? image.startsWith('data:image/svg+xml;') : document.documentElement.dataset.signature==='vector';
+  mark.src=image || (vector ? '/api/signature.svg' : '/api/signature-'+scheme+'.png');
+  const pending=mark.decode().then(()=>{
+    const aspect=mark.naturalWidth/mark.naturalHeight;
+    const target=Math.max(1,Math.floor(Math.min(h,(h===62?190:450)/aspect)*SCALE));
+    let src;
+    if(vector) {
+      // Rasterize the original paths at four samples per output axis.
+      src=document.createElement('canvas');
+      src.height=target*4;
+      src.width=Math.max(1,Math.round(src.height*aspect));
+      smoothContext(src).drawImage(mark,0,0,src.width,src.height);
+      // Keep the supplied curves intact. Only raster inputs need contour cleanup.
+    } else src=refineInk(mark);
+    while(src.height>target) {
+      const layer=document.createElement('canvas');
+      layer.height=Math.max(target,Math.ceil(src.height/2));
+      layer.width=Math.max(1,Math.round(layer.height*aspect));
+      smoothContext(layer).drawImage(src,0,0,layer.width,layer.height);
+      src=layer;
+    }
+    return src;
+  });
+  signatures.set(key,{image,pending});
+  pending.catch(()=>{if(signatures.get(key)?.pending===pending) signatures.delete(key);});
+  return pending;
 }
 
 export async function renderShareCard({ ink, layout='classic', personal=false, signatureImage=null, signature='', handwritten=false, percentages=false, fields = DEFAULT_FIELDS, pattern = 'auto', data, prefs, colorScheme, activePool, activeSource, msg, title, showStats = true, showVendors = true }) {
   const palette = resolveSharePalette(prefs || {}, colorScheme);
 
-  const effect = pattern === 'auto' ? document.documentElement.dataset.palette : pattern;
+  const effect = prefs?.customBg || prefs?.customAccent ? 'gradient'
+    : pattern === 'auto' ? prefs?.themePreset || document.documentElement.dataset.palette : pattern;
   const selected = [...new Set(fields.filter(key=>Object.hasOwn(SHARE_FIELDS,key)))].slice(0,4);
   showStats = showStats && selected.length > 0;
   const orbit = layout === 'orbit';
   const calendar = layout === 'square';
   const square = calendar || orbit;
   const annual = square || layout === 'year';
+  const grids = layout === 'year' ? yearGrids(data, activePool) : [];
+  const extraRows = Math.max(0, Math.ceil(grids.length / 2) - 1);
   const width = 1600;
   const vendors = activePool ? [] : shareVendors(data.stats.pools);
   const legend = showVendors && vendors.length > 0;
-  const height = square ? width : 484 + (annual ? 112 : 0) + (showStats ? 110 : 0) + (legend ? 94 : 0);
+  const height = square ? width : 484 + extraRows * 188 + (annual ? 112 : 0) + (showStats ? 110 : 0) + (legend ? 94 : 0);
   const canvas = document.createElement('canvas');
   canvas.width = width*SCALE;
   canvas.height = height*SCALE;
@@ -229,7 +232,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   const innerX = 66;
   const innerRight = width - innerX;
   const gridW = innerRight - innerX;
-  const font = '"Segoe UI", system-ui, sans-serif';
+  const font = '"Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif';
   const text = (value, x, y, size, weight, color, maxWidth = gridW) => {
     ctx.font = weight + ' ' + size + 'px ' + font;
     ctx.fillStyle = color;
@@ -245,10 +248,12 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
   const isFullYearRange = annual && /^\d{4}$/.test(data.range || '');
   const period = shareYears(data, activePool);
   const singleYear = period.length === 4;
-  const rangeLabelText = isFullYearRange
+  const firstYear = grids[0]?.year || data.range;
+  const lastYear = grids.at(-1)?.year || data.range;
+  const rangeLabelText = isFullYearRange || grids.length
     ? [
-        date(data.range + '-01-01') + '  –  ' + date(data.range + '-12-31'),
-        data.rangeEnd < data.range + '-12-31' && ('Through ' + formatShortDate(data.rangeEnd, msg)),
+        date(firstYear + '-01-01') + '  –  ' + date(lastYear + '-12-31'),
+        data.rangeEnd < lastYear + '-12-31' && ('Through ' + formatShortDate(data.rangeEnd, msg)),
       ].filter(Boolean).join('   ·   ')
     : date(data.rangeStart) + '  –  ' + date(data.rangeEnd);
   const scope = [
@@ -258,7 +263,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     activePool && vendorLabel(activePool),
   ].filter(Boolean).join('   ·   ');
   ctx.textAlign = 'right';
-  text(scope, innerRight, 83, 25, 500, palette.muted, 1000);
+  text(scope, innerRight, 83, 25, 450, palette.muted, 1000);
   const limit = gridW - Math.min(1000, ctx.measureText(scope).width) - 100;
   ctx.textAlign = 'left';
   drawBrandMark(ctx, innerX, 49, 38, palette, colorScheme === 'light');
@@ -280,6 +285,13 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     ctx.restore();
   }
   let classicSigWidth = 0;
+  const paintInk = (context, x, width) => {
+    const shown = resolveInk(ink, colorScheme, palette);
+    if (shown.mode === 'solid') return shown.start;
+    const wash = context.createLinearGradient(x,0,x+Math.max(1,width),0);
+    for (const [offset,color] of inkStops(shown)) wash.addColorStop(offset,color);
+    return wash;
+  };
   const drawSignature = async () => {
     if (personal) {
       const h = orbit ? 68 : calendar ? 112 : annual ? 108 : legend ? 46 : 48;
@@ -290,21 +302,7 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       const pen=smoothContext(layer);
       pen.drawImage(mask,0,0);
       pen.globalCompositeOperation='source-in';
-      let {mode,start,end}=normalizeInk(ink);
-      if (mode === 'solid') {
-        if (colorScheme === 'light' && start === '#ffffff') start = palette.fg;
-        if (colorScheme === 'dark' && start === '#000000') start = palette.fg;
-      } else if (mode === 'fade' && colorScheme === 'dark' && start === '#000000' && end === '#ed287f') {
-        start = palette.fg;
-        end = palette.levels[3];
-      }
-      if(mode==='solid') pen.fillStyle=start;
-      else {
-        const wash=pen.createLinearGradient(0,0,layer.width,layer.height*.45);
-        wash.addColorStop(0,start);
-        wash.addColorStop(1,end+(mode==='fade'?'d9':''));
-        pen.fillStyle=wash;
-      }
+      pen.fillStyle = paintInk(pen, 0, layer.width);
       pen.fillRect(0,0,layer.width,layer.height);
       const maxW = orbit ? 280 : calendar ? 400 : annual ? 450 : legend ? 200 : 210;
       const ratio=Math.min(h/layer.height,maxW/layer.width);
@@ -329,13 +327,14 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       const face = handwritten ? '"Segoe Script","KaiTi","Bradley Hand",cursive' : font;
       let px = (orbit ? 34 : calendar ? 44 : annual ? 38 : legend ? 26 : 27) + (handwritten ? (square ? 6 : 5) : 0);
       const max = orbit ? 340 : calendar ? 460 : annual ? (singleYear ? 980 : 680) : legend ? 340 : 420;
-      ctx.fillStyle = palette.fg;
-      ctx.globalAlpha = .82;
+      ctx.globalAlpha = .94;
       do { ctx.font = '500 '+px+'px '+face; } while(ctx.measureText(signature).width>max && --px>=22);
       const letters=Array.from(signature);
       const count=letters.length;
       while (letters.length && ctx.measureText(letters.join('')+'…').width>max && ctx.measureText(signature).width>max) letters.pop();
       const label = letters.join('')+(letters.length<count?'…':'');
+      const labelWidth = ctx.measureText(label).width;
+      ctx.fillStyle = paintInk(ctx, !annual && legend ? innerX : innerRight - labelWidth, labelWidth);
       if (orbit) {
         ctx.textAlign = 'right';
         ctx.fillText(label, innerRight, 146);
@@ -385,19 +384,12 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       const heroSize = Math.min(132, Math.floor(132 * 900 / Math.max(1, ctx.measureText(heroMetric[1]).width)));
       text(heroMetric[1], innerX - 4, 282, heroSize, 700, palette.fg, 900);
       if (secondaryMetrics.length > 0) {
-        ctx.fillStyle = palette.border;
-        ctx.fillRect(innerX, 312, gridW, 1.5);
-        ctx.fillRect(innerX, 414, gridW, 1.5);
         const colW = gridW / secondaryMetrics.length;
         ctx.textAlign = 'center';
         secondaryMetrics.forEach(([label, value], i) => {
-          if (i > 0) {
-            ctx.fillStyle = palette.border;
-            ctx.fillRect(innerX + i * colW, 328, 1, 70);
-          }
           const cx = innerX + (i + 0.5) * colW;
-          text(value, cx, 364, 46, 650, palette.fg, colW - 28);
-          text(label, cx, 396, 23, 500, palette.muted, colW - 28);
+          text(value, cx, 360, 46, 600, palette.fg, colW - 28);
+          text(label, cx, 394, 23, 450, palette.muted, colW - 28);
         });
         ctx.textAlign = 'left';
       }
@@ -414,8 +406,8 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
             ctx.fillRect(innerX + i * colW, baseY - 40, 1, 78);
           }
           const cx = innerX + (i + 0.5) * colW;
-          text(value, cx, baseY, 52, 650, palette.fg, colW - 30);
-          text(label, cx, baseY + 34, 23, 500, palette.muted, colW - 30);
+          text(value, cx, baseY, 52, 600, palette.fg, colW - 30);
+          text(label, cx, baseY + 34, 23, 450, palette.muted, colW - 30);
         });
         ctx.textAlign = 'left';
       }
@@ -424,8 +416,8 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       metrics.forEach(([label, value], i) => {
         const x = innerX + (i+.5) * gridW / metrics.length;
         const base = annual ? 278 : 166;
-        text(value, x, base, 44, 650, palette.fg);
-        text(label, x, base+39, 24, 500, palette.muted);
+        text(value, x, base, 44, 600, palette.fg, gridW / metrics.length - 28);
+        text(label, x, base+39, 24, 450, palette.muted, gridW / metrics.length - 28);
       });
       ctx.textAlign = 'left';
     }
@@ -452,12 +444,12 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     const rows = Math.ceil(count / cols);
     const shortRow = Math.floor(count / rows);
     const longerRows = count % rows;
-    const top = showStats && secondaryMetrics.length ? 444 : 330;
+    const top = showStats && secondaryMetrics.length ? 438 : 330;
     const bottom = legend ? height - 148 : height - 64;
     const boxW = gridW / cols;
     const boxH = (bottom - top) / rows;
-    const labelSize = Math.min(22, boxH * .09);
-    const band = labelSize * 1.65;
+    const labelSize = Math.min(20, boxH * .086);
+    const band = labelSize * 1.72;
     const step = Math.min(boxW / 8.4, (boxH - band) / 6.45);
     const cell = step * .84;
     let row = 0, col = 0;
@@ -467,7 +459,9 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
       const bx = innerX + (col + (cols - rowCount + 1) / 2) * boxW - 3.42 * step;
       const by = top + (row + .5) * boxH - (band + step * 5.84) / 2;
       const label = msg.months[month-1].toUpperCase() + (isFullYearRange ? '' : ' ' + year);
+      ctx.letterSpacing = '1.2px';
       text(label, bx, by + labelSize, labelSize, 600, palette.muted, boxW * .92);
+      ctx.letterSpacing = '0px';
       const offset = (new Date(year, month-1, 1).getDay() + 6) % 7;
       for (const rec of days) {
         const slot = offset + Number(rec.d.slice(8)) - 1;
@@ -552,46 +546,57 @@ export async function renderShareCard({ ink, layout='classic', personal=false, s
     ctx.fillText(`${stats.activeDays}${msg.units.days} active  ·  ${stats.longestStreak}${msg.units.days} streak`, cx, cy + 84);
     ctx.textAlign = 'left';
   } else {
-    const gap = Math.min(6, gridW / weekCount * .22);
-    const step = (gridW + gap) / Math.max(52, weekCount);
-    const cellSize = step - gap;
-    const gridLeft = innerX + (gridW - (weekCount - 1) * step - cellSize) / 2;
-    const gridStartY = (annual ? 112 : 0) + (showStats ? 252 : 142) + Math.max(0, 28 - step) * 3;
+    const paired = grids.length > 1;
+    const blockWidth = paired ? (gridW - 44) / 2 : gridW;
+    const blocks = grids.length ? grids : [{days:data.days, weekCount}];
+    blocks.forEach(({days, weekCount, year}, index) => {
+      const left = innerX + (index % 2) * (blockWidth + 44);
+      const row = Math.floor(index / 2);
+      const gap = Math.min(6, blockWidth / weekCount * .22);
+      const step = (blockWidth + gap) / Math.max(52, weekCount);
+      const cellSize = step - gap;
+      const gridLeft = left + (blockWidth - (weekCount - 1) * step - cellSize) / 2;
+      const gridStartY = (annual ? 112 : 0) + (showStats ? 252 : 142) + Math.max(0, 28 - step) * 3 + row * 188;
 
-    for (let idx = 0; idx < data.days.length; idx++) {
-      const cell = data.days[idx];
-      if (annual && cell.inactive) continue;
-      const w = Math.floor(idx / 7);
-      const r = idx % 7;
-      const x = gridLeft + w * step;
-      const y = gridStartY + r * step;
-      const side = cellSize;
+      for (let idx = 0; idx < days.length; idx++) {
+        const cell = days[idx];
+        if (annual && cell.inactive) continue;
+        const w = Math.floor(idx / 7);
+        const r = idx % 7;
+        const x = gridLeft + w * step;
+        const y = gridStartY + r * step;
+        const side = cellSize;
 
-      const displayLevel = !cell.future && !cell.inactive ? (activePool ? cell.pl?.[activePool] || 0 : cell.l || 0) : 0;
-      ctx.save();
-      if (cell.inactive) ctx.globalAlpha = 0.18;
-      else if (cell.future) ctx.globalAlpha = annual ? 0.88 : 0.78;
-      ctx.fillStyle = displayLevel ? palette.levels[displayLevel] : empty;
-      roundRect(ctx, x, y, side, side, side * 0.3);
-      ctx.fill();
-      ctx.restore();
-    }
+        const displayLevel = !cell.future && !cell.inactive ? (activePool ? cell.pl?.[activePool] || 0 : cell.l || 0) : 0;
+        ctx.save();
+        if (cell.inactive) ctx.globalAlpha = 0.18;
+        else if (cell.future && !annual) ctx.globalAlpha = 0.78;
+        ctx.fillStyle = displayLevel ? palette.levels[displayLevel] : empty;
+        roundRect(ctx, x, y, side, side, side * 0.3);
+        ctx.fill();
+        ctx.restore();
+      }
 
-    const markers = getMonthMarkers(data.days, weekCount, msg.months);
-    const monthY = gridStartY + 7 * step + 32;
-    ctx.fillStyle = palette.muted;
-    ctx.font = '500 22px "Segoe UI", system-ui, sans-serif';
-    let right = -Infinity;
-    for (const mk of markers) {
-      const ref = data.days.slice(mk.weekIdx*7, mk.weekIdx*7+7).find(day=>!day.inactive);
-      const label = weekCount > 70 ? ref.d.slice(0,4) : mk.label;
-      if (weekCount > 70 && mk.weekIdx && ref.d.slice(5,7) !== '01') continue;
-      const width = ctx.measureText(label).width;
-      const x = Math.min(innerRight-width, gridLeft + mk.weekIdx * step);
-      if (x < right + 12) continue;
-      ctx.fillText(label, x, monthY);
-      right = x + width;
-    }
+      const markers = getMonthMarkers(days, weekCount, msg.months);
+      const monthY = gridStartY + 7 * step + 32;
+      ctx.fillStyle = palette.muted;
+      ctx.font = '500 22px ' + font;
+      if (paired) {
+        ctx.fillText(String(year), gridLeft, gridStartY - 13);
+        ctx.font = '500 18px ' + font;
+      }
+      let right = -Infinity;
+      for (const mk of markers) {
+        const ref = days.slice(mk.weekIdx*7, mk.weekIdx*7+7).find(day=>!day.inactive);
+        const label = weekCount > 70 ? ref.d.slice(0,4) : mk.label;
+        if (weekCount > 70 && mk.weekIdx && ref.d.slice(5,7) !== '01') continue;
+        const width = ctx.measureText(label).width;
+        const x = Math.min(left + blockWidth - width, gridLeft + mk.weekIdx * step);
+        if (x < right + 12) continue;
+        ctx.fillText(label, x, monthY);
+        right = x + width;
+      }
+    });
   }
 
   if (legend) {

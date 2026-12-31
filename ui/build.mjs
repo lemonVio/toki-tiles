@@ -1,3 +1,4 @@
+import { DEFAULT_INK_BALANCE } from '../src/core/signature-ink.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,10 +9,29 @@ const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(__dirname, 'src');
 const distDir = path.join(rootDir, 'dist');
 
+// Distribute the license text shipped with each dependency included in the UI.
+function writeNotices(metafile) {
+  const packages = new Set();
+  for (const file of Object.keys(metafile.inputs)) {
+    const match = file.match(/^((?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+)\//);
+    if (match) packages.add(match[1]);
+  }
+  const notices = ['Third-party components bundled in toki-tiles (dist/app.html)'];
+  for (const dir of [...packages].sort()) {
+    const read = file => fs.readFileSync(path.resolve(rootDir, dir, file), 'utf8');
+    const {name, version} = JSON.parse(read('package.json'));
+    notices.push(name + ' ' + version, read('LICENSE').trimEnd());
+    if (fs.existsSync(path.resolve(rootDir, dir, 'NOTICE'))) notices.push(read('NOTICE'));
+  }
+  fs.writeFileSync(path.join(distDir, 'THIRD_PARTY_NOTICES.txt'), notices.join('\n\n') + '\n');
+}
+
 async function build() {
   fs.mkdirSync(distDir, { recursive: true });
 
   const jsResult = await esbuild.build({
+    absWorkingDir: rootDir,
+    metafile: true,
     loader: { '.svg': 'dataurl' },
     entryPoints: [path.join(srcDir, 'app.js')],
     bundle: true,
@@ -218,9 +238,13 @@ async function build() {
               <option value="gradient">Gradient</option>
               <option value="fade">Soft fade</option>
             </select>
-            <button class="btn" type="button" id="ink-start" aria-label="Start color"><i></i><span></span></button>
+            <div id="ink-strip">
+              <button class="btn" type="button" id="ink-start" aria-label="Start color"><i></i></button>
+              <input type="range" id="ink-balance" min="5" max="95" value="${DEFAULT_INK_BALANCE}" aria-label="Gradient midpoint">
+              <button class="btn" type="button" id="ink-end" aria-label="End color"><i></i></button>
+            </div>
             <button class="btn" type="button" id="ink-swap" aria-label="Swap colors" title="Swap colors"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
-            <button class="btn" type="button" id="ink-end" aria-label="End color"><i></i><span></span></button>
+            <button class="btn" type="button" id="ink-reset" title="Reset signature colors for this theme and mode">Reset</button>
             <button class="btn" type="button" id="ink-done">Done</button>
             <div id="ink-picker" hidden></div>
           </div>
@@ -265,8 +289,10 @@ async function build() {
 `;
 
   const outPath = path.join(distDir, 'app.html');
+  writeNotices(jsResult.metafile);
   fs.writeFileSync(outPath, html, 'utf8');
-  console.log(`Built ${outPath} (${Buffer.byteLength(html, 'utf8')} bytes)`);
+  // Keep stdout valid JSON when invoked by npm pack --json.
+  console.error(`Built ${outPath} (${Buffer.byteLength(html, 'utf8')} bytes)`);
 }
 
 build().catch((err) => {

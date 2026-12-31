@@ -72,7 +72,7 @@ try {
  for(const source of ['all',...data.availableSources.map(s=>s.id)]) {
  for(const range of ['rolling52w',...data.availableYears]){
  for(const r of [0,1]){const raw=JSON.stringify(await get(source,range,r)).replaceAll(JSON.stringify(homeDir).slice(1,-1),'Demo');
- if(raw.includes('ASUS'))throw Error('Unredacted path');
+ if(raw.includes(JSON.stringify(os.homedir()).slice(1,-1)))throw Error('Unredacted home directory');
  sets[source+'-'+range+'-'+r]=gzipSync(raw).toString('base64');}
  }}
  let html=fs.readFileSync('dist/app.html','utf8').replace('<title>toki-tiles</title>','<title>toki-tiles · Interactive demo</title>').replace('<link rel="alternate icon" href="/favicon.ico">','');

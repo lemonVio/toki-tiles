@@ -68,7 +68,9 @@ html[data-size="1"] .highlights { grid-template-rows:0fr; opacity:0; visibility:
   #card #chart-wrap { transition:margin-top 220ms ease; }
   .deeper svg { transition:transform 210ms ease; }
 }
-html[data-size="1"] #card #chart-wrap { margin-top: clamp(8px, 2dvh, 18px); }
+@media (min-width:680px) {
+  html.desktop[data-size="1"] #card #chart-wrap { margin-top: clamp(8px, 2dvh, 18px); }
+}
 .bottom-slot{display:grid;align-items:center;min-height:46px;margin-top:6px}
 .bottom-slot>*{grid-area:1/1;min-width:0}
 .bottom-slot .day-drawer-bar{margin:0}
@@ -334,6 +336,8 @@ html.desktop .chart-wrap {
     flex-direction: column;
   }
   html.desktop .footer-row { flex: 1; min-height: 34px; }
+  html.desktop[data-size="1"] #dashboard { max-width: min(2180px, 240dvh); }
+  html.desktop[data-size="1"] .footer-row { min-height: 36px; }
   html.desktop .hairline-bar { margin-top: 0; height: clamp(2px, .28dvh, 4px); }
   html.desktop[data-size] .bottom-slot { flex: 1 0 auto; margin: 0; min-height: 36px; }
   html.desktop[data-size] #insights-section {
@@ -424,14 +428,20 @@ html.desktop .chart-wrap {
   width: min(374px,100vw - 20px);
   max-width: none;
   border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--trace-fg) 12%, transparent);
-  background: linear-gradient(145deg,#ffffff09,transparent 55%),color-mix(in srgb,var(--trace-card) 84%,transparent);
-  backdrop-filter: blur(26px) saturate(155%);
-  box-shadow: inset 0 1px 0 #ffffff19, 0 4px 10px #0001, 0 18px 46px #02071338;
+  border: 1px solid color-mix(in srgb, var(--trace-fg) 13%, transparent);
+  background: color-mix(in srgb,var(--trace-card) 80%,transparent);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: inset 0 1px 0 #ffffff1c, 0 4px 10px #0001, 0 14px 36px #02071330;
   transform-origin: 90% top;
   overscroll-behavior: contain;
   transition: opacity 155ms ease, transform 210ms cubic-bezier(.22,1,.36,1), display 210ms allow-discrete, overlay 210ms allow-discrete;
   animation: none;
+}
+:root[data-color-scheme="light"] :is(#theme-popover, dialog.metric-editor) {
+  background: color-mix(in srgb,var(--trace-card) 84%,transparent);
+  border-color: rgba(15, 28, 34, 0.08);
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 2px 6px #1828400a, 0 12px 30px #18284018;
 }
 #theme-modal:not(.hidden) #theme-popover, dialog.metric-editor[open] {animation:none}
 #theme-popover { padding: 16px; outline: none; }
@@ -482,6 +492,12 @@ dialog.metric-editor { width:min(540px,100vw - 20px); padding:0; }
   #theme-popover .theme-sec-label {margin-bottom:4px}
 }
 @media(max-height:470px) {
+  #theme-popover {padding-block:10px}
+  #theme-popover .theme-modal-header {margin-bottom:6px}
+  #theme-popover .theme-modal-body {gap:6px}
+  #theme-popover .preset-btn {padding-block:6px}
+  #theme-popover .theme-swatch-group {padding-top:6px;gap:4px}
+  #theme-popover .editor-footer {margin-top:8px;padding-top:6px}
   #theme-popover .cp-wheel { width:136px; height:136px; }
   #theme-popover .cp-sv { width:68px; height:68px; }
 }
@@ -491,19 +507,20 @@ dialog.metric-editor { width:min(540px,100vw - 20px); padding:0; }
   .metric-editor .alternatives {grid-template-columns:1fr}
 }
 
-/* Let the underlying palette show through while keeping the readout crisp. */
+/* Unified floating glass surface shared across tooltips, menus, and popovers. */
 #tooltip {
-  background:linear-gradient(145deg,#ffffff0b,transparent 62%),color-mix(in srgb,var(--trace-card) 69%,transparent);
-  backdrop-filter: blur(14px) saturate(112%);
-  border:1px solid color-mix(in srgb,var(--trace-fg) 13%,transparent);
-  border-radius:14px;
-  box-shadow: inset 0 1px #ffffff1c,0 2px 5px #0001,0 9px 22px #02071426;
-  transition:opacity .13s ease,transform .18s cubic-bezier(.22,1,.36,1);
+  background: color-mix(in srgb,var(--trace-card) 80%,transparent);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid color-mix(in srgb,var(--trace-fg) 13%,transparent);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff1c, 0 4px 10px #0001, 0 14px 36px #02071330;
+  transition: opacity .13s ease, transform .18s cubic-bezier(.22,1,.36,1);
 }
 :root[data-color-scheme="light"] #tooltip {
-  background:linear-gradient(145deg,#ffffff23,transparent 62%),color-mix(in srgb,var(--trace-card) 63%,transparent);
-  border-color:#ffffff78;
-  box-shadow:inset 0 1px #ffffffca,0 2px 5px #1828400a,0 9px 24px #1828401a;
+  background: color-mix(in srgb,var(--trace-card) 84%,transparent);
+  border-color: rgba(15, 28, 34, 0.08);
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 2px 6px #1828400a, 0 12px 30px #18284018;
 }
 #tooltip.day-tip {padding:13px 15px;min-width:202px}
 #tooltip.day-tip .tooltip-count {font:600 14px/1.4 var(--trace-font);font-variant-numeric:tabular-nums}
@@ -516,7 +533,7 @@ dialog.metric-editor { width:min(540px,100vw - 20px); padding:0; }
 .calendar-tip .month-plot i {background:var(--trace-accent);opacity:.68}
 .calendar-tip .month-plot .peak i {opacity:1}
 @media(prefers-reduced-motion:reduce){
-  #theme-popover,dialog.metric-editor[open],#theme-popover .cp-wrap,.modal-panel,.popover-menu,#source-details[open]{animation:none!important}
+  #theme-popover,dialog.metric-editor[open],#theme-popover .cp-wrap,.modal-panel,.popover-menu,.cselect-menu,#source-details[open]{animation:none!important}
 }
 @media(prefers-reduced-transparency:reduce){
   #tooltip, #theme-popover,dialog.metric-editor {background:var(--trace-card)!important;backdrop-filter:none}
@@ -564,8 +581,10 @@ dialog.metric-editor[open] {display:flex;flex-direction:column;overflow:hidden}
 .calendar-tip .month-plot button:focus-visible {outline-offset:-2px}
 .month-readout {font-size:12px;font-variant-numeric:tabular-nums;white-space:normal;min-height:1.5em}
 
+html:not(.desktop) #card.reading-data{min-height:clamp(268px, 16vw + 200px, 364px)}
 #card.reading-data > :not(.chart-wrap){visibility:hidden}
 #card.reading-data .chart-wrap{position:absolute;inset:0;display:grid;place-items:center;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+#card.reading-data .chart-wrap::after,#card.reading-data .glass-rim{display:none}
 #card.reading-data .chart-inner{min-width:0}
 .reading{display:grid;justify-items:center;gap:16px;color:var(--trace-fg-muted);font-size:13px}
 .reading span{display:grid;grid-template-columns:repeat(7,9px);gap:4px}
@@ -580,4 +599,32 @@ dialog.metric-editor[open] {display:flex;flex-direction:column;overflow:hidden}
   html[data-size="2"] #insights-section{transition-duration:270ms,170ms,270ms,270ms,170ms;transition-delay:0ms,85ms,0ms,0ms,65ms;transition-timing-function:cubic-bezier(.28,.52,.24,1),ease-out,ease,ease,ease}
   #insights-section .insights-inner{transform:translateY(5px);transition:transform 160ms ease-in}
   html[data-size="2"] #insights-section .insights-inner{transform:none;transition:transform 240ms cubic-bezier(.22,1,.36,1) 55ms}
+}
+
+/* Feather the artwork behind expanded statistics, leaving gaps and margins sharp. */
+@media (prefers-reduced-transparency: no-preference) {
+  html[data-size="2"]:not([data-palette="gradient"]) #card
+    :is(.milestone-cell, .inline-stat, .metric-row, .card-title, .popover-trigger, .pool-chip, .deeper) {
+    position: relative;
+    z-index: 0;
+  }
+  html[data-size="2"]:not([data-palette="gradient"]) #card
+    :is(.milestone-cell, .inline-stat, .metric-row, .card-title, .popover-trigger, .pool-chip, .deeper)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: -5px -8px;
+    z-index: -1;
+    backdrop-filter: blur(5px);
+    mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent),
+      linear-gradient(transparent, black 8px, black calc(100% - 8px), transparent);
+    mask-composite: intersect;
+  }
+  /* Both pseudo-elements of the vendor overflow button already carry icons. */
+  html[data-size="2"]:not([data-palette="gradient"]) #card .pool-more {backdrop-filter:blur(4px)}
+  html[data-size="2"]:not([data-palette="gradient"]) #card .milestone-cell::after {
+    inset: -6px 0;
+    mask-image: radial-gradient(ellipse, black 43%, transparent 75%);
+    mask-composite: add;
+  }
 }

@@ -1,3 +1,4 @@
+import { isYearPair } from '../core/share-years.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -121,8 +122,8 @@ export function startWebServer({
 
       if (req.method === 'GET' && url.pathname === '/') {
         // Apply saved colors before the first scan completes.
-        const { colorScheme, themePreset, customBg, customAccent, customPattern } = loadPrefs(dataDir);
-        const appearance = JSON.stringify({ colorScheme, themePreset, customBg, customAccent, customPattern }).replaceAll('"', '&quot;');
+        const { colorScheme, themePreset, customBg, customAccent } = loadPrefs(dataDir);
+        const appearance = JSON.stringify({ colorScheme, themePreset, customBg, customAccent }).replaceAll('"', '&quot;');
         const signed = fs.existsSync(path.join(dataDir,'signature.svg')) ? 'vector' : ['dark','light'].every(tone=>fs.existsSync(path.join(dataDir,'signature-'+tone+'.png')));
         const html = readAppHtml().replace('<html ', '<html data-custom-signature="'+fs.existsSync(signatureFile)+'" data-signature="'+signed+'" data-appearance="' + appearance + '" ');
         res.writeHead(200, {
@@ -228,7 +229,7 @@ export function startWebServer({
         const prefs = loadPrefs(dataDir);
         const qRange = url.searchParams.get('range');
         const qSource = url.searchParams.get('source');
-        const range = qRange && (qRange === 'rolling52w' || qRange === 'all' || /^\d{4}$/.test(qRange)) ? qRange : initialRange || prefs.range;
+        const range = qRange && (qRange === 'rolling52w' || qRange === 'all' || isYearPair(qRange) || /^\d{4}$/.test(qRange)) ? qRange : initialRange || prefs.range;
         const source = qSource && VALID_SOURCES.has(qSource) ? qSource : initialSource || prefs.source;
 
         const data = await tiles.query({ range, source, filter: url.searchParams.get('filter') === '1',

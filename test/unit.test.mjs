@@ -8,7 +8,8 @@ import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { THEME_PRESETS, dayMarkInk, hexLuminance, resolveSharePalette } from '../ui/src/themes.js';
 import { surfaceLayer } from '../ui/src/surfaces.js';
-import { shareYears } from '../src/core/share-years.mjs';
+import { inkKey, resolveInk, inkStops } from '../src/core/signature-ink.mjs';
+import { shareYears, yearCardRange, yearGrids, isYearPair } from '../src/core/share-years.mjs';
 
 test('share headings use active years without widening the dashboard filter', () => {
   const data = {range:'rolling52w', rangeStart:'2025-12-29', rangeEnd:'2026-12-20', days:[
@@ -24,10 +25,9 @@ test('share headings use active years without widening the dashboard filter', ()
   assert.equal(shareYears({...data,range:'all',days:[]}), '2025\u20132026');
 });
 
-test('every preset has distinct light and dark artwork and a saved pattern', () => {
+test('every preset has distinct light and dark artwork', () => {
   const layers = new Set();
   for (const {id} of THEME_PRESETS) {
-    assert.equal(sanitizePrefs({customPattern:id}).customPattern, id);
     for (const light of [true, false]) {
       const layer = surfaceLayer(id, light);
       assert.ok(layer.startsWith('data:image/svg+xml'));
@@ -844,8 +844,6 @@ test('sanitizePrefs validates theme mode, presets, and hex colors', () => {
   assert.equal(sanitizePrefs({ themePreset: 'moss' }).themePreset, 'moss');
   assert.equal(sanitizePrefs({ themePreset: 'amber' }).themePreset, 'celadon');
   assert.equal(sanitizePrefs({ themePreset: 'github' }).themePreset, 'moss');
-  assert.equal(sanitizePrefs({ customPattern: 'amber' }).customPattern, 'celadon');
-  assert.equal(sanitizePrefs({ customPattern: 'celadon' }).customPattern, 'celadon');
 
   const fallback = sanitizePrefs({ colorScheme: 'bogus', themePreset: 'unknown' });
   assert.equal(fallback.colorScheme, 'auto');
@@ -1178,4 +1176,90 @@ test('all-time range persists in prefs and aggregates every historical day', asy
   assert.ok(all.dayDetails['2024-03-10']);
   assert.ok(all.dayDetails['2026-12-20']);
   assert.deepEqual(all.availableYears, ['2026', '2024']);
+});
+
+test('the signature editor and PNG use theme colors until an endpoint is edited', () => {
+  for (const scheme of ['light','dark']) {
+    const palette = resolveSharePalette({themePreset:'sakura'},scheme);
+    const fade = resolveInk('fade', scheme, palette);
+    assert.equal(fade.start, scheme === 'light' ? palette.levels[4] : palette.fg);
+    assert.equal(fade.stop, palette.levels[3]+'a6');
+    assert.equal(resolveInk('gradient',scheme,palette).stop,palette.levels[3]);
+    assert.equal(resolveInk({custom:true,start:scheme==='light'?'#ffffff':'#000000'},scheme,palette).start,palette.fg);
+    const custom = sanitizePrefs({signatureInk:{mode:'gradient',custom:true,start:'#ffffff',end:'#ed287f'}});
+    assert.equal(resolveInk(custom.signatureInk,scheme,palette).stop,'#ed287f');
+  }
+});
+
+test('ink settings are isolated by effective theme and scheme, including Custom', () => {
+  const ink = {mode:'fade', start:'#abc123', end:'#def456', custom:true};
+  const prefs = sanitizePrefs({themePreset:'moss',signatureInks:{
+    'moss-light':ink, 'custom-dark':ink, 'other-light':ink, 'moss-auto':ink
+  }});
+  assert.deepEqual(Object.keys(prefs.signatureInks),['moss-light','custom-dark']);
+  assert.deepEqual(prefs.signatureInks[inkKey(prefs,'light')],ink);
+  assert.equal(prefs.signatureInks[inkKey(prefs,'dark')],undefined);
+  assert.deepEqual(prefs.signatureInks[inkKey({...prefs,customAccent:'#fedcba'},'dark')],ink);
+  assert.equal(sanitizePrefs({signatureInk:ink}).signatureInks,undefined);
+  assert.deepEqual(sanitizePrefs({signatureInk:ink,signatureInks:{}}).signatureInks,{});
+});
+
+test('Custom backgrounds and signature ink use the active color pair', () => {
+  assert.equal(sanitizePrefs({customPattern:'sakura'}).customPattern,undefined);
+  for (const scheme of ['light','dark']) {
+    const palette = resolveSharePalette({customAccent:'#c58033'},scheme);
+    assert.equal(resolveInk('solid', scheme, palette).start,scheme === 'light' ? '#000000' : '#ffffff');
+    assert.notEqual(palette.sky,palette.horizon);
+    assert.equal(surfaceLayer('gradient',scheme === 'light'),null);
+  }
+});
+
+test('Year uses calendar totals and trims both boundaries even from a rolling selection', async () => {
+  const snapshot = {
+    allEntries:[{source:'codex', key:'codex:annual', sessionId:'annual', rootId:'codex:annual',
+      daily:Object.fromEntries(['2025-11-02','2026-01-01','2026-01-04','2026-12-31'].map(d=>[d,{'gpt-5':[100,0,0]}]))}],
+    warnings:[], detected:['codex'], skills:[], installedSkills:0, nowMs:+new Date(2026,11,31,12)
+  };
+  const rolling = await aggregateTilesData({snapshot, range:'rolling52w'});
+  assert.equal(rolling.rangeStart,'2026-01-05');
+  assert.equal(rolling.stats.totalTokens,100);
+  const annual = await aggregateTilesData({snapshot,range:yearCardRange(rolling)});
+  assert.equal(annual.stats.totalTokens,300);
+  const [grid] = yearGrids(annual);
+  assert.equal(grid.weekCount,53);
+  assert.equal(grid.days.filter(d=>!d.inactive).length,365);
+  assert.ok(grid.days.slice(0,3).every(d=>d.inactive));
+  assert.equal(grid.days[3].d,'2026-01-01');
+  assert.equal(grid.days.at(-4).d,'2026-12-31');
+  assert.ok(grid.days.slice(-3).every(d=>d.inactive));
+  const pair = await aggregateTilesData({snapshot,range:'2025-2026'});
+  assert.equal(pair.stats.totalTokens,400);
+  assert.deepEqual(yearGrids(pair).map(g=>g.year),[2025,2026]);
+  assert.equal(yearCardRange({...pair,range:'rolling52w'}),'2025-2026');
+  assert.equal(isYearPair('2025-2099'),false);
+  const [leap] = yearGrids({range:'2012',days:[],rangeEnd:'2012-12-31'});
+  assert.equal(leap.weekCount,54);
+  assert.equal(leap.days.filter(d=>!d.inactive).length,366);
+});
+
+test('ink midpoint is shared by the editor and export and survives prefs', () => {
+  const palette = resolveSharePalette({themePreset:'sakura'},'dark');
+  for (const [input,expected] of [[-1,5],[70,70],[101,95],[null,65],[50,50],[68,68]]) {
+    const prefs = sanitizePrefs({signatureInks:{'sakura-dark':{mode:'fade',balance:input}}});
+    const ink = resolveInk(prefs.signatureInks['sakura-dark'],'dark',palette);
+    const stops = inkStops(ink);
+    assert.ok(stops.some(([at])=>at === expected/100));
+    assert.deepEqual(stops[0],[0,ink.start]);
+    assert.deepEqual(stops.at(-1),[1,palette.levels[3]+'a6']);
+    assert.ok(stops.every(([at],i)=>!i || at > stops[i-1][0]));
+  }
+});
+
+test('a biased ink gradient holds one color and eases through the midpoint', () => {
+  const ramp = balance => inkStops({start:'#ffffff',stop:'#000000',balance});
+  assert.deepEqual(ramp(65)[1],[.3,'#ffffff']);
+  assert.deepEqual(ramp(35).at(-2),[.7,'#000000']);
+  assert.deepEqual(ramp(95)[1],[.9,'#ffffff']);
+  assert.deepEqual(ramp(50)[6],[.25,'#d7d7d7ff']);
+  assert.deepEqual(ramp(50)[12],[.5,'#808080ff']);
 });

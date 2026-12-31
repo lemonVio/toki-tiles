@@ -80,7 +80,8 @@ export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetai
     root.dataset.size=expanded?'2':'1';
     clearTimeout(openingTimer);
     // The host grows over several frames. Wait before applying the short-screen fallback.
-    root.classList.toggle('opening-insights',Boolean(roomy && expanded && !maximized && innerHeight<=590));
+    root.classList.toggle('opening-insights',Boolean(roomy && expanded && !maximized && innerHeight<=590 &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches));
     if(root.classList.contains('opening-insights')){
       openingTimer=setTimeout(()=>root.classList.remove('opening-insights'),240);
     }

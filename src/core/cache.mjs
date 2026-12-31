@@ -1,4 +1,4 @@
-import { normalizeInk } from './signature-ink.mjs';
+import { normalizeInk, usesThemeInk } from './signature-ink.mjs';
 import { validMetrics } from './display-metrics.mjs';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -17,7 +17,6 @@ export const DEFAULT_PREFS = Object.freeze({
   customAccent: '',
   savedBg: '',
   savedAccent: '',
-  customPattern: 'plain',
   signatureInk: Object.freeze(normalizeInk()),
 });
 
@@ -80,6 +79,21 @@ export function writeTextAtomic(filePath, text) {
   }
 }
 
+function scopedInks(input, legacy) {
+  if (!input || typeof input !== 'object') {
+    // An absent map tells the UI to migrate a non-default global ink.
+    return legacy.mode === 'solid' && legacy.start === '#ffffff' && usesThemeInk(legacy) ? {} : undefined;
+  }
+  const inks = {};
+  for (const theme of [...VALID_PRESETS, 'custom']) {
+    for (const scheme of ['dark', 'light']) {
+      const key = theme + '-' + scheme;
+      if (Object.hasOwn(input, key)) inks[key] = normalizeInk(input[key]);
+    }
+  }
+  return inks;
+}
+
 export function sanitizePrefs(raw) {
   const input = raw && typeof raw === 'object' ? raw : {};
   const rangeVal =
@@ -88,6 +102,8 @@ export function sanitizePrefs(raw) {
       : DEFAULT_PREFS.range;
 
   const normalizeHex = (v) => (typeof v === 'string' && HEX_COLOR_RE.test(v.trim()) ? v.trim().toLowerCase() : '');
+  const legacyInk = normalizeInk(input.signatureInk);
+  const signatureInks = scopedInks(input.signatureInks, legacyInk);
   const mappedPreset = LEGACY_PRESETS[input.themePreset] || input.themePreset;
 
   return {
@@ -98,11 +114,8 @@ export function sanitizePrefs(raw) {
     source: VALID_SOURCES.has(input.source) ? input.source : DEFAULT_PREFS.source,
     colorScheme: VALID_SCHEMES.has(input.colorScheme) ? input.colorScheme : DEFAULT_PREFS.colorScheme,
     themePreset: VALID_PRESETS.has(mappedPreset) ? mappedPreset : DEFAULT_PREFS.themePreset,
-    signatureInk: normalizeInk(input.signatureInk),
-    customPattern: (() => {
-      const mapped = input.customPattern === 'amber' ? 'celadon' : input.customPattern;
-      return ['sakura', 'violet', 'celadon', 'glacier', 'moss'].includes(mapped) ? mapped : 'plain';
-    })(),
+    signatureInk: legacyInk,
+    ...(signatureInks && { signatureInks }),
     customBg: normalizeHex(input.customBg),
     customAccent: normalizeHex(input.customAccent),
     savedBg: normalizeHex(input.savedBg) || normalizeHex(input.customBg),

@@ -148,10 +148,10 @@ export function dayMarkInk(tile) {
 export function applyThemeTokens(prefs, scheme) {
   const root = document.documentElement;
   root.dataset.colorScheme = scheme;
+  const { bg, card, levels, glow, fg, muted, faint, sky, horizon } = resolveSharePalette(prefs, scheme);
   const layer = surfaceLayer(root.dataset.palette, scheme === 'light', { dashboard:true });
   root.style.setProperty('--scene', layer ? 'url("' + layer + '")' : 'none');
 
-  const { bg, card, levels, glow, fg, muted, faint, sky, horizon } = resolveSharePalette(prefs, scheme);
   const caption = (window.tokiDesktop ? mixHex(card, sky, .12) : bg) + ':' + scheme;
   if (caption !== lastCaption) {
     window.chrome?.webview?.postMessage(caption);
@@ -176,9 +176,10 @@ export function applyThemeTokens(prefs, scheme) {
 export function resolveSharePalette(prefs, scheme) {
   const { bg, accent } = getEffectiveColors(prefs, scheme);
   const light = scheme === 'light';
-  const match = THEME_PRESETS.find(p => p[scheme].bg === bg && p[scheme].accent === accent);
+  const custom = Boolean(prefs.customBg || prefs.customAccent);
+  const match = !custom && THEME_PRESETS.find(p => p[scheme].bg === bg && p[scheme].accent === accent);
   const [sky, horizon, ...ramp] = match ? RAMPS[match.id][scheme].split(' ')
-    : [mixHex(accent, bg, .24), mixHex(bg, light ? '#cee8ff' : '#414979', .51)];
+    : [mixHex(accent, bg, .22), mixHex(accent, bg, .075)];
   const card = light ? mixHex('#ffffff', bg, .86) : mixHex(sky, bg, .20);
   const ink = light && hexLuminance(accent) > .47 ? mixHex(accent, '#000000', .58)
     : !light && hexLuminance(accent) < .12 ? mixHex(accent, '#ffffff', .55) : accent;

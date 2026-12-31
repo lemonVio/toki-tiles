@@ -458,6 +458,8 @@ try {
     await page.locator(`#cselect-menu [data-value="${value}"]`).click();
   };
   await chooseOption(page.locator('#ink-mode'),'fade');
+  await page.press('#ink-balance','ArrowRight');
+  assert.equal(await page.inputValue('#ink-balance'),'66');
   await page.click('#ink-start');
   await page.click('.ink-quick [aria-label="#000000"]');
   await page.click('#ink-end');
@@ -476,15 +478,55 @@ try {
   assert.equal(await page.isChecked('#share-personal'),true);
   await page.click('#share-ink');
   assert.equal(await page.inputValue('#ink-mode'),'fade');
-  assert.equal(await page.innerText('#ink-start span'),'#ABCDEF');
-  assert.equal(await page.innerText('#ink-end span'),'#000000');
+  assert.equal(await page.inputValue('#ink-balance'),'66');
+  assert.equal(await page.getAttribute('#ink-start','title'),'#ABCDEF');
+  assert.equal(await page.getAttribute('#ink-end','title'),'#000000');
+  await page.click('#ink-reset');
+  assert.equal(await page.inputValue('#ink-balance'),'65');
+  assert.equal(await page.getAttribute('#ink-end','title'),await page.evaluate(()=>
+    getComputedStyle(document.documentElement).getPropertyValue('--hm-3').trim().toUpperCase()));
   await page.click('#ink-done');
+  const inspectInk = async action => {
+    await page.keyboard.press('Escape');
+    if (await page.isVisible('#share-modal')) await page.keyboard.press('Escape');
+    await page.click('#btn-theme');
+    await action();
+    await page.waitForSelector('html:not(.changing-theme)');
+    await page.keyboard.press('Escape');
+    await page.click('#btn-export');
+    if (!await page.isVisible('#share-ink')) await editPanel('text');
+    await page.click('#share-ink');
+    const mode = await page.inputValue('#ink-mode');
+    if (mode === 'solid') assert.equal(await page.getAttribute('#ink-start','title'), await page.evaluate(() =>
+      document.documentElement.dataset.colorScheme === 'light' ? '#000000' : '#FFFFFF'));
+    await page.click('#ink-done');
+    return mode;
+  };
+  assert.equal(await inspectInk(() => page.locator('.theme-mode-btn').last().click()), 'solid');
+  assert.equal(await inspectInk(() => page.locator('.theme-mode-btn').nth(1).click()), 'fade');
+  assert.equal(await inspectInk(() => page.getByText('Moss',{exact:true}).click()), 'solid');
+  assert.equal(await inspectInk(() => page.locator('.user-preset').click()), 'fade');
+  assert.equal(await inspectInk(() => page.locator('.theme-reset-btn').click()), 'solid');
+  assert.equal(await inspectInk(async () => {
+    await page.locator('.theme-mode-btn').nth(1).click();
+    await page.locator('.user-preset').click();
+  }), 'fade');
+  assert.equal(await inspectInk(() => page.getByText('Moss',{exact:true}).click()), 'solid');
+  assert.ok(fs.existsSync(path.join(homeDir,'signature-user.json')));
   await page.click('#signature-restore');
   await page.click('#signature-apply');
   await page.waitForSelector('#share-signature:visible');
   assert.equal(fs.existsSync(path.join(homeDir,'signature-user.json')),false);
   await page.fill('#share-signature','@toki');
   await page.check('#share-script');
+  await page.click('#share-ink');
+  await chooseOption(page.locator('#ink-mode'),'gradient');
+  await page.press('#ink-balance','End');
+  assert.equal(await page.inputValue('#ink-balance'),'95');
+  assert.equal(await page.locator('#ink-ratio').count(),0);
+  const strip = await Promise.all(['start','balance','end','swap'].map(id=>page.locator('#ink-'+id).boundingBox()));
+  assert.ok(strip.every((box,i)=>!i || box.x >= strip[i-1].x + strip[i-1].width - 1));
+  await page.click('#ink-done');
   await page.waitForSelector('#btn-share-save:enabled');
   assert.equal(await page.evaluate(()=>document.querySelector('#chart-inner').__ctx.data.range),originalRange);
   await page.click('button[data-format=classic]');
@@ -586,6 +628,8 @@ try {
   await page.getByText('Sakura',{exact:true}).click();
   await page.keyboard.press('Escape');
   await page.mouse.move(1,1);
+  await page.waitForSelector('html[data-palette=sakura][data-size="2"]');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body,'::before').content),'none');
   await snap('desktop');
   const checkDesktop = async (width, height, maximized, expanded) => {
     await page.setViewportSize({width,height});
@@ -616,8 +660,17 @@ try {
     return layout.chartWidth;
   };
   await page.click('#tab-daily');
-  for (const [width,height] of [[704,470],[1024,492],[860,550],[1164,584],[1050,617],[1164,650],[1050,641],[1164,680]]) {
+  for (const [width,height] of [[740,420],[1040,420],[1040,440],[740,450],[1040,460],[704,470],[1024,492],[860,550],[1164,584],[1050,617],[1164,650],[1050,641],[1164,680]]) {
     await checkDesktop(width,height,false,height >= 680);
+    if (height === 420) {
+      await page.click('#btn-theme');
+      const body = page.locator('#theme-popover .theme-modal-body');
+      const fits = () => body.evaluate(el => el.scrollHeight <= el.clientHeight + 1);
+      assert.ok(await fits(), 'Both swatch rows must fit without scrolling');
+      await page.locator('.swatch-custom-btn').last().click();
+      assert.ok(await fits(), 'Color picker must fit without scrolling');
+      await page.keyboard.press('Escape');
+    }
   }
   for (const [width,height] of [[1536,816],[1920,1040],[2560,1400]]) {
     await checkDesktop(width,height,true,true);
@@ -744,6 +797,7 @@ try {
   await page.clock.install();
   await page.reload();
   await page.waitForSelector('.pool-more');
+  assert.equal(await page.locator('#pool-more').evaluate(el=>getComputedStyle(el,'::after').position),'static');
   assert.equal(await page.locator('.pool-chip').count(),5);
   await page.click('.pool-more');
   await page.click('#pool-menu [data-pool="kimi"]');
@@ -766,8 +820,9 @@ try {
   assert.equal(await page.locator('.card-footer.tiny-share').count(),0);
   await page.click('#btn-theme');
   await page.locator('.user-preset').click();
-  await chooseOption(page.locator('select.pattern-choice'),'sakura');
-  assert.equal(await page.getAttribute('html','data-palette'),'sakura');
+  assert.equal(await page.locator('.pattern-choice').count(),0);
+  assert.equal(await page.getAttribute('html','data-palette'),'gradient');
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--scene')), 'none');
   await page.keyboard.press('Escape');
   await page.click('.pool-chip:first-child');
   await page.click('#btn-export');
@@ -776,14 +831,9 @@ try {
     await img.decode();
     return img.naturalHeight;
   }),688);
-  const patterned = await page.getAttribute('#share-preview-img','src');
+  await editPanel('style');
+  assert.equal(await page.isVisible('[data-for="share-pattern"]'),false);
   await page.keyboard.press('Escape');
-  await page.click('#btn-theme');
-  await chooseOption(page.locator('select.pattern-choice'),'plain');
-  await page.keyboard.press('Escape');
-  await page.click('#btn-export');
-  await page.waitForSelector('#share-preview-img:visible');
-  assert.notEqual((await page.getAttribute('#share-preview-img','src')) === patterned,true);
   await page.keyboard.press('Escape');
   await page.mouse.move(0,0);
   const refreshed = page.waitForRequest(req=>req.url().includes('/api/data?'));
