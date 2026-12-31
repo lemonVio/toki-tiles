@@ -645,23 +645,23 @@ button {
   box-shadow: inset 0 1px #ffffffba, inset 0 0 0 1px #ffffff51, 0 5px 16px #2335470b;
 }
 
-/* A stationary edge light keeps attention on the hovered date. */
+.glass-rim { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
-  .chart-wrap::before {
-    content: "";
+  .glass-rim {
+    display: block;
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(ellipse 75% 110% at 34% 0%, #fff8, transparent 100%);
+    background: radial-gradient(ellipse closest-side, #fff8, transparent) center / 30rem 24rem no-repeat;
     mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
     mask-composite: exclude;
     opacity: 0;
-    transition: opacity .24s ease-out;
+    transition: opacity .24s ease-out, background-position .18s ease-out;
   }
-  .chart-wrap:hover::before { opacity: .23; }
-  :root[data-color-scheme="light"] .chart-wrap:hover::before { opacity: .48; }
+  .chart-wrap:hover .glass-rim { opacity: .19; }
+  :root[data-color-scheme="light"] .chart-wrap:hover .glass-rim { opacity: .38; }
 }
 
 .chart-inner {

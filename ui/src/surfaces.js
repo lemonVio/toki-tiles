@@ -5,21 +5,32 @@ function wash(x, y, rx, ry, color, opacity, angle = 0) {
 }
 
 function porcelain(light) {
-  const ink = light ? '#427c89' : '#b9eced';
-  return [wash(70,-100,735,414,'#82bbc8',light ? .38 : .145)
-    + wash(1090,710,640,500,'#81bfae',light ? .32 : .105)
-    + wash(510,-24,460,88,'#fffbed',light ? .67 : .038,-5)
-    + wash(118,19,241,33,'#fafde9',light ? .36 : .056,-16)
-    + wash(1080,602,216,61,'#beede1',light ? .27 : .061,-32),
-    `<g fill="none" mask="url(#rim)">
-      <g id="crackle" stroke-width=".94">
-      <path d="M-6 162 58 127 92 64 157 41 179 -8M58 127 120 156 186 141 232 54 157 41M92 64 45 29 34 -5M45 29 -4 45M120 156 104 218 21 266 -9 254M21 266 36 320 4 391M186 141 251 181 316 148M232 54 318 7 356 13 382 -8M318 7 313 -7M36 320 90 341"/>
-      <path d="M1204 235 1152 268 1138 327 1171 371 1204 366M1152 268 1092 231 1077 175M1138 327 1049 344M1171 371 1143 431 1160 497 1204 519M1143 431 1059 462 1032 523 1089 564 1160 497M1089 564 1100 612 1176 650M1100 612 1048 648M1032 523 968 527 923 604 942 650M923 604 854 581 807 649M1160 497 1184 574 1203 587"/>
-      <path stroke-width=".65" opacity=".62" d="M58 127 46 84 5 77M46 84 45 29M21 266 5 209 58 127M1171 371 1190 337 1206 334M1100 612 1146 576 1184 574M923 604 1001 612 1032 523"/>
+  const main='M-3 131L39 118 67 70 142 49 177 -5 M39 118Q75 132 93 163L70 225 10 251 -3 239 M10 251L31 329 0 359M67 70L53 34 0 17M53 34L69 -5M142 49Q163 81 209 83L238 31 214 -6M238 31L327 12 343 -5M209 83L240 157 206 189 146 175 93 163M146 175L143 115 175 74M70 225L108 276 90 342 31 329M327 12L350 48 434 58 483 -7M350 48L317 95 267 88 238 31M434 58L442 103';
+  const hair='M16 22L19 72 55 91M19 72L-4 90M39 118L13 161 21 199 70 225M21 199L-6 205M103 60L110 36 96 -6M110 36L152 36M93 163L81 117 105 94 143 115M105 94L103 60M189 80L190 23 166 10M190 23L225 11M262 26L283 60 340 62M283 60L267 88M390 53L409 10 369 -3M409 10L459 24M31 329L53 289 32 242M53 289L102 302M93 163L124 209 170 183M124 209L88 251';
+  // A lighter lip beside each seam catches light through the glaze.
+  const glaze = wash(95,26,640,402,'#62a9b6',light ? .41 : .17,-13)
+    + wash(1100,656,690,480,'#78bbaf',light ? .4 : .16,-17)
+    + wash(360,50,455,146,'#fbffed',light ? .54 : .058,-15)
+    + wash(978,593,371,119,'#e1f6dc',light ? .51 : .046,-27);
+  return [glaze,
+    `<defs>
+      <g id="fissures" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${main}" stroke-width="1.24"/>
+        <path d="${hair}" stroke-width=".71" opacity=".9"/>
       </g>
-      <use href="#crackle" transform="translate(.45 .85)" stroke="${light?'#fffef3':'#082129'}" opacity="${light?.52:.31}"/>
-      <use href="#crackle" stroke="${ink}" opacity="${light?.21:.13}"/>
-    </g>`];
+      <g id="crackle">
+        <use href="#fissures" transform="translate(-15 -4) scale(.66)"/>
+        <use href="#fissures" transform="translate(1216 659) rotate(178) scale(.594)"/>
+      </g>
+    </defs>
+    <g mask="url(#rim)">
+      <use href="#crackle" transform="translate(.6 .88)" stroke="${light?'#fffbea':'#061620'}" opacity="${light?.87:.6}"/>
+      <use href="#crackle" stroke="${light?'#2f6664':'#8ccac7'}" opacity="${light?.31:.24}"/>
+    </g>
+    ${wash(192,17,165,33,'#fffbe7',light ? .72 : .137,-14)}
+    ${wash(208,15,81,8,'#fffff5',light ? .76 : .14,-14)}
+    ${wash(1171,552,129,31,'#e5fff4',light ? .64 : .099,-47)}
+    ${wash(1180,545,61,7,'#fffff4',light ? .59 : .077,-47)}`];
 }
 
 function pixels(light) {
@@ -60,9 +71,9 @@ function blossom(light) {
   // Petals inside the flower's halo or the peach wash recede into those layers.
   const recedes = (x,y) => Math.hypot(x-flower[0],y-flower[1]) < 235 ||
     Math.hypot((x-866)/460,(y-5)/164) < .94;
-  // Rounded shoulders and an off-centre notch stay visible at tile scale.
-  const open = 'M.6 15C-1 12-11 5-10-5C-9.5-12-5-16-2-14Q-.6-13 .6-10.6Q3-15 5-14C11-12 12-4 9 2C7 7 2 11 .6 15Z';
-  const turned = 'M-2 15C-2 10-9 3-8-6C-7-12-4-15-1-14L1-10.8Q4-15 6-13C13-7 8 5-2 15Z';
+  // Offset the cleft toward the windward tip. Side views have one folded lip.
+  const open = 'M-3 15C-2 9-12-1-7-11Q-5-14-2-15L.3-9.8Q2-13 5-14.4C11-9 10 0 4 6Q-1 11-3 15Z';
+  const turned = 'M-6 14C-2 8-6 0-3-9Q-1-13 2-15L2.5-10.5 6-13C11-4 4 6-6 14Z';
   return [wash(88,-45,620,450,'#ae8ace',light ? .24 : .17)
     + wash(1185,565,690,580,'#f378ad',light ? .34 : .2)
     + wash(866,5,590,145,'#ffb4ac',light ? .22 : .09,13),
@@ -87,10 +98,11 @@ function blossom(light) {
 
 function glacier(light) {
   const facets = Array.from({length:5}, (_,i)=>
-    `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#bcf7ff':'#3b91c6'}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
-  return [wash(95,12,755,465,'#388ddd',light ? .29 : .22)
-    + wash(1155,604,600,500,'#43dfe5',light ? .23 : .14)
-    + wash(195,25,364,31,'#e2fbff',light ? .58 : .09,-21),
+    `<path d="M-12 ${168+i*13}Q18 ${48+i*9} ${72+i*11} ${28+i*6} T${337+i*9} -14Q${160+i*30} ${68-i*12} ${76+i*12} ${37+i*8} T-12 ${168+i*13}" fill="${i%2===0?'#f7ffff':(light?'#82b5dc':'#90d7ff')}" opacity="${(light ? .158 : .058)*(1-i*.11)}"/>`).join('');
+  return [wash(95,12,745,470,'#679fd8',light ? .19 : .16)
+    + wash(1155,604,600,500,'#72dfef',light ? .15 : .095)
+    + wash(155,35,442,76,'#e9fbff',light ? .83 : .26,-17)
+    + wash(1085,604,362,100,'#e9fbff',light ? .72 : .16,-22),
     `<g>
       <g transform="translate(-22 -9) scale(1.25)">${facets}</g>
       <g transform="translate(1220 644) rotate(180) scale(1.25)" opacity=".94">${facets}</g>

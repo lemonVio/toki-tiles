@@ -17,8 +17,28 @@ export function anchorPanel(panel, button) {
   panel.style.maxHeight = (innerHeight - top - 10) + 'px';
 }
 
+function attachRimLight(chart) {
+  const rim = make('span', 'glass-rim');
+  chart.prepend(rim);
+  let frame, x, y;
+  chart.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    x = event.clientX;
+    y = event.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      // The media query hides the reflection for reduced motion or transparency.
+      if (!rim.getClientRects().length) return;
+      const box = chart.getBoundingClientRect();
+      rim.style.backgroundPosition = `calc(${x - box.left}px - 15rem) calc(${y - box.top}px - 12rem)`;
+    });
+  });
+}
+
 export function createDashboard({state, getLocaleKey, persistPrefs, dismissDetail, closeAllPopovers, renderAll, renderMilestonesAndInsights, attachDetail}) {
   const root=document.documentElement;
+  attachRimLight(document.getElementById('chart-wrap'));
   const stripEl=document.getElementById('milestone-strip');
   const bottom=document.getElementById('bottom-slot');
   const summaryRow=document.getElementById('summary-row');
